@@ -566,6 +566,8 @@ jobs:
         continue-on-error: true
         uses: abicheck/abicheck/actions/aggregate@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
         with:
+          # The default relative path does not work; UPSTREAM_TO_ABICHECK.md, 2026-12-23.
+          manifest-path: ${{ runner.temp }}/expected-checks.json
           checks: |
             [{"id": "${{ steps.good.outputs.check-id }}", "report": "${{ steps.good.outputs.report-path }}", "required": true},
              {"id": "${{ steps.bad.outputs.check-id }}", "report": "${{ steps.bad.outputs.report-path }}", "required": true},

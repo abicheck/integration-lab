@@ -1519,6 +1519,7 @@ cannot go stale.
 | Defect | Evidence |
 |---|---|
 | `actions/report` cannot be loaded: its `source-run-id` and `source-run-attempt` descriptions contain `${{ github.event… }}`, which GitHub evaluates and rejects | `Unrecognized named-value: 'github'` at `actions/report/action.yml` lines 119 and 131. `report-pr.yml` uses the same Action |
+| `actions/aggregate` fails with its default `manifest-path`: `run.sh` enters `reports-dir` before it resolves the relative path | `action-surface.yml`, `baseline-lifecycle`, passes an absolute path |
 | The snapshot cache ignores the `.pyi` next to a binary, so a changed stub is reported as `NO_CHANGE`, exit 0 | `python/python-stub-change-with-warm-cache` (first seen 2026-11-01) |
 | For an extension built with `-g`, a `.pyi` stub does not demote internal native changes | `python/python-stub-scopes-out-native-churn` |
 | A trailing `# comment` in a `consumers.required_symbols` `@FILE` becomes part of the symbol name | `consumers/plugin-host-file-trailing-comment` |
