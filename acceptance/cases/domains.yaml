@@ -1,0 +1,331 @@
+group: domains
+description: Hardening, runtime floors, C++ ABI switches and special artifact kinds.
+cases:
+  - id: audit-one-release
+    title: A single build is audited for accidental exports and leaked internals, with no verdict
+    usecases: [UC-WORKFLOW-single-release-audit, UC-WORKFLOW-audit-example-corpus, UC-WF-audit, UC-CHANGE-crosscheck-hygiene]
+    requires: [g++-14, castxml]
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, "-I{fx}/audit/include", "{fx}/audit/src/widget.cpp", -o, libwidget.so]
+      - run: [abicheck, compare, --no-baseline, libwidget.so, -H, "{fx}/audit/include", -o, json=r.json]
+        files:
+          "{work}/r.json":
+            json:
+              verdict: null
+              no_baseline: true
+              old_acquisition_state: declared_absent
+              changes: []
+              findings: {matches: "(?s)exported_not_public.*_Z12debug_helperv.*private_header_leak.*_ZN6widget6handleEv.*rtti_for_internal_type.*_ZTIN4impl10WidgetImplE"}
+      # The audit gate is opt-in and has its own exit code.
+      - write: {policy.yml: "base_policy: strict_abi\noverrides: {exported_not_public: break}\n"}
+      - run: [abicheck, compare, --no-baseline, libwidget.so, -H, "{fx}/audit/include", --policy, policy.yml]
+        stdout: {contains: ["ABI audit: libwidget.so (no baseline)", exported_not_public]}
+      - run: [abicheck, compare, --no-baseline, libwidget.so, -H, "{fx}/audit/include", --policy, policy.yml, --severity-preset, strict]
+        exit: 3
+      - run: [abicheck, compare, --no-baseline, libwidget.so, libwidget.so]
+        exit: 64
+
+  - id: hardening-drift
+    title: Lost RELRO, canary, FORTIFY and NX are risks by default and breaks under the security policy
+    usecases: [UC-WF-security-hardening]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -O2, -shared, -fPIC, -fstack-protector-all, -U_FORTIFY_SOURCE, -D_FORTIFY_SOURCE=2, "-Wl,-z,relro,-z,now,-z,noexecstack", "{fx}/copy.c", -o, hard.so]
+      - run: [gcc-14, -g, -O2, -shared, -fPIC, -fno-stack-protector, -U_FORTIFY_SOURCE, "-Wl,-z,norelro,-z,lazy,-z,execstack", "{fx}/copy.c", -o, soft.so]
+      - run: [abicheck, compare, hard.so, soft.so, -H, "{fx}/copy.h", -o, json=risk.json]
+        files:
+          "{work}/risk.json":
+            json: {verdict: COMPATIBLE_WITH_RISK}
+            findings:
+              - {kind: relro_weakened, old_value: full, new_value: none, severity: risk}
+              - {kind: stack_canary_removed, severity: risk}
+              - {kind: fortify_source_weakened, severity: risk}
+              - {kind: executable_stack}
+      - run: [abicheck, compare, hard.so, soft.so, -H, "{fx}/copy.h", --policy, security, -o, json=gated.json]
+        exit: 4
+        files:
+          "{work}/gated.json":
+            findings:
+              - {kind: relro_weakened, severity: breaking}
+              - {kind: stack_canary_removed, severity: breaking}
+              - {kind: fortify_source_weakened, severity: breaking}
+              - {kind: executable_stack, severity: breaking}
+      # The improving direction never fails the security gate.
+      - run: [abicheck, compare, soft.so, hard.so, -H, "{fx}/copy.h", --policy, security, -o, json=better.json]
+        files:
+          "{work}/better.json":
+            findings: [{kind: executable_stack_removed}]
+            findings_absent: [{kind: relro_weakened}, {kind: executable_stack}]
+
+  - id: hardening-pie-and-wx
+    title: A program that stops being PIE and a library with a writable code segment are reported
+    usecases: [UC-WF-security-hardening]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -rdynamic, -pie, -fPIE, "{fx}/tool.c", -o, tool_pie]
+      - run: [gcc-14, -g, -rdynamic, -no-pie, -fno-pie, "{fx}/tool.c", -o, tool_nopie]
+      # compare refuses an executable operand; its snapshot is accepted.
+      - run: [abicheck, dump, tool_pie, -o, pie.json]
+      - run: [abicheck, dump, tool_nopie, -o, nopie.json]
+      - run: [abicheck, compare, pie.json, nopie.json, -o, json=pie-report.json]
+        files:
+          "{work}/pie-report.json": {findings: [{kind: pie_disabled, severity: risk}]}
+      - run: [gcc-14, -g, -shared, -fPIC, -nostdlib, "{fx}/arith_v1.c", -o, wx1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -nostdlib, "-Wl,-N", "{fx}/arith_v1.c", -o, wx2.so]
+      - run: [abicheck, compare, wx1.so, wx2.so, -o, json=wx-report.json]
+        files:
+          "{work}/wx-report.json": {findings: [{kind: writable_executable_segment, severity: risk}]}
+
+  - id: glibc-floor-contract
+    title: A newer glibc requirement is a risk, or a decided verdict once the project declares its floor
+    usecases: [UC-TC-glibc-floor]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, '-DNODE="GLIBC_2.2.5"', "{fx}/glibc.c", -o, v1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, '-DNODE="GLIBC_2.14"', "{fx}/glibc.c", -o, v2.so]
+      - write:
+          el6.yml: "deployment:\n  runtime_floors: {GLIBC: \"2.12\"}\n"
+          el7.yml: "deployment:\n  runtime_floors: {GLIBC: \"2.17\"}\n"
+      - run: [abicheck, compare, v1.so, v2.so, -o, json=undeclared.json]
+        files:
+          "{work}/undeclared.json":
+            json: {verdict: COMPATIBLE_WITH_RISK}
+            findings: [{kind: runtime_floor_raised, old_value: GLIBC_2.2.5, new_value: GLIBC_2.14, severity: risk}]
+      - run: [abicheck, compare, v1.so, v2.so, --config, el7.yml, -o, json=el7.json]
+        files:
+          "{work}/el7.json":
+            json: {verdict: COMPATIBLE}
+            findings: [{kind: runtime_floor_raised, severity: compatible}]
+            findings_absent: [{kind: platform_baseline_floor_raised}]
+      - run: [abicheck, compare, v1.so, v2.so, --config, el6.yml, -o, json=el6.json]
+        exit: 4
+        files:
+          "{work}/el6.json": {findings: [{kind: platform_baseline_floor_raised, old_value: GLIBC_2.12, new_value: GLIBC_2.14}]}
+      # A build that always needed too new a glibc has no delta, and still fails its floor.
+      - run: [abicheck, compare, v2.so, v2.so, --config, el6.yml, -o, json=same.json]
+        exit: 4
+        files:
+          "{work}/same.json": {findings: [{kind: platform_baseline_floor_raised}]}
+
+  - id: dual-abi-flip
+    title: Rebuilding with the other _GLIBCXX_USE_CXX11_ABI breaks every std::string export
+    usecases: [UC-TC-dual-abi]
+    requires: [g++-14]
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, -D_GLIBCXX_USE_CXX11_ABI=0, "{fx}/names.cpp", -o, legacy.so]
+      - run: [g++-14, -g, -shared, -fPIC, -D_GLIBCXX_USE_CXX11_ABI=1, "{fx}/names.cpp", -o, cxx11.so]
+      - run: [abicheck, compare, legacy.so, cxx11.so, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            findings:
+              - {kind: glibcxx_dual_abi_flip_detected}
+              - {kind: glibcxx_dual_abi_changed, severity: breaking}
+              - {symbol: _Z5splitRKSs, severity: breaking}
+            findings_absent: [{symbol: _Z10name_counti}]
+
+  - id: cxx-standard-floor
+    title: A header that stops compiling as C++14 breaks source users though the binary is identical
+    usecases: [UC-TC-cxx-standard-floor, UC-WF-probe-matrix]
+    requires: [g++-14, python3]
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/probe/traits.cpp", -o, libtraits.so]
+      - run: [python3, "{fx}/probe/make_matrix.py", "{fx}/probe/v1", "1.0", "{work}/m1.json", "14", "17"]
+      - run: [python3, "{fx}/probe/make_matrix.py", "{fx}/probe/v2", "2.0", "{work}/m2.json", "14", "17"]
+      - run: [python3, "{fx}/probe/make_matrix.py", "{fx}/probe/v2", "2.0", "{work}/m2-declared.json", "17"]
+      - run: [abicheck, compare, libtraits.so, libtraits.so, -o, json=blind.json]
+        files:
+          "{work}/blind.json": {json: {verdict: NO_CHANGE}}
+      # Still advertised for C++14, but the C++14 consumer no longer compiles.
+      - run: [abicheck, compare, libtraits.so, libtraits.so, --build-info, old=m1.json, --build-info, new=m2.json, -o, json=rejected.json]
+        exit: 2
+        files:
+          "{work}/rejected.json":
+            findings: [{kind: consumer_probe_rejected, symbol: cxx14/width, description: {contains: is_integral_v}}]
+      # C++14 officially dropped.
+      - run: [abicheck, compare, libtraits.so, libtraits.so, --build-info, old=m1.json, --build-info, new=m2-declared.json, -o, json=floor.json]
+        exit: 2
+        files:
+          "{work}/floor.json":
+            json: {verdict: API_BREAK}
+            findings: [{kind: cxx_standard_floor_raised, old_value: "C++14", new_value: "C++17"}]
+
+  - id: char8-and-abi-tag
+    title: A char8_t migration and a dropped ABI tag are named, not only shown as remove and add
+    usecases: [UC-TC-modern-cxx-types]
+    requires: [g++-14, castxml]
+    steps:
+      - run: [g++-14, -std=c++20, -g, -shared, -fPIC, "{fx}/modern.cpp", -o, v1.so]
+      - run: [g++-14, -std=c++20, -g, -shared, -fPIC, -DV2, "{fx}/modern.cpp", -o, v2.so]
+      - run: [abicheck, compare, v1.so, v2.so, -H, "old={fx}/modern_v1.hpp", -H, "new={fx}/modern_v2.hpp", --set, "compile.options=[-std=c++20]", -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            findings:
+              - {kind: char8t_migration, symbol: text_length, new_value: "const char8_t*"}
+              - {kind: abi_tag_changed, symbol: build_id, old_value: v2}
+
+  - id: bitint-and-atomic
+    title: A wider _BitInt and a new _Atomic qualifier are reported on the field and the parameter
+    usecases: [UC-TC-modern-cxx-types]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -std=c23, -g, -shared, -fPIC, "{fx}/counter.c", -o, v1.so]
+      - run: [gcc-14, -std=c23, -g, -shared, -fPIC, -DV2, "{fx}/counter.c", -o, v2.so]
+      - run: [abicheck, compare, v1.so, v2.so, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            findings:
+              - {kind: bit_int_width_changed, symbol: counter, old_value: "unsigned _BitInt(24)", new_value: "unsigned _BitInt(40)"}
+              - {kind: bit_int_width_changed, symbol: counter_mask}
+              - {kind: atomic_qualifier_changed, symbol: counter}
+              - {kind: type_size_changed, symbol: counter, old_value: "64", new_value: "128"}
+
+  - id: version-stamped-names
+    title: A release that renames every symbol by version is explained and stays BREAKING
+    usecases: [UC-CHANGE-inline-ns-version]
+    requires: [gcc-14, g++-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, -DUNI_VERSION=75, "{fx}/uni.c", -o, uni75.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DUNI_VERSION=78, "{fx}/uni.c", -o, uni78.so]
+      - run: [abicheck, compare, uni75.so, uni78.so, -o, json=c.json]
+        exit: 4
+        files:
+          "{work}/c.json":
+            findings:
+              - {kind: versioned_symbol_scheme_detected, description: {contains: "4 of 4"}}
+              - {kind: func_removed, symbol: uni_open_75}
+      - run: [g++-14, -g, -shared, -fPIC, -DNET_ABI=v1, "{fx}/net.cpp", -o, net1.so]
+      - run: [g++-14, -g, -shared, -fPIC, -DNET_ABI=v2, "{fx}/net.cpp", -o, net2.so]
+      - run: [abicheck, compare, net1.so, net2.so, -o, json=cpp.json]
+        exit: 4
+        files:
+          "{work}/cpp.json":
+            findings:
+              - {kind: inline_namespace_version_bumped, old_value: "net::v1::dial", new_value: "net::v2::dial"}
+              - {kind: func_removed, symbol: _ZN3net2v14dialEi}
+
+  - id: static-archive
+    title: Two static archives compare by member symbols, and one is audited against its header
+    usecases: [UC-ARCH-static-lib]
+    requires: [gcc-14, ar]
+    steps:
+      - run: [gcc-14, -g, -c, "{fx}/arith_v1.c", -o, v1.o]
+      - run: [gcc-14, -g, -c, "{fx}/arith_v2.c", -o, v2.o]
+      - run: [ar, rcs, v1.a, v1.o]
+      - run: [ar, rcs, v2.a, v2.o]
+      - run: [abicheck, compare, v1.a, v2.a, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json": {findings: [{kind: {matches: ^func_removed}, symbol: arith_sub}]}
+      - run: [abicheck, compare, --no-baseline, v2.a, -H, "{fx}/arith.h", -o, json=audit.json]
+        files:
+          "{work}/audit.json": {json: {findings.0.kind: public_not_exported, findings.0.symbol: arith_sub}}
+      # No snapshot form exists for an archive.
+      - run: [abicheck, dump, v1.a, -o, v1.json]
+        exit: 64
+        stderr: {contains: ["static/import library archive"]}
+
+  - id: btf-struct-layout
+    title: A field inserted in a kernel struct is found from BTF alone, in a BPF object, an ELF and a raw blob
+    usecases: [UC-ARCH-kernel-btf]
+    requires: [clang-18, gcc-14, objcopy]
+    steps:
+      - run: [clang-18, -target, bpf, -g, -O2, -c, "{fx}/task.c", -o, v1.o]
+      - run: [clang-18, -target, bpf, -g, -O2, -DWITH_CPU, -c, "{fx}/task.c", -o, v2.o]
+      - run: [gcc-14, -gbtf, -shared, -fPIC, -nostdlib, "{fx}/task.c", -o, v1.so]
+      - run: [gcc-14, -gbtf, -shared, -fPIC, -nostdlib, -DWITH_CPU, "{fx}/task.c", -o, v2.so]
+      - run: [objcopy, --dump-section, .BTF=v1.btf, v1.so]
+      - run: [objcopy, --dump-section, .BTF=v2.btf, v2.so]
+      - write: {btf.yml: "debug:\n  format: btf\n"}
+      - run: [abicheck, compare, v1.o, v2.o, --config, btf.yml, -o, json=bpf.json]
+        exit: 4
+        files: &layout_change
+          "{work}/bpf.json":
+            findings:
+              - {kind: struct_size_changed, symbol: task, old_value: "16", new_value: "24"}
+              - {kind: struct_field_offset_changed, symbol: "task::flags", old_value: "8", new_value: "16"}
+      - run: [abicheck, compare, v1.so, v2.so, --config, btf.yml, -o, json=bpf.json]
+        exit: 4
+        files: *layout_change
+      - run: [abicheck, compare, v1.btf, v2.btf, -o, json=bpf.json]
+        exit: 4
+        files: *layout_change
+
+  - id: sycl-plugin-entry-points
+    title: A SYCL runtime that loses a plugin entry point or a whole backend is BREAKING
+    usecases: [UC-ARCH-sycl]
+    note: Stand-in libraries with the PI/UR names; device images and kernels need DPC++.
+    requires: [gcc-14]
+    steps:
+      - write: {v1/.keep: "", v2/.keep: "", v3/.keep: ""}
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,libsycl.so.8", "{fx}/arith_v2.c", -o, v1/libsycl.so.8]
+      - run: [cp, v1/libsycl.so.8, v2/libsycl.so.8]
+      - run: [cp, v1/libsycl.so.8, v3/libsycl.so.8]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/ur_adapter.c", -o, v1/libur_adapter_opencl.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DV2, "{fx}/ur_adapter.c", -o, v2/libur_adapter_opencl.so]
+      - run: [abicheck, compare, v1/libsycl.so.8, v2/libsycl.so.8, -o, json=entry.json]
+        exit: 4
+        files:
+          "{work}/entry.json": {findings: [{kind: sycl_pi_entrypoint_removed, symbol: {contains: urQueueCreate}}]}
+      - run: [abicheck, compare, v1/libsycl.so.8, v3/libsycl.so.8, -o, json=backend.json]
+        exit: 4
+        files:
+          "{work}/backend.json": {findings: [{kind: sycl_plugin_removed, symbol: {contains: opencl}}]}
+
+  - id: debian-symbols
+    title: A Debian symbols file is generated, checked and diffed, and dpkg-gensymbols agrees
+    usecases: [UC-WF-debian-symbols]
+    requires: [g++-14, python3, dpkg-gensymbols, dpkg-deb]
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, "-Wl,-soname,libfmt.so.1", "-Wl,--version-script={fx}/fmt_v1.map", "{fx}/fmt.cpp", -o, libfmt1.so]
+      - run: [g++-14, -g, -shared, -fPIC, -DV2, "-Wl,-soname,libfmt.so.1", "-Wl,--version-script={fx}/fmt_v2.map", "{fx}/fmt.cpp", -o, libfmt2.so]
+      - run: [python3, "{fx}/debian_symbols.py", libfmt1.so, libfmt2.so, "{work}"]
+        stdout:
+          contains:
+            - "same release passed: True"
+            - "upgrade passed: False"
+            - "Result: FAIL (1 missing symbol)"
+            - "+ fmt_hex@FMT_1.1 1.1"
+            - "- fmt_old@FMT_1.0 1.0"
+        files:
+          "{work}/old.symbols": {contains: ["libfmt.so.1 libfmt1 1.0", '(c++)"fmt::pad(int)@FMT_1.0" 1.0', "fmt_old@FMT_1.0 1.0"]}
+      - write:
+          debian/control: "Source: libfmt\n\nPackage: libfmt1\nArchitecture: any\n"
+          debian/changelog: "libfmt (1.0) unstable; urgency=low\n\n  * Lab.\n\n -- Lab <lab@example.com>  Thu, 01 Jan 2026 00:00:00 +0000\n"
+      - run: [dpkg-gensymbols, -v1.0, -plibfmt1, -elibfmt1.so, -Iold.symbols, -c1, -O]
+      - run: [dpkg-gensymbols, -v1.1, -plibfmt1, -elibfmt2.so, -Iold.symbols, -c1, -O]
+        exit: 1
+        output: {contains: ["#MISSING: 1.1# fmt_old@FMT_1.0 1.0"]}
+      # compare OLD.deb NEW.deb reads the packages' own symbols files.
+      - write:
+          d1/DEBIAN/control: "Package: libfmt1\nVersion: 1.0\nArchitecture: amd64\nMaintainer: Lab <lab@example.com>\nDescription: lab\n"
+          d2/DEBIAN/control: "Package: libfmt1\nVersion: 1.1\nArchitecture: amd64\nMaintainer: Lab <lab@example.com>\nDescription: lab\n"
+      - run: [cp, old.symbols, d1/DEBIAN/symbols]
+      - run: [cp, new.symbols, d2/DEBIAN/symbols]
+      - run: [install, -D, libfmt1.so, d1/usr/lib/libfmt.so.1]
+      - run: [install, -D, libfmt2.so, d2/usr/lib/libfmt.so.1]
+      - run: [dpkg-deb, --root-owner-group, -b, d1, v1.deb]
+      - run: [dpkg-deb, --root-owner-group, -b, d2, v2.deb]
+      - run: [abicheck, compare, v1.deb, v2.deb, -o, json=deb.json]
+        exit: 4
+        files:
+          "{work}/deb.json": {json: {warnings.0: {matches: "(?s)Debian symbols contract changed.*fmt_hex@FMT_1.1.*fmt_old@FMT_1.0"}}}
+
+  - id: architecture-guard
+    title: The same source built for another CPU is refused as BREAKING, not called compatible
+    usecases: [UC-PLAT-arch-guard]
+    requires: [clang-18, ld.lld]
+    steps:
+      - run: [clang-18, --target=x86_64-linux-gnu, -g, -shared, -fPIC, -nostdlib, -fuse-ld=lld, "{fx}/arith_v1.c", -o, x86_64.so]
+      - run: [clang-18, --target=aarch64-linux-gnu, -g, -shared, -fPIC, -nostdlib, -fuse-ld=lld, "{fx}/arith_v1.c", -o, aarch64.so]
+      - run: [clang-18, --target=i386-linux-gnu, -g, -shared, -fPIC, -nostdlib, -fuse-ld=lld, "{fx}/arith_v1.c", -o, i386.so]
+      - run: [abicheck, compare, x86_64.so, aarch64.so, -o, json=arm.json]
+        exit: 4
+        files:
+          "{work}/arm.json": {findings: [{kind: elf_machine_changed, old_value: EM_X86_64, new_value: EM_AARCH64}]}
+      - run: [abicheck, compare, x86_64.so, i386.so, -o, json=i386.json]
+        exit: 4
+        files:
+          "{work}/i386.json": {findings: [{kind: elf_machine_changed, new_value: EM_386}]}

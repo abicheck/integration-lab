@@ -1,0 +1,121 @@
+group: consumers
+description: What a library change means for one application or plugin host.
+cases:
+  - id: used-by-separates-affected-app
+    title: Of two applications, only the one importing the removed symbol is reported broken
+    usecases: [UC-WF-appcompat]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,libstore.so", "{fx}/store_v1.c", -o, libstore1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,libstore.so", "{fx}/store_v2.c", -o, libstore2.so]
+      - run: [gcc-14, "{fx}/app_legacy.c", libstore1.so, -o, app_legacy]
+      - run: [gcc-14, "{fx}/app_modern.c", libstore1.so, -o, app_modern]
+      - run: [abicheck, compare, libstore1.so, libstore2.so, -H, "old={fx}/store_v1.h", -H, "new={fx}/store_v2.h", --used-by, app_legacy, --used-by, app_modern, -o, json=r.json, -o, terminal=-]
+        exit: 4
+        stdout: {contains: ["app_legacy: BREAKING", "missing symbol: `store_legacy`", "app_modern: COMPATIBLE"]}
+        files:
+          "{work}/r.json":
+            findings: [{kind: func_removed, symbol: store_legacy}]
+            json:
+              used_by.0.app: app_legacy
+              used_by.0.verdict: BREAKING
+              used_by.0.missing_symbols: [store_legacy]
+              used_by.1.app: app_modern
+              used_by.1.verdict: COMPATIBLE
+              used_by.1.missing_symbols: []
+              used_by.1.relevant_change_count: 0
+              consumer_impact_summary.affected: 1
+              consumer_impact_summary.total: 2
+      # An unaffected consumer does not narrow the library's own verdict.
+      - run: [abicheck, compare, libstore1.so, libstore2.so, -H, "old={fx}/store_v1.h", -H, "new={fx}/store_v2.h", --used-by, app_modern, -o, json=safe.json]
+        exit: 4
+        files:
+          "{work}/safe.json": {json: {verdict: BREAKING, consumer_scope.verdict: COMPATIBLE, consumer_scope.exit_code: 0}}
+
+  - id: consumer-manifest
+    title: A manifest names shipped clients, a link-test object and an optional client
+    usecases: [UC-WF-appcompat]
+    requires: [gcc-14, ld]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,libstore.so", "{fx}/store_v1.c", -o, libstore1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,libstore.so", "{fx}/store_v2.c", -o, libstore2.so]
+      - run: [gcc-14, "{fx}/app_legacy.c", libstore1.so, -o, app_legacy]
+      - run: [gcc-14, -c, -fPIC, "{fx}/app_legacy.c", -o, control.o]
+      - write:
+          clients/fleet.json: |
+            {"consumers": [
+              {"path": "../app_legacy", "artifact_role": "released_client", "platform": "linux-x86_64"},
+              {"path": "../control.o", "artifact_role": "control_object"},
+              {"path": "../not_built", "requirement": "advisory"}
+            ]}
+          abicheck.yml: "consumers:\n  manifests: [clients/fleet.json]\n"
+      - run: [abicheck, compare, libstore1.so, libstore2.so, -H, "old={fx}/store_v1.h", -H, "new={fx}/store_v2.h", --config, abicheck.yml, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json:
+              used_by.0.platform: linux-x86_64
+              used_by.0.verdict: BREAKING
+              used_by.2.unreadable: true
+              consumer_impact_summary.total: 3
+              consumer_impact_summary.evaluated: 2
+              consumer_impact_summary.unreadable_advisory: 1
+            # GNU ld links the object against the old library and not the new one.
+            findings:
+              - kind: func_removed
+                symbol: store_legacy
+                review_evidence: {matches: "(?s)'artifact_role': 'control_object'.*'old': \\{[^}]*'exit_code': 0.*'new': \\{[^}]*'exit_code': 1.*undefined reference to `store_legacy'"}
+
+  - id: plugin-host-contract
+    title: Dropping an entry point the host never resolves keeps the host safe; dropping one it does breaks it
+    usecases: [UC-ARCH-plugin]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/plugin_v1.c", -o, plugin_v1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/plugin_v2_safe.c", -o, plugin_safe.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/plugin_v2_broken.c", -o, plugin_broken.so]
+      - write: {host.syms: "# resolved with dlsym\nplugin_init\nplugin_run\n"}
+      - run: [abicheck, compare, plugin_v1.so, plugin_safe.so, --policy, plugin_abi, --set, 'consumers.required_symbols=["@host.syms"]', -o, json=safe.json]
+        exit: 4
+        files:
+          "{work}/safe.json":
+            findings: [{kind: func_removed, symbol: plugin_debug}]
+            json:
+              policy: plugin_abi
+              consumer_scope.verdict: {in: [COMPATIBLE, NO_CHANGE]}
+              required_symbol_contract.missing_entrypoints: []
+              required_symbol_contract.coverage: 100.0
+      - run: [abicheck, compare, plugin_v1.so, plugin_broken.so, --set, "consumers.required_symbols=[plugin_init, plugin_run]", -o, json=broken.json]
+        exit: 4
+        files:
+          "{work}/broken.json":
+            json:
+              consumer_scope.verdict: BREAKING
+              required_symbol_contract.missing_entrypoints: [plugin_run]
+              required_symbol_contract.coverage: 50.0
+
+  - id: plugin-host-file-trailing-comment
+    title: A host symbol file may comment an entry point on its own line
+    usecases: []
+    requires: [gcc-14]
+    gap: "consumers.required_symbols @FILE keeps a trailing '# comment' as part of the symbol name, though docs/use/plugin-systems.md shows exactly that form; the host is then reported BREAKING for a symbol the plugin still exports."
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/plugin_v1.c", -o, plugin_v1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/plugin_v2_safe.c", -o, plugin_safe.so]
+      - write: {host.syms: "plugin_init\nplugin_run     # core entrypoint\n"}
+      - run: [abicheck, compare, plugin_v1.so, plugin_safe.so, --set, 'consumers.required_symbols=["@host.syms"]', -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {required_symbol_contract.missing_entrypoints: [], required_symbol_contract.coverage: 100.0}
+
+  - id: unreadable-consumer-is-a-usage-error
+    title: A required consumer that is not a binary stops the run as an unrecognised input
+    usecases: []
+    requires: [gcc-14]
+    gap: "compare --used-by FILE (and a required consumers.manifests entry) exits 1 when FILE is not a binary; docs/reference/exit-codes.md reserves 64 for an unreadable or unrecognised input, and 1 is also the UNCONFIRMED result."
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/store_v1.c", -o, libstore1.so]
+      - run: [abicheck, compare, libstore1.so, libstore1.so, --used-by, "{fx}/store_v1.h"]
+        exit: 64
+        stderr: {contains: ["Cannot detect binary format"]}

@@ -1,0 +1,3 @@
+EXPORTS
+  shape_area @1
+  shape_scale @2

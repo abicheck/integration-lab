@@ -1,0 +1,10 @@
+#ifndef SHAPE_H
+#define SHAPE_H
+#ifdef _WIN32
+#define API __declspec(dllexport)
+#else
+#define API
+#endif
+struct shape { int width; int height; };
+API int shape_area(struct shape *s);
+#endif
