@@ -522,7 +522,7 @@ jobs:
         run: |
           set -euo pipefail
           staged="abicheck-build-${{ matrix.profile }}"
-          library="$staged/$(python3 -c "import json; d=json.load(open('$staged/build-output.json')); print(d['targets']['math']['path'])")"
+          library="$staged/$(python3 -c "import json; d=json.load(open('$staged/lab-build-output.json')); print(d['targets']['math']['path'])")"
           header="$staged/headers/include/abicheck_lab/math.h"
           abicheck compare "$library" "$library" \
             --label "old=self" --label "new=self" \

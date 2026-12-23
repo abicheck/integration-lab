@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Run the deterministic L2-green/L4-red macro scenario with real ABICheck."""
+"""Run the evidence-depth scenarios with real ABICheck.
+
+Each scenario compares one fixture pair at `headers` and at `source` depth and
+pins what each depth must (and must not) see.
+"""
 from __future__ import annotations
 
 import argparse
@@ -166,12 +170,19 @@ def run(manifest: Path, scenario_id: str, output: Path, cxx: str) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=Path("scenarios/manifest.yaml"))
-    parser.add_argument("--scenario", default="l2-green-l4-macro-break")
+    parser.add_argument("--scenario", action="append",
+                        help="scenario id (repeatable; default: every depth scenario)")
     parser.add_argument("--output", type=Path, default=Path("depth-scenario-results"))
     parser.add_argument("--cxx", default=shutil.which("g++") or "g++")
     args = parser.parse_args()
     try:
-        errors = run(args.manifest, args.scenario, args.output, args.cxx)
+        doc = yaml.safe_load(args.manifest.read_text(encoding="utf-8")) or {}
+        ids = args.scenario or [item["id"] for item in doc["depth_scenarios"]]
+        errors = [
+            f"{scenario_id}: {error}"
+            for scenario_id in ids
+            for error in run(args.manifest, scenario_id, args.output / scenario_id, args.cxx)
+        ]
     except (OSError, RuntimeError, StopIteration) as exc:
         print(f"ERROR: {exc}")
         return 1

@@ -622,7 +622,8 @@ capabilities:
     toolchain: gcc14-cxx17
     scope: detection_correctness
     target_shape: elf_dso
-  note: 'A public macro value change: invisible at headers depth, an API_BREAK at source depth.
+  note: 'A changed inline body: invisible at headers depth, inline_body_changed at source depth;
+    and a public macro value change, an API_BREAK at both.
     Gates the compare-side assurance (status, fact_set_comparability, l3_context_status) so
     a silent L4-to-L2 fallback fails even when the verdict is still correct.'
 - id: producer-compiler-attribution

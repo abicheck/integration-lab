@@ -166,7 +166,7 @@ jobs:
         id: abicheck_pip
         if: steps.bazel_queries.outcome == 'success'
         continue-on-error: true
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       - name: Build combined Bazel evidence pack (targets + compile units)
         id: bazel_pack
@@ -233,7 +233,7 @@ jobs:
         id: scan
         if: steps.relevance.outputs.relevant == 'true'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -420,7 +420,7 @@ jobs:
         id: l2_castxml
         if: always() && steps.relevance.outputs.relevant == 'true'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -454,7 +454,7 @@ jobs:
         id: l2_clang
         if: always() && steps.relevance.outputs.relevant == 'true'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -635,7 +635,7 @@ jobs:
         id: l4_clang_replay
         if: always() && steps.l4_replay_bazel_pack.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -865,7 +865,7 @@ jobs:
         id: compare
         if: steps.build.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/strings.base.abicheck.json
@@ -966,7 +966,7 @@ jobs:
         id: compare
         if: steps.build.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math_shared.base.abicheck.json
@@ -1167,7 +1167,7 @@ jobs:
       - name: Install abicheck (for aggregate)
         id: install_abicheck
         continue-on-error: ${{ steps.manifest.outputs.count == '0' }}
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       - name: Aggregate per-target reports (fail-closed against the declared run-plan)
         id: aggregate_run
@@ -1487,7 +1487,7 @@ jobs:
         id: compare
         if: steps.build_base_consumer.outputs.available == 'true' || steps.build_head_consumer_fallback.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: >-
@@ -1652,7 +1652,7 @@ jobs:
         id: compare
         if: steps.build.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -1811,7 +1811,7 @@ jobs:
           git init -q "$RUNNER_TEMP/abicheck-src"
           cd "$RUNNER_TEMP/abicheck-src"
           git remote add origin https://github.com/abicheck/abicheck.git
-          git fetch --depth 1 origin 6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e
+          git fetch --depth 1 origin 49e8d4a131c29dd286acf2baf221b9ca4558470b
           git sparse-checkout set --no-cone contrib/abicheck-clang-plugin
           git checkout FETCH_HEAD
 
@@ -1879,7 +1879,7 @@ jobs:
         id: install_abicheck
         if: steps.verify_facts.outcome == 'success'
         continue-on-error: true
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       # The coverage contract below cross-checks the report's own L3_build
       # counts against Bazel's structural answer, and refuses (fails closed)
@@ -1977,7 +1977,7 @@ jobs:
         id: l4_clang_plugin_compare
         if: steps.install_abicheck.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -2243,7 +2243,7 @@ jobs:
         id: install_abicheck
         if: steps.install_clang.outcome == 'success'
         continue-on-error: true
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       - name: Reuse the facts pack in this clean job
         id: reuse

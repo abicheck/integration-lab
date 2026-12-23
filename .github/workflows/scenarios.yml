@@ -96,13 +96,13 @@ jobs:
         run: |
           curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
             --output "$RUNNER_TEMP/install-castxml.sh" \
-            "https://raw.githubusercontent.com/abicheck/abicheck/6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e/action/install-castxml.sh"
+            "https://raw.githubusercontent.com/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/action/install-castxml.sh"
           bash "$RUNNER_TEMP/install-castxml.sh"
 
       - name: Install abicheck + PyYAML
         run: |
           pip install --quiet pyyaml
-          pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e"
+          pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       - name: Run scenarios against the manifest oracle
         id: run_scenarios

@@ -197,8 +197,8 @@ and [docs/integration-profiles.md](docs/integration-profiles.md#scanner-candidat
 
 The scenario oracle also contains two evidence/deployment demonstrations that
 run as real binaries rather than mocked report fixtures. The
-`l2-green-l4-macro-break` scenario proves an unchanged binary and L2 header
-result becomes `API_BREAK/public_macro_value_changed` at source depth. The
+`l2-silent-l4-inline-body` scenario proves an unchanged binary and L2 header
+result becomes `COMPATIBLE_WITH_RISK/inline_body_changed` at source depth. The
 `runtime-floor-raised` scenario uses a locally versioned `LABRT_1.0`/`2.0`
 provider and proves the same candidate is risk without a deployment matrix,
 breaking on the 1.0 tier, and floor-compatible on the 2.0 tier. The Clang
@@ -420,7 +420,7 @@ abicheck-build-<profile-id>/
 # `abicheck scan` no longer exists upstream (ADR-068); this is its
 # replacement, the same shape the required gate runs:
 bazel build //:math
-pip install "abicheck @ git+https://github.com/abicheck/abicheck.git@6b3fc3f834e41a2fa4fede2246d3bdab4dc6356e"
+pip install "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 abicheck compare abi/math.abicheck.json bazel-bin/libmath.so \
   --header new=include --sources new=. --depth source -o json=abicheck-report.json
 
