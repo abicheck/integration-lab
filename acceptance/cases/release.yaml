@@ -1,0 +1,417 @@
+group: release
+description: >-
+  Whole releases (directories, packages, stored bundle facts) of a three-library
+  SDK: libalgo imports core_mul from libcore, libextra stands alone.
+cases:
+  - id: release-cross-library-break-in-every-format
+    title: Dropping core_mul breaks libalgo, which imports it, and every release format reports the break
+    usecases: [UC-WF-bundle]
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, -DDROP_MUL]
+      - run: [abicheck, compare, old, new, -H, old=old/include, -H, new=new/include,
+              -o, json=r.json, -o, markdown=r.md, -o, html=r.html, -o, junit=r.xml,
+              -o, sarif=r.sarif, -o, review=r.review, -o, oneline=r.txt, -o, json=per-library/]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json:
+              verdict: BREAKING
+              bundle_verdict: BREAKING
+              bundle_findings: {len: 1}
+              bundle_findings.0.kind: bundle_intra_dep_removed
+              bundle_findings.0.symbol: core_mul
+              bundle_findings.0.consumer_library: libalgo.so
+              libraries.1.library: libcore.so.1
+              libraries.1.verdict: BREAKING
+              libraries.1.findings.0.kind: func_removed
+              libraries.1.findings.0.symbol: core_mul
+              comparison_scope.completeness: complete
+          "{work}/r.md": {contains: ["**bundle_intra_dep_removed** — `core_mul` (consumer: `libalgo.so`)", "**func_removed** — `core_mul`"]}
+          "{work}/r.html": {contains: ["<html", bundle_intra_dep_removed, core_mul, libcore.so.1]}
+          "{work}/r.xml": {contains: ['<testsuite name="libcore.so.1"', "<failure", core_mul]}
+          "{work}/r.sarif":
+            json:
+              version: 2.1.0
+              runs: {len: 3}
+              runs.1.properties.library: libcore.so.1
+              runs.1.results.0.ruleId: func_removed
+              runs.1.results.0.level: error
+          "{work}/r.review": {contains: ["- **Verdict:** `BREAKING`", "- **Bundle verdict:** `BREAKING`", "- `func_removed` `core_mul`"]}
+          "{work}/r.txt": {contains: ["3 libraries — BREAKING"]}
+          "{work}/per-library/summary.json": {json: {verdict: BREAKING}}
+          "{work}/per-library/libcore.so.json": {findings: [{kind: func_removed, symbol: core_mul}]}
+
+  - id: release-packages-carry-the-same-break
+    title: The same break is found in a .tar.gz, .deb, wheel and conda package
+    requires: [gcc-14, castxml, dpkg-deb]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, -DDROP_MUL]
+      - run: [bash, -ec, 'for t in old new; do for p in sdk.tar.gz sdk.deb labsdk-1.0-py3-none-linux_x86_64.whl labsdk-1.0-0.tar.bz2; do bash "$0" $t p/$t/$p; done; done', "{fx}/pack.sh"]
+      - run: [abicheck, compare, p/old/sdk.tar.gz, p/new/sdk.tar.gz, -o, json=tar.json]
+        exit: 4
+        files: {"{work}/tar.json": {json: &break {bundle_findings.0.kind: bundle_intra_dep_removed, libraries.1.findings.0.kind: func_removed, libraries.1.findings.0.symbol: core_mul, comparison_scope.new_inventory.completeness: proven}}}
+      - run: [abicheck, compare, p/old/sdk.deb, p/new/sdk.deb, -o, json=deb.json]
+        exit: 4
+        files: {"{work}/deb.json": {json: *break}}
+      - run: [abicheck, compare, p/old/labsdk-1.0-py3-none-linux_x86_64.whl, p/new/labsdk-1.0-py3-none-linux_x86_64.whl, -o, json=whl.json]
+        exit: 4
+        files: {"{work}/whl.json": {json: *break}}
+      - run: [abicheck, compare, p/old/labsdk-1.0-0.tar.bz2, p/new/labsdk-1.0-0.tar.bz2, -o, json=conda.json]
+        exit: 4
+        files: {"{work}/conda.json": {json: *break}}
+
+  - id: release-additions-stay-green
+    title: A release that only adds a function passes
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, -DADD_POW]
+      - run: [abicheck, compare, old, new, -H, old=old/include, -H, new=new/include, -o, json=r.json]
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE, bundle_findings: [], exit.code: 0, comparison_scope.counts.available: 3}}}
+
+  - id: release-removed-library-needs-proof
+    title: A library missing from a package is removed (exit 8 when gated); from a directory it is only unmatched
+    usecases: [UC-WF-scope-completeness]
+    requires: [gcc-14, castxml, dpkg-deb]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, without=extra]
+      - run: [bash, "{fx}/pack.sh", old, old.deb]
+      - run: [bash, "{fx}/pack.sh", new, new.deb]
+      - write: {gate.yml: "gate: {fail_on_removed_library: true}\n"}
+      - run: [abicheck, compare, old.deb, new.deb, -o, json=ungated.json]
+        files: {"{work}/ungated.json": {json: {comparison_scope.proven_removed: [libextra.so.1], exit.code: 0}}}
+      - run: [abicheck, compare, old.deb, new.deb, --config, gate.yml, -o, json=gated.json]
+        exit: 8
+        files: {"{work}/gated.json": {json: {exit.reasons: [removed_required_library], warnings.0: {contains: 'library removed: libextra.so.1'}, comparison_scope.proven_removed: [libextra.so.1]}}}
+      - run: [abicheck, compare, old, new, --config, gate.yml, -o, json=dir.json]
+        files: {"{work}/dir.json": {json: {warnings.0: {contains: 'library unmatched (no counterpart on NEW): libextra.so.1'}, comparison_scope.proven_removed: [], comparison_scope.unchecked: [libextra.so.1], comparison_scope.completeness: incomplete}}}
+
+  - id: release-removed-dependency-of-a-sibling
+    title: Removing libcore while libalgo still needs it is a cross-library break without any gate setting
+    usecases: [UC-WF-bundle]
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [cp, -r, old, new]
+      - run: [rm, new/lib/libcore.so.1]
+      - run: [bash, "{fx}/pack.sh", old, old.tar.gz]
+      - run: [bash, "{fx}/pack.sh", new, new.tar.gz]
+      - run: [abicheck, compare, old.tar.gz, new.tar.gz, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json:
+              bundle_findings.0.kind: bundle_library_removed
+              bundle_findings.0.symbol: libcore.so
+              bundle_findings.1.kind: bundle_intra_dep_removed
+              bundle_findings.1.consumer_library: libalgo.so
+              libraries.0.verdict: NO_CHANGE
+
+  - id: release-selection-and-incomplete-scope
+    title: A missing library passes with a warning, blocks under on_incomplete, and --select narrows what is required
+    usecases: [UC-WF-scope-completeness]
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [cp, -r, old, new]
+      - run: [rm, new/lib/libextra.so.1]
+      - write: {block.yml: "scope: {on_incomplete: block}\n"}
+      - run: [abicheck, compare, old, new, -o, json=warn.json, -o, markdown=warn.md]
+        files:
+          "{work}/warn.json": {json: {run_outcome.scope: incomplete, comparison_scope.policy: warn}}
+          "{work}/warn.md": {contains: ["compared members only — scope incompletely checked", "| `libextra.so.1` | not supplied |"]}
+      - run: [abicheck, compare, old, new, --config, block.yml, -o, json=block.json]
+        exit: 1
+        files: {"{work}/block.json": {json: {verdict: NO_CHANGE, exit.reasons: [incomplete_scope], comparison_scope.unchecked: [libextra.so.1]}}}
+      - run: [abicheck, compare, old, new, --config, block.yml, --select-required, libcore.so, --select-required, libextra.so, -o, json=required.json]
+        exit: 1
+        files: {"{work}/required.json": {json: {libraries: {len: 1}, comparison_scope.unchecked: [libextra.so.1], comparison_scope.out_of_scope: [libalgo.so.1]}}}
+      - run: [abicheck, compare, old, new, --config, block.yml, --select-required, libcore.so, --select, libextra.so, -o, json=optional.json]
+        files: {"{work}/optional.json": {json: {libraries: {len: 1}, comparison_scope.completeness: complete, comparison_scope.unchecked: []}}}
+
+  - id: release-nothing-compared-never-passes
+    title: A run that compared no library exits 1 even when incomplete scope only warns
+    usecases: [UC-WF-scope-completeness]
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [cp, -r, old, new]
+      - run: [rm, new/lib/libextra.so.1]
+      - run: [abicheck, compare, old, new, --select, libextra.so, -o, json=r.json]
+        exit: 1
+        files: {"{work}/r.json": {json: {exit.reasons: [no_comparison_completed], comparison_scope.no_comparison_completed: true, comparison_scope.policy: warn, libraries: []}}}
+
+  - id: release-dso-only-and-private-dsos
+    title: dso_only drops executables; include_private_dso adds a package's plugin that has no .so name
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/exe_and_plugin.sh", old, new]
+      - write:
+          dso.yml: "release: {dso_only: true}\n"
+          private.yml: "release: {include_private_dso: true}\n"
+      - run: [abicheck, compare, old, new, -o, json=all.json]
+        exit: 4
+        files: {"{work}/all.json": {json: {libraries: {len: 3}, libraries.2.library: tool, libraries.2.findings.0.kind: func_removed}}}
+      - run: [abicheck, compare, old, new, --config, dso.yml, -o, json=dso.json]
+        exit: 4
+        files: {"{work}/dso.json": {json: {libraries: {len: 2}, libraries.0.library: libcore.so.1, libraries.1.library: render}}}
+      - run: [bash, "{fx}/pack.sh", old, old.tar.gz]
+      - run: [bash, "{fx}/pack.sh", new, new.tar.gz]
+      - run: [abicheck, compare, old.tar.gz, new.tar.gz, -o, json=public.json]
+        files: {"{work}/public.json": {json: {verdict: NO_CHANGE, libraries: {len: 1}}}}
+      - run: [abicheck, compare, old.tar.gz, new.tar.gz, --config, private.yml, -o, json=private.json]
+        exit: 4
+        files: {"{work}/private.json": {json: {libraries: {len: 2}, libraries.1.library: render, libraries.1.findings.0.symbol: plug_gone}}}
+
+  - id: release-support-promise
+    title: Under support_promise a retired library breaks the release and a new one is recorded as introduced
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/build.sh", full]
+      - run: [bash, "{fx}/build.sh", less, without=extra]
+      - run: [bash, "{fx}/pack.sh", full, full.tar.gz]
+      - run: [bash, "{fx}/pack.sh", less, less.tar.gz]
+      - write: {.abicheck.yml: "release: {support_promise: declared}\n"}
+      - run: [abicheck, compare, full.tar.gz, less.tar.gz, -o, json=retired.json]
+        exit: 4
+        files: {"{work}/retired.json": {json: {verdict: BREAKING, libraries.2.support_promise: retired, libraries.2.findings.0.kind: support_promise_component_retired}}}
+      - run: [abicheck, compare, less.tar.gz, full.tar.gz, -o, json=introduced.json]
+        files: {"{work}/introduced.json": {json: {verdict: COMPATIBLE, libraries.2.support_promise: introduced, libraries.2.findings.0.kind: support_promise_component_introduced}}}
+
+  - id: release-soname-cohort-skew
+    title: A declared cohort whose libraries bump their SONAME unevenly is a break; undeclared it is not checked
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, core_major=2]
+      - write: {cohort.yml: "bundle: {cohorts: [lib]}\n"}
+      - run: [abicheck, compare, old, new, -H, old=old/include, -H, new=new/include, -o, json=plain.json]
+        files: {"{work}/plain.json": {json: {verdict: COMPATIBLE_WITH_RISK, bundle_findings: []}}}
+      - run: [abicheck, compare, old, new, -H, old=old/include, -H, new=new/include, --config, cohort.yml, -o, json=cohort.json]
+        exit: 4
+        files: {"{work}/cohort.json": {json: {bundle_verdict: BREAKING, bundle_findings.0.kind: bundle_soname_skew}}}
+
+  - id: release-cross-library-break-reaches-junit-and-sarif
+    title: When the only break is cross-library, JUnit has a failure and SARIF an error for it
+    requires: [gcc-14, castxml]
+    gap: >-
+      The release JUnit and SARIF renderers drop every bundle_* finding. This run
+      exits 4 on bundle_soname_skew, yet JUnit says failures="0" and no SARIF
+      result names it, so a CI test view or code scanning shows a clean release.
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, core_major=2]
+      - write: {cohort.yml: "bundle: {cohorts: [lib]}\n"}
+      - run: [abicheck, compare, old, new, -H, old=old/include, -H, new=new/include, --config, cohort.yml, -o, junit=r.xml, -o, sarif=r.sarif]
+        exit: 4
+        files:
+          "{work}/r.xml": {contains: [bundle_soname_skew, "<failure"]}
+          "{work}/r.sarif": {contains: [bundle_soname_skew]}
+
+  - id: release-symbol-moved-to-a-sibling
+    title: A function that moves from libcore to libextra is reported as a provider change
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, -DMOVE_MUL]
+      - run: [abicheck, compare, old, new, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: &moved {libraries.1.verdict: BREAKING, bundle_findings.0.kind: bundle_provider_changed, bundle_findings.0.symbol: core_mul, bundle_findings.0.provider_library: libextra.so}}}
+
+  - id: release-symbol-moved-to-a-sibling-with-headers
+    title: The provider change is still reported when the headers are supplied
+    requires: [gcc-14, castxml]
+    gap: >-
+      With -H the per-library kinds are func_visibility_changed and
+      func_export_added instead of func_removed and func_added, which
+      _detect_provider_changed does not pair, so bundle_provider_changed is
+      lost and bundle_findings is empty. More evidence yields a weaker report.
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, -DMOVE_MUL]
+      - run: [abicheck, compare, old, new, -H, old=old/include, -H, new=new/include, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: *moved}}
+
+  - id: release-dwarf-proves-an-unchanged-import
+    title: Without headers, DWARF on both sides is enough to call core_mul unchanged for libalgo
+    requires: [gcc-14]
+    gap: >-
+      Any rebuilt provider makes a no-header release report
+      bundle_intra_dep_signature_unverified (COMPATIBLE_WITH_RISK) with "neither
+      side has real DWARF/header type evidence" although both libraries are built
+      with -g and the same run detects a changed core_mul signature from DWARF.
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, -DADD_POW]
+      - run: [abicheck, compare, old, new, -o, json=r.json]
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE, bundle_findings: []}}}
+
+  - id: release-old-surface-counts-an-unmatched-library
+    title: The old release's public surface counts libextra's exports although the new one lacks libextra
+    requires: [gcc-14, castxml]
+    gap: >-
+      public_surface_reconciliation is computed over the compared pairs only. OLD
+      ships libextra.so.1, which exports extra_ping, yet sides.old lists it in
+      missing_from_bundle with coverage_complete true and the finding reads
+      "persistent": no library in the old bundle exports it, which is false.
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, without=extra]
+      - run: [abicheck, compare, old, new, -H, old=old/include, -H, new=new/include, -o, json=r.json]
+        files: {"{work}/r.json": {json: {public_surface_reconciliation.sides.old.missing_from_bundle: []}}}
+
+  - id: release-external-provider
+    title: An import that moved to an external library is a loss until the project names that library as a system provider
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", new, -DDROP_MUL, vendor=vendor]
+      - run: [bash, -ec, "mkdir wrong; echo 'int other;' | gcc-14 -shared -fPIC -Wl,-soname,libvendor.so.3 -o wrong/libvendor.so.3 -x c -"]
+      - write:
+          named.yml: "bundle: {system_providers: [libvendor.so.3]}\n"
+          checked.yml: "bundle: {system_providers: ['file:{work}/vendor/libvendor.so.3']}\n"
+          wrong.yml: "bundle: {system_providers: ['file:{work}/wrong/libvendor.so.3']}\n"
+      - run: [abicheck, compare, old, new, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {bundle_verdict: BREAKING, bundle_findings.0.kind: bundle_intra_dep_removed}}}
+      # libcore itself lost a public function, so the run still exits 4.
+      - run: [abicheck, compare, old, new, --config, named.yml, -o, json=named.json]
+        exit: 4
+        files: {"{work}/named.json": {json: {bundle_findings: []}}}
+      - run: [abicheck, compare, old, new, --config, checked.yml, -o, json=checked.json]
+        exit: 4
+        files: {"{work}/checked.json": {json: {bundle_findings: []}}}
+      - run: [abicheck, compare, old, new, --config, wrong.yml, -o, json=wrong.json]
+        exit: 4
+        files: {"{work}/wrong.json": {json: {bundle_findings.0.kind: bundle_intra_dep_removed, bundle_findings.0.description: {contains: "libvendor.so.3 lacks the required export"}}}}
+
+  - id: release-instantiation-manifest
+    title: An instantiation manifest turns a promised symbol that moved libraries into a break and records a new promise
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", added, -DADD_POW]
+      - run: [bash, "{fx}/build.sh", moved, -DMOVE_MUL, -DADD_POW]
+      - write:
+          promise.yml: |
+            version: 1
+            provides:
+              - {symbol: core_mul, library: libcore.so.1, optional_provider: false}
+              - {pattern: "core_p*", library: libcore.so.1, optional_provider: false}
+      - run: [abicheck, compare, old, added, --instantiation-manifest, promise.yml, -o, json=added.json]
+        files: {"{work}/added.json": {json: {bundle_findings.0.kind: bundle_manifest_instantiation_added, bundle_findings.0.symbol: "core_p*"}}}
+      - run: [abicheck, compare, old, moved, --instantiation-manifest, promise.yml, -o, json=moved.json]
+        exit: 4
+        files: {"{work}/moved.json": {json: {bundle_verdict: BREAKING, bundle_findings.1.kind: bundle_manifest_instantiation_removed, bundle_findings.1.symbol: core_mul}}}
+
+  - id: release-stored-bundle-facts
+    title: A baseline stored by dump or by compare finds the cross-library break after the old binaries are gone
+    usecases: [UC-WF-bundle]
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/build.sh", v1]
+      - run: [bash, "{fx}/build.sh", v2, -DADD_POW]
+      - run: [bash, "{fx}/build.sh", v3, -DDROP_MUL]
+      - run: [abicheck, dump, v1, -H, v1/include, --label, "1.0", --bundle-facts-out, dumped.json]
+        files: {"{work}/dumped.json": {json: {artifact_type: abicheck.bundle-facts, inventory_complete: true, per_library_snapshots: {len: 3}}}}
+      - run: [abicheck, compare, v1, v2, -H, old=v1/include, -H, new=v2/include, --bundle-facts-out, compared.json]
+        files: {"{work}/compared.json": {json: {artifact_type: abicheck.bundle-facts}}}
+      - run: [abicheck, dump, v3, -H, v3/include, --label, "3.0", --bundle-facts-out, new.zip]
+        files: {"{work}/new.zip": {}}
+      - run: [rm, -r, v1]
+      - run: [abicheck, compare, dumped.json, v3, -H, new=v3/include, -o, json=dumped-live.json]
+        exit: 4
+        files: {"{work}/dumped-live.json": {json: &stored {bundle_findings: {len: 1}, bundle_findings.0.kind: bundle_intra_dep_removed, bundle_findings.0.consumer_library: libalgo.so, libraries.1.findings.0.kind: func_removed}}}
+      - run: [abicheck, compare, compared.json, v3, -H, new=v3/include, -o, json=compared-live.json]
+        exit: 4
+        files: {"{work}/compared-live.json": {json: *stored}}
+      - run: [abicheck, compare, dumped.json, new.zip, -o, json=stored-stored.json]
+        exit: 4
+        files: {"{work}/stored-stored.json": {json: *stored}}
+      - write: {tiny.yml: "resource_limits: {max_bundle_facts_decode_nodes: 100}\n"}
+      - run: [abicheck, compare, dumped.json, new.zip, --config, tiny.yml]
+        exit: [1, 64]  # The documented 64 is held to by release-unreadable-stored-baseline.
+        output: {contains: [max_bundle_facts_decode_nodes]}
+
+  - id: release-unreadable-stored-baseline
+    title: A corrupt stored baseline is a usage error, never one of the verdict or gate exit codes
+    requires: [gcc-14, castxml]
+    gap: >-
+      A corrupt or too-new BundleFacts file as OLD exits 1. docs/reference/exit-codes.md
+      documents 64 for unreadable input, and 1 is what an incomplete or unconfirmed
+      comparison returns.
+    steps:
+      - run: [bash, "{fx}/build.sh", new]
+      - write:
+          corrupt.json: '{"artifact_type": "abicheck.bundle-facts", broken'
+          future.json: '{"artifact_type": "abicheck.bundle-facts", "schema_version": 99}'
+      - run: [abicheck, compare, corrupt.json, new/lib]
+        exit: 64
+      - run: [abicheck, compare, future.json, new/lib]
+        exit: 64
+        output: {contains: [schema_version 99]}
+
+  - id: release-per-library-headers-and-toolchain
+    title: release.libraries and --bundle-facts-library-manifest give libcore its own headers and compiler
+    requires: [gcc-14, g++-14, castxml]
+    steps:
+      - run: [bash, "{fx}/build.sh", v1]
+      - run: [bash, "{fx}/build.sh", v2, -DADD_POW]
+      - write:
+          sdk.yml: |
+            profiles:
+              gnu: {compile: {frontend: castxml, binding: gcc14, standard: c++17}}
+            release:
+              bindings: {gcc14: g++-14}
+              libraries:
+                libcore.so: {profiles: [gnu], headers: [include/sdk.h], includes: [include]}
+          libraries.yml: |
+            libcore.so: {headers: [v2/include/sdk.h], includes: [v2/include], frontend: castxml, gcc_path: g++-14, gcc_options: ["-std=c++17"]}
+      - run: [abicheck, dump, v1, --config, sdk.yml, --bundle-facts-out, v1.json]
+      - run: [abicheck, compare, v1.json, v2, --config, sdk.yml, -o, json=config.json]
+        files:
+          "{work}/config.json":
+            json: &perlib
+              verdict: COMPATIBLE
+              libraries.0.input_provenance.new.from_headers: false
+              libraries.1.input_provenance.new.from_headers: true
+              libraries.1.input_provenance.new.toolchain.compiler_realpath: {matches: 'g\+\+-14$'}
+              libraries.1.input_provenance.new.standard: c++17
+              libraries.1.findings.0.kind: func_added
+              libraries.1.findings.0.symbol: core_pow
+      - run: [abicheck, compare, v1.json, v2, --bundle-facts-library-manifest, libraries.yml, -o, json=manifest.json]
+        files: {"{work}/manifest.json": {json: *perlib}}
+
+  - id: release-build-variants
+    title: One package holds two build variants; dump and compare read the selected one
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/build.sh", v1]
+      - run: [bash, "{fx}/build.sh", v1pow, -DADD_POW]
+      - run: [bash, "{fx}/build.sh", v2, -DDROP_MUL]
+      - write:
+          .abicheck.yml: |
+            bundle_variants:
+              base: {target_triple: x86_64-linux-gnu, compiler_family: gcc, feature_toggles: {pow: false}}
+              pow: {target_triple: x86_64-linux-gnu, compiler_family: gcc, feature_toggles: {pow: true}, required: false}
+      - run: [abicheck, project, capture-variants, --package, old, --variant, base=v1/lib, --variant, pow=v1pow/lib,
+              --variant-header, base=v1/include/sdk.h, --variant-header, pow=v1pow/include/sdk.h]
+      - run: [abicheck, project, capture-variants, --package, new, --variant, base=v2/lib, --variant, pow=v1pow/lib,
+              --variant-header, base=v2/include/sdk.h, --variant-header, pow=v1pow/include/sdk.h]
+      - run: [abicheck, compare, old, new]
+        exit: 64
+        output: {contains: ["declares 2 variant(s)"]}
+      - run: [abicheck, compare, old, new, --variant, old=base, --variant, new=base, -o, json=base.json]
+        exit: 4
+        files: {"{work}/base.json": {json: {verdict: BREAKING, bundle_findings.0.kind: bundle_intra_dep_removed, comparison_scope.variant_pairing.compared: {ne: null}}}}
+      - run: [abicheck, compare, old, new, --variant, pow, -o, json=pow.json]
+        files: {"{work}/pow.json": {json: {verdict: NO_CHANGE}}}
+      - run: [abicheck, dump, old, --variant, pow, --bundle-facts-out, pow-facts.json]
+        files: {"{work}/pow-facts.json": {contains: [core_pow]}}
+      - run: [abicheck, dump, old, --variant, base, --bundle-facts-out, base-facts.json]
+        files: {"{work}/base-facts.json": {contains: [core_mul], absent: [core_pow]}}

@@ -1,0 +1,111 @@
+group: clients
+description: One SDK checked against release baselines for several client compilers. Capture, pack, prepare the native frontends, compare and gate.
+cases:
+  - id: clients-matrix-gate
+    title: Every client must pass; an approved break passes, a library that went missing never does
+    requires: [g++-14, clang++-18, castxml]
+    steps:
+      - run: &setup [bash, -ec, 'cp "$0"/*.yml .; bash "$0/build.sh" old; for c in add-mean drop-reset without-util; do bash "$0/build.sh" $c $c; done', "{fx}"]
+      - run: &capture [abicheck, project, capture-baselines, old, clients.yml, -o, baseline.zip, --label, "1.0", --receipt, receipt.json]
+        files:
+          "{work}/receipt.json":
+            json:
+              clients.0.libraries: {len: 2}
+              clients.1.client: clang
+            contains: ['"frontend": "castxml"', '"frontend": "clang"', '"compiler": "clang++-18"']
+      # A tiny memory estimate allows two workers, an impossible one leaves a single worker.
+      - run: [abicheck, compare-clients, add-mean, clients.yml, --reports, added, --new-label, "1.1", --jobs, "2", --job-memory-gib, "0.25"]
+        output: {contains: ["Comparing 2 clients with 2 worker(s)"]}
+        files:
+          "{work}/added/gate.json": {json: {status: pass, clients.0.verdict: COMPATIBLE, clients.1.verdict: COMPATIBLE}}
+          "{work}/added/gcc.json": {json: {libraries.0.input_provenance.old.revision_label: "1.0", libraries.0.input_provenance.new.revision_label: "1.1", libraries.0.input_provenance.new.frontend: castxml}}
+          "{work}/added/clang.json": {json: {libraries.0.input_provenance.new.frontend: clang}}
+          "{work}/added/clang.md": {contains: [libcalc.so]}
+      - run: [abicheck, compare-clients, drop-reset, clients.yml, --reports, broken, --jobs, "2", --job-memory-gib, "1024"]
+        exit: 4
+        output: {contains: ["Comparing 2 clients with 1 worker(s)"]}
+        files: {"{work}/broken/gate.json": {json: {status: fail_break, clients.0.status: fail_break, clients.1.status: fail_break}}}
+      - run: [abicheck, compare-clients, drop-reset, clients.yml, --reports, approved, --allow-breaking]
+        files:
+          "{work}/approved/gate.json": {json: {status: pass_with_approved_break, code: 0, clients.0.verdict: BREAKING}}
+          "{work}/approved/gcc.json": {json: {verdict: BREAKING}}
+      - run: [abicheck, compare-clients, without-util, clients.yml, --reports, lost, --allow-breaking]
+        exit: 64
+        output: {contains: [libutil.so]}
+        files: {"{work}/lost/gate.json": {json: {status: fail, allow_breaking: true}}}
+
+  - id: clients-shared-policy
+    title: One policy file applies to every client of the matrix
+    requires: [g++-14, clang++-18, castxml]
+    steps:
+      - run: *setup
+      - run: *capture
+      - write: {policy.yml: "base_policy: strict_abi\noverrides: {func_removed: ignore}\n"}
+      - run: [abicheck, compare-clients, drop-reset, clients.yml, --reports, strict, --policy, strict_abi]
+        exit: 4
+      - run: [abicheck, compare-clients, drop-reset, clients.yml, --reports, relaxed, --policy, policy.yml]
+        files: {"{work}/relaxed/gate.json": {json: {status: pass, clients.0.code: 0, clients.1.code: 0}}}
+
+  - id: clients-pack-baselines
+    title: Archives captured one by one pack into the shared baseline the matrix reads, within a decode budget
+    requires: [g++-14, clang++-18, castxml]
+    steps:
+      - run: *setup
+      - write:
+          only-gcc.yml: "config: sdk.yml\nclients: {gcc: {baseline: x.zip, profile-map: {native-clang: castxml-gcc}}}\n"
+          only-clang.yml: "config: sdk.yml\nclients: {clang: {baseline: x.zip}}\n"
+      - run: [abicheck, project, capture-baselines, old, only-gcc.yml, -o, gcc.bundlefacts.zip]
+      - run: [abicheck, project, capture-baselines, old, only-clang.yml, -o, clang.bundlefacts.zip]
+      - run: [abicheck, project, pack-baselines, baseline.zip, gcc.bundlefacts.zip, clang.bundlefacts.zip, --max-json-nodes, "10"]
+        exit: 1
+        stderr: {contains: ["contains more than 10 JSON containers"]}
+        files: {"{work}/baseline.zip": {exists: false}}
+      - run: [abicheck, project, pack-baselines, baseline.zip, gcc.bundlefacts.zip, clang.bundlefacts.zip]
+        output: {contains: ["Packed 2 client baselines"]}
+      - run: [abicheck, compare-clients, drop-reset, clients.yml, --reports, r]
+        exit: 4
+        files: {"{work}/r/gate.json": {json: {clients.0.verdict: BREAKING, clients.1.verdict: BREAKING}}}
+
+  - id: clients-incomplete-capture-writes-nothing
+    title: A baseline that lacks a declared library is refused and leaves no archive
+    requires: [g++-14, clang++-18, castxml]
+    steps:
+      - run: *setup
+      - run: [abicheck, project, capture-baselines, without-util, clients.yml, -o, baseline.zip, --receipt, receipt.json]
+        exit: 1
+        output: {contains: [libutil.so, gcc]}
+        files: {"{work}/baseline.zip": {exists: false}}
+
+  - id: clients-native-gcc-plugin
+    title: A native GCC profile needs its plugin; each command names it when missing and builds it on request
+    requires: [g++-14, castxml]
+    steps:
+      - run: *setup
+      - run: [abicheck, project, prepare-frontends, clients.yml]
+        output: {contains: ["No native GCC profile selected"]}
+      - run: [abicheck, project, prepare-frontends, native.yml, --list-gcc]
+        stdout: {contains: ["g++-14\tgcc-14-plugin-dev"]}
+      - run: [abicheck, project, prepare-frontends, native.yml]
+        exit: 1
+        stderr: {contains: ["client gcc, library libcalc.so, profile native-gcc", "plugin is missing"]}
+      # Each command starts from its own empty plugin cache, so its flag alone provides the plugin.
+      - run: [abicheck, project, capture-baselines, old, native.yml, -o, native.zip]
+        env: {XDG_CACHE_HOME: "{work}/cache-capture"}
+        exit: 1
+        files: {"{work}/native.zip": {exists: false}}
+      - run: [abicheck, project, capture-baselines, old, native.yml, -o, native.zip, --build-gcc-plugin, --receipt, receipt.json]
+        env: {XDG_CACHE_HOME: "{work}/cache-capture"}
+        files: {"{work}/receipt.json": {contains: ['"frontend": "gcc-experimental"']}}
+      - run: [abicheck, compare-clients, drop-reset, native.yml, --reports, none]
+        env: {XDG_CACHE_HOME: "{work}/cache-compare"}
+        exit: 1
+        stderr: {contains: ["plugin is missing"]}
+      - run: [abicheck, compare-clients, drop-reset, native.yml, --reports, r, --build-gcc-plugin]
+        env: {XDG_CACHE_HOME: "{work}/cache-compare"}
+        exit: 4
+        files:
+          "{work}/r/gate.json": {json: {status: fail_break}}
+          "{work}/r/gcc.json": {json: {libraries.0.input_provenance.new.frontend: gcc-experimental}}
+      - run: [abicheck, project, prepare-frontends, native.yml, --build-gcc-plugin]
+        env: {XDG_CACHE_HOME: "{work}/cache-prepare"}
+        output: {contains: [gcc_cpp_facts.so]}

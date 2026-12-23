@@ -1,0 +1,1 @@
+int base_add(int a) { return a + 1; }

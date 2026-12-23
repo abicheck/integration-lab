@@ -98,3 +98,11 @@ def test_a_case_runs_outside_the_checkout_and_its_files_are_kept():
         assert (output / "g" / "c" / "steps.log").is_file()
     finally:
         ra.shutil.rmtree(output, ignore_errors=True)
+
+
+@pytest.mark.parametrize("step", [
+    {"stdout": {"contains": [{"std:": None}]}}, {"files": {"r": {"absent": [1]}}},
+])
+def test_an_unquoted_needle_is_rejected(step):
+    with pytest.raises(ra.CaseError, match="quote"):
+        ra._validate_case(case([{"run": [PY], **step}]), "g")

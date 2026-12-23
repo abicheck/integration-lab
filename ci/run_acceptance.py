@@ -96,6 +96,12 @@ def _validate_case(case: dict[str, Any], where: str) -> None:
         for spec in (step.get("files") or {}).values():
             if set(spec) - FILE_KEYS:
                 raise CaseError(f"{label}: unknown file keys {sorted(set(spec) - FILE_KEYS)}")
+        texts = [step.get(k) or {} for k in ("stdout", "stderr", "output")]
+        for spec in [*texts, *(step.get("files") or {}).values()]:
+            for key in ("contains", "absent"):
+                bad = [t for t in spec.get(key) or [] if not isinstance(t, str)]
+                if bad:  # YAML reads an unquoted `std::` as a mapping
+                    raise CaseError(f"{label}: quote {bad[0]!r} in {key!r}")
         asserted |= any(step.get(k) for k in ("stdout", "stderr", "output", "files", "exit"))
     if not asserted:
         raise CaseError(f"{label}: asserts nothing")

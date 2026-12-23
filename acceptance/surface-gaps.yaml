@@ -39,14 +39,15 @@ gaps:
   - reason: Deprecated upstream in favour of dependency-source, which is used.
     ids: [action-input:install-deps]
   - reason: >
-      Accepted and ignored: abicheck parses the key and nothing reads it. See
-      UPSTREAM_TO_ABICHECK.md, 2026-12-23.
-    ids: [config:risk_rules, config:sources.exclude, config:sources.public_headers]
+      Accepted and ignored: abicheck parses the key and nothing uses it. See
+      UPSTREAM_TO_ABICHECK.md, 2026-12-23. All but risk_rules, which upstream
+      documents as inert, also have a gap case in the evidence group.
+    ids:
+      - config:build.system
+      - config:risk_rules
+      - config:sources.exclude
+      - config:sources.public_headers
   - reason: >
       abicheck's own benchmark over conda-forge packages. It ships with
       abicheck's sources and is not a feature a user can call.
     ids: [usecase:UC-WORKFLOW-real-world-corpus]
-  - reason: >
-      A label for how a compile database was generated. Two dumps that differ
-      only in this key recorded the same facts, so there is nothing to assert.
-    ids: [config:build.system]

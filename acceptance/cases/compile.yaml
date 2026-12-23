@@ -1,0 +1,179 @@
+group: compile
+description: The compile block - which frontend parses the headers, and with what context.
+cases:
+  - id: compile-language-and-standard
+    title: compile.lang and compile.std select what a header declares
+    requires: [gcc-14, castxml]
+    steps:
+      - &build
+        run: [gcc-14, -shared, -fPIC, "-I{fx}/dep", "-I{fx}/sysroot/usr/include", "{fx}/lab.c", -o, liblab.so]
+      - write:
+          c.yml: "compile:\n  include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include']\n  lang: c\n  std: c99\n"
+          cxx17.yml: "compile:\n  include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include']\n  lang: c++\n  std: c++17\n"
+          cxx20.yml: "compile:\n  include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include']\n  lang: c++\n  std: c++20\n"
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, c.yml, -o, c.json]
+        files: {"{work}/c.json": {json: {sections.debug.payload.ast_resolved_standard: c99}}}
+      - run: [python3, "{fx}/../dump/decls.py", c.json]
+        stdout: {contains: [function lab_c_only], absent: [function lab_cxx20]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, cxx17.yml, -o, cxx17.json]
+      - run: [python3, "{fx}/../dump/decls.py", cxx17.json]
+        stdout: {contains: [function lab_always], absent: [function lab_c_only, function lab_cxx20]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, cxx20.yml, -o, cxx20.json]
+      - run: [python3, "{fx}/../dump/decls.py", cxx20.json]
+        stdout: {contains: [function lab_cxx20], absent: [function lab_c_only]}
+
+  - id: compile-include-defines-options
+    title: include_dirs, defines and options reach the header parse
+    requires: [gcc-14, castxml]
+    steps:
+      - *build
+      - run: [cp, "{fx}/lab.h", .]
+      - run: [cp, -r, "{fx}/dep", "{fx}/sysroot", .]
+      - write:
+          # Relative entries resolve against the config's directory.
+          missing.yml: "compile:\n  include_dirs: [dep]\n  lang: c\n"
+          plain.yml: "compile:\n  include_dirs: [dep, sysroot/usr/include]\n  lang: c\n"
+          all.yml: "compile:\n  include_dirs: [dep, sysroot/usr/include]\n  lang: c\n  defines: [LAB_FEATURE]\n  options: [-fshort-enums]\n"
+      - run: [abicheck, dump, liblab.so, -H, lab.h, --config, missing.yml, -o, x.json]
+        exit: 1
+        stderr: {contains: [lab_sys.h]}
+      - run: [abicheck, dump, liblab.so, -H, lab.h, --config, plain.yml, -o, plain.json]
+        files: {"{work}/plain.json": {json: {sections.types.payload.types.0.name: lab_item, sections.types.payload.types.0.size_bits: 64}}}
+      - run: [python3, "{fx}/../dump/decls.py", plain.json]
+        stdout: {absent: [function lab_feature]}
+      # A one-byte enum shrinks the record from 8 bytes to 2.
+      - run: [abicheck, dump, liblab.so, -H, lab.h, --config, all.yml, -o, all.json]
+        files: {"{work}/all.json": {json: {sections.types.payload.types.0.size_bits: 16}}}
+      - run: [python3, "{fx}/../dump/decls.py", all.json]
+        stdout: {contains: [function lab_feature]}
+
+  - id: compile-sysroot-and-nostdinc
+    title: sysroot supplies system headers, nostdinc takes the host's away
+    requires: [gcc-14, castxml]
+    steps:
+      - *build
+      - write:
+          sysroot.yml: "compile:\n  include_dirs: ['{fx}/dep']\n  lang: c\n  sysroot: '{fx}/sysroot'\n"
+          nostdinc.yml: "compile:\n  include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include']\n  lang: c\n  nostdinc: true\n"
+          stdinc.yml: "compile:\n  include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include']\n  lang: c\n  nostdinc: false\n"
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, sysroot.yml, -o, s.json]
+        files: {"{work}/s.json": {json: {sections.debug.payload.ast_sysroot: {matches: "fixtures/compile/sysroot$"}}}}
+      - run: [python3, "{fx}/../dump/decls.py", s.json]
+        stdout: {contains: [function lab_always]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, nostdinc.yml, -o, x.json]
+        exit: 1
+        stderr: {contains: ["'stddef.h' file not found"]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, stdinc.yml, -o, ok.json]
+
+  - id: compile-compiler
+    title: compiler names an executable or a cross-toolchain prefix
+    requires: [gcc-14, g++-14, x86_64-linux-gnu-g++, castxml]
+    steps:
+      - *build
+      - write:
+          path.yml: "compile:\n  include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include']\n  compiler: /usr/bin/g++-14\n"
+          prefix.yml: "compile:\n  include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include']\n  compiler: x86_64-linux-gnu-\n"
+          absent.yml: "compile:\n  include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include']\n  compiler: lab-absent-elf-\n"
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, path.yml, -o, path.json]
+        files: {"{work}/path.json": {json: {sections.debug.payload.ast_toolchain.compiler_selected: /usr/bin/g++-14}}}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, prefix.yml, -o, prefix.json]
+        files: {"{work}/prefix.json": {json: {sections.debug.payload.ast_toolchain.compiler_selected: {matches: "/x86_64-linux-gnu-g\\+\\+$"}}}}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, absent.yml, -o, x.json]
+        exit: 1
+        stderr: {contains: [lab-absent-elf-g++]}
+
+  - id: compile-frontends
+    title: castxml, clang and hybrid parse the same declarations
+    requires: [gcc-14, castxml, clang++-18]
+    steps:
+      - *build
+      - write:
+          castxml.yml: "compile: {include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include'], lang: c, frontend: castxml}\n"
+          clang.yml: "compile: {include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include'], lang: c, frontend: clang, compiler: /usr/bin/clang-18}\n"
+          hybrid.yml: "compile: {include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include'], lang: c, frontend: hybrid}\n"
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, castxml.yml, -o, castxml.json]
+        files: {"{work}/castxml.json": {json: {sections.debug.payload.ast_producer: castxml}}}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, clang.yml, -o, clang.json]
+        files: {"{work}/clang.json": {json: {sections.debug.payload.ast_producer: clang}}}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, hybrid.yml, -o, hybrid.json]
+        files: {"{work}/hybrid.json": {json: {sections.debug.payload.ast_producer: hybrid}}}
+      - run: [sh, -ec, "for f in castxml clang hybrid; do python3 {fx}/../dump/decls.py $f.json | grep -v typedef | sort > $f.txt; done; cat castxml.txt; cmp castxml.txt clang.txt; cmp castxml.txt hybrid.txt"]
+        stdout: {contains: [function lab_always, function lab_c_only, type lab_item]}
+
+  - id: compile-native-gcc
+    title: The native GCC frontend parses headers with the library's own compiler
+    requires: [gcc-14, g++-14]
+    steps:
+      - *build
+      - run: [cp, -r, "{fx}/dep", "{fx}/sysroot/usr/include", .]
+      - run: [mkdir, v1]
+      - run: [cp, "{fx}/lab.h", v1]
+      - run: [python3, -m, abicheck.extract.headers.gcc.build, --compiler, g++-14, --output, plugins]
+      - write:
+          gcc.yml: "compile: {include_dirs: [dep, include], frontend: gcc, compiler: /usr/bin/g++-14, lang: c++, std: c++20}\n"
+          v2/lab.h: "#include <stddef.h>\n#include <lab_dep.h>\n#include <lab_sys.h>\nenum lab_color { LAB_RED, LAB_BLUE };\nstruct lab_item { enum lab_color color; char tag; int more; };\nextern \"C\" { int lab_always(struct lab_item *item, int dep, long sys); int lab_cxx20(int n); }\n"
+      - run: [abicheck, dump, liblab.so, -H, v1/lab.h, --config, gcc.yml, -o, x.json]
+        exit: 1
+        stderr: {contains: ["Native GCC plugin is missing", "No Clang fallback was attempted"]}
+      - run: [abicheck, dump, liblab.so, -H, v1/lab.h, --config, gcc.yml, -o, old.json]
+        env: {ABICHECK_GCC_PLUGIN: "{work}/plugins"}
+        files: {"{work}/old.json": {json: {sections.debug.payload.ast_producer: gcc-experimental, sections.debug.payload.ast_resolved_standard: c++20}}}
+      - run: [abicheck, dump, liblab.so, -H, v2/lab.h, --config, gcc.yml, -o, new.json]
+        env: {ABICHECK_GCC_PLUGIN: "{work}/plugins"}
+      - run: [abicheck, compare, old.json, new.json, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {analysis_assurance.status: partial}, findings: [{kind: type_size_changed, symbol: lab_item}]}}
+
+  - id: compile-frontend-context
+    title: frontend_context device is refused by a compiler without SYCL device jobs
+    requires: [gcc-14, clang++-18]
+    steps:
+      - *build
+      - write:
+          host.yml: "compile: {include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include'], frontend: clang, frontend_context: host}\n"
+          device.yml: "compile: {include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include'], frontend: clang, frontend_context: device}\n"
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, host.yml, -o, host.json]
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, device.yml, -o, device.json]
+        exit: 1
+        stderr: {contains: ["requires a DPC++-capable compiler"]}
+        files: {"{work}/device.json": {exists: false}}
+
+  - id: compile-unsupported-castxml
+    title: An outdated castxml is refused unless the config opts in to it or to clang
+    requires: [gcc-14, clang]
+    steps:
+      - *build
+      - run: [python3, -m, pip, install, -q, --no-deps, --target, old, "castxml==0.4.5"]
+        timeout: 600
+      - run: [sh, -ec, "mkdir bin; ln -s $PWD/old/castxml/data/bin/castxml bin/castxml; ln -s $(command -v abicheck) bin/abicheck"]
+      - write:
+          closed.yml: "compile: {include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include'], ast_frontend_fallback: false, allow_unsupported_castxml: false}\n"
+          allow.yml: "compile: {include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include'], allow_unsupported_castxml: true}\n"
+          fallback.yml: "compile: {include_dirs: ['{fx}/dep', '{fx}/sysroot/usr/include'], ast_frontend_fallback: true}\n"
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, closed.yml, -o, closed.json]
+        env: {PATH: "{work}/bin:/usr/local/bin:/usr/bin:/bin"}
+        exit: 1
+        stderr: {contains: ["0.4.5"]}
+        files: {"{work}/closed.json": {exists: false}}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, allow.yml, -o, allow.json]
+        env: {PATH: "{work}/bin:/usr/local/bin:/usr/bin:/bin"}
+        files: {"{work}/allow.json": {json: {sections.debug.payload.ast_producer: castxml, sections.debug.payload.ast_toolchain_supported: false}}}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/lab.h", --config, fallback.yml, -o, fallback.json]
+        env: {PATH: "{work}/bin:/usr/local/bin:/usr/bin:/bin"}
+        files: {"{work}/fallback.json": {json: {sections.debug.payload.ast_producer: clang, sections.debug.payload.ast_fallback_reason: castxml-unsupported-version}}}
+
+  - id: compile-stock-toolchain-headers
+    title: Headers over libstdc++ and glibc parse with either frontend and stay scoped to the library
+    usecases: [UC-TC-header-scope-robustness]
+    requires: [g++-14, castxml, clang++-18]
+    steps:
+      - run: [g++-14, -std=c++17, -shared, -fPIC, "{fx}/stock.cpp", -o, libstock.so]
+      - write:
+          castxml.yml: "compile: {frontend: castxml, compiler: /usr/bin/g++-14, std: gnu++17}\n"
+          clang.yml: "compile: {frontend: clang, std: gnu++17}\n"
+      - run: [abicheck, dump, libstock.so, -H, "{fx}/stock.hpp", --config, castxml.yml, -o, castxml.json]
+      - run: [python3, "{fx}/../dump/decls.py", castxml.json]
+        stdout: {contains: [function scale, function parse, type Options], absent: [function sqrt, function malloc, function push_back]}
+      - run: [abicheck, dump, libstock.so, -H, "{fx}/stock.hpp", --config, clang.yml, -o, clang.json]
+      - run: [python3, "{fx}/../dump/decls.py", clang.json]
+        stdout: {contains: [function scale, function parse, type Options], absent: [function sqrt, function malloc, function push_back]}

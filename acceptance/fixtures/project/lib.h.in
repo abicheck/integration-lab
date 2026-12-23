@@ -1,0 +1,20 @@
+/* Installed by install.sh with RELEASE expanded. */
+#ifdef __cplusplus
+extern "C" {
+#endif
+int lib_keep(int x);
+#if RELEASE < 3
+#if RELEASE == 2
+__attribute__((deprecated("use lib_keep")))
+#endif
+int lib_old(int x);
+#endif
+#if RELEASE != 2
+int lib_flicker(int x);
+#endif
+#if RELEASE >= 2
+int lib_new(int x);
+#endif
+#ifdef __cplusplus
+}
+#endif

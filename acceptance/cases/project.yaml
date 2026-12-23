@@ -1,0 +1,262 @@
+group: project
+description: Multi-target projects. Validate and plan a topology, fold a CI matrix, read release history, capture build variants.
+cases:
+  - id: project-validate-config
+    title: A sound topology validates; a wrong compiler behind a binding and an undeclared channel do not
+    requires: [gcc-14, g++-14, clang++]
+    steps:
+      - write:
+          good.yml: "schema: abicheck.toolchain-bindings/v1\nbindings: {gcc14: /usr/bin/g++-14}\n"
+          wrong.yml: "schema: abicheck.toolchain-bindings/v1\nbindings: {gcc14: /usr/bin/clang++}\n"
+          broken.yml: |
+            targets:
+              libcore: {binary_pattern: "libcore.so*", checks: [{channel: nightly, depth: headers}]}
+      - run: [abicheck, project, validate, "{fx}/topology.yml", --toolchain-bindings, good.yml, -o, json=ok.json, -o, text=-]
+        stdout: {contains: ["OK — no errors."]}
+        files: {"{work}/ok.json": {json: {ok: true, errors: []}}}
+      - run: [abicheck, project, validate, "{fx}/topology.yml", --toolchain-bindings, wrong.yml, -o, json=wrong.json]
+        exit: 1
+        files: {"{work}/wrong.json": {json: {ok: false, errors.0: {contains: profiles.gcc.compile.compiler_}}}}
+      - run: [abicheck, project, validate, broken.yml, -o, json=broken.json]
+        exit: 1
+        files: {"{work}/broken.json": {json: {ok: false, errors.0: {contains: nightly}}}}
+
+  - id: project-validate-build-output
+    title: A build output validates until its binary no longer matches the recorded digest or a header root is empty
+    requires: [gcc-14]
+    steps:
+      - run: [python3, "{fx}/build_output.py", build, gcc, libcore]
+      - run: [abicheck, project, validate, build]
+        stdout: {contains: ["OK — no errors."]}
+      - run: [bash, -ec, "echo tampered >> build/artifacts/libcore.so.1; rm build/headers/libcore/*"]
+      - run: [abicheck, project, validate, build, -o, json=r.json]
+        exit: 1
+        files: {"{work}/r.json": {json: {ok: false, errors: {len: 2}}, contains: [digest, headers/libcore]}}
+
+  - id: project-plan-resolves-real-cells
+    title: The run plan holds one cell per target a profile really built, with the compiler its binding names
+    requires: [gcc-14, g++-14]
+    steps:
+      - run: [python3, "{fx}/build_output.py", gcc, gcc, libcore, libgpu]
+      - run: [python3, "{fx}/build_output.py", clang, clang, libcore]
+      - write: {bindings.yml: "schema: abicheck.toolchain-bindings/v1\nbindings: {gcc14: /usr/bin/g++-14}\n"}
+      - run: [abicheck, project, plan, "{fx}/topology.yml", --build-output, gcc=gcc, --build-output, clang=clang, --project, lab/sdk,
+              --head-sha, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, --toolchain-bindings, bindings.yml, -o, json=plan.json, -o, text=-]
+        # clang did not build libgpu, so there is no libgpu@clang cell.
+        stdout: {contains: ["run-plan: 4 check(s)", "libgpu@gcc#none@headers (required=False"], absent: [libgpu@clang]}
+        files:
+          "{work}/plan.json":
+            json:
+              project: lab/sdk
+              head_sha: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+              gate: {missing_required: fail, unexpected_target: fail}
+              checks.0.check_id: libcore@gcc#main@headers
+              checks.0.compile_gcc_path: /usr/bin/g++-14
+              checks.0.compile_gcc_options: -std=gnu++17 -DLAB_ABI=2
+              checks.1.check_id: libcore@clang#main@headers
+              checks.1.compile_gcc_path: {exists: false}
+              checks.3.kind: bundle
+              checks.3.bundle_members: [libcore, libgpu]
+      # A profile whose build never delivered its output is an error, not a smaller plan.
+      - run: [abicheck, project, plan, "{fx}/topology.yml", --build-output, gcc=gcc, -o, json=partial.json]
+        exit: 1
+        stderr: {contains: ["profile 'clang' has no build-output.json provided"]}
+
+  - id: project-plan-drives-the-aggregate-gate
+    title: aggregate reads the run plan, fails closed on a missing leg and rejects a report of another commit
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [python3, "{fx}/build_output.py", gcc, gcc, libcore, libgpu]
+      - run: [python3, "{fx}/build_output.py", clang, clang, libcore]
+      - run: [mkdir, reports]
+      - run: [abicheck, project, plan, "{fx}/topology.yml", --build-output, gcc=gcc, --build-output, clang=clang, -o, json=plan.json]
+        files: {"{work}/plan.json": {json: {checks: {len: 4}}}}
+      - run: [abicheck, compare, gcc/artifacts/libcore.so.1, gcc/artifacts/libcore.so.1, -H, gcc/headers/libcore, -o, "json=reports/abi-report-libcore@gcc#main@headers.json"]
+      - run: [abicheck, compare, gcc/artifacts/libcore.so.1, clang/artifacts/libcore.so.1, -H, gcc/headers/libcore, -o, "json=reports/abi-report-libcore@clang#main@headers.json"]
+      - run: [abicheck, aggregate, reports, --manifest, plan.json, -o, json=missing.json]
+        exit: 1
+        files: {"{work}/missing.json": {json: {status: fail, coverage.missing_required_targets: ["sdk@gcc#main@binary"], gate.coverage_blocking: true, compatibility.verdict: NO_CHANGE}}}
+      - run: [abicheck, compare, gcc/artifacts, gcc/artifacts, -o, "json=reports/abi-report-sdk@gcc#main@binary.json"]
+      - run: [abicheck, aggregate, reports, --manifest, plan.json, -o, json=full.json]
+        files: {"{work}/full.json": {json: {status: pass, coverage.analyzed_required_targets: 3, effective_policy.unexpected_target: fail}}}
+      - run: [abicheck, project, plan, "{fx}/topology.yml", --build-output, gcc=gcc, --build-output, clang=clang, --head-sha, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, -o, json=other.json]
+      - run: [abicheck, aggregate, reports, --manifest, other.json, -o, json=stale.json]
+        exit: 1
+        files: {"{work}/stale.json": {json: {status: fail, coverage.analyzed_required_targets: 0}, contains: ["cannot confirm it is for commit bbbb"]}}
+
+  - id: project-aggregate-matrix
+    title: A required leg without a report fails, an optional one does not, and a break in any leg sets the exit code
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/install.sh", r1, "1"]
+      - run: [bash, "{fx}/install.sh", r2, "2"]
+      - run: [mkdir, reports]
+      - write:
+          strict.json: '{"targets": [{"id": "linux", "required": true}, {"id": "windows", "required": true}]}'
+          lenient.json: '{"targets": [{"id": "linux", "required": true}, {"id": "windows", "required": false}]}'
+          only-linux.json: '{"aggregate_manifest_version": "2.0", "targets": [{"id": "linux", "required": true}], "gate": {"unexpected_target": "fail"}}'
+      - run: [abicheck, compare, r1/lib/liblab.so.1, r1/lib/liblab.so.1, -H, r1/include, -o, json=reports/abi-report-linux.json]
+      - run: [abicheck, aggregate, reports, --manifest, strict.json, -o, json=missing.json, -o, text=-]
+        exit: 1
+        stdout: {contains: ["required target(s) unknown: windows"]}
+        files: {"{work}/missing.json": {json: {status: fail, coverage.missing_required_targets: [windows], targets.1.state: unavailable, compatibility.verdict: NO_CHANGE}}}
+      - run: [abicheck, aggregate, reports, --manifest, lenient.json]
+        stdout: {contains: ["windows (optional)"]}
+      - run: [abicheck, compare, r1/lib/liblab.so.1, r2/lib/liblab.so.1, -H, old=r1/include, -H, new=r2/include, -o, json=reports/abi-report-windows.json]
+        exit: 4
+      - run: [abicheck, aggregate, reports, --manifest, strict.json, -o, json=break.json]
+        exit: 4
+        files: {"{work}/break.json": {json: {compatibility.verdict: BREAKING, gate.blocking_targets: [windows], coverage.status: complete}}}
+      - run: [rm, reports/abi-report-windows.json]
+      - run: [cp, reports/abi-report-linux.json, reports/abi-report-bsd.json]
+      - run: [abicheck, aggregate, reports, --manifest, only-linux.json, -o, json=unexpected.json]
+        exit: 1
+        files: {"{work}/unexpected.json": {json: {status: fail, coverage.status: complete}, contains: [bsd]}}
+
+  - id: project-aggregate-discovered-only-and-context
+    title: Without a manifest aggregate refuses unless told to take what it finds; the tested commit is recorded and checked
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/install.sh", r1, "1"]
+      - run: [mkdir, reports]
+      - run: [abicheck, compare, r1/lib/liblab.so.1, r1/lib/liblab.so.1, -H, r1/include, -o, json=reports/abi-report-linux.json]
+      - write:
+          context.json: '{"tested_sha": "cccccccccccccccccccccccccccccccccccccccc", "pr_number": "7"}'
+          branch.json: '{"tested_sha": "HEAD"}'
+      - run: [abicheck, aggregate, reports]
+        exit: 64
+        output: {contains: [no expected-target set]}
+      - run: [abicheck, aggregate, reports, --discovered-only, --analysis-context, context.json, -o, json=r.json]
+        files: {"{work}/r.json": {json: {status: pass, analysis_context.tested_sha: cccccccccccccccccccccccccccccccccccccccc, analysis_context.pr_number: "7", targets: {len: 1}}}}
+      - run: [abicheck, aggregate, reports, --discovered-only, --analysis-context, branch.json]
+        exit: 64
+        output: {contains: [analysis-context-malformed]}
+
+  - id: project-release-history
+    title: Three stored releases yield deprecated, removed and reintroduced events, a skipped release and a deprecation-window violation
+    usecases: [UC-WF-release-history]
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, -ec, 'for n in 1 2 3; do bash "$0" r$n $n; abicheck dump r$n/lib/liblab.so.1 -H r$n/include/lab.h --label build$n -o r$n.json; done', "{fx}/install.sh"]
+      - write:
+          window.yml: "versioning: {deprecation_window: {min_releases: 2}}\n"
+          kept.yml: "versioning: {deprecation_window: {min_releases: 1}}\n"
+      - run: [abicheck, project, history, r1.json, r2.json, r3.json, --label, 1.0.0, --label, 1.1.0, --label, 1.3.0, --policy, window.yml, -o, json=h.json, -o, text=-, -o, html=h.html]
+        stdout:
+          contains:
+            - "- 1.1.0: deprecated function lib_old"
+            - "- 1.3.0: removed function lib_old"
+            - "- 1.1.0: introduced function lib_new"
+            - "- 1.1.0: removed function lib_flicker"
+            - "- 1.3.0: reintroduced function lib_flicker"
+        files:
+          "{work}/h.json":
+            json:
+              pairwise.0.verdict: BREAKING
+              pairwise.1.verdict: BREAKING
+              coverage.gaps.0.from_version: 1.1.0
+              coverage.gaps.0.to_version: 1.3.0
+              deprecation_compliance.1.display_name: lib_old
+              deprecation_compliance.1.status: non_conforming
+          "{work}/h.html": {contains: ["<html", lib_flicker, 1.3.0]}
+      - run: [abicheck, project, history, r1.json, r2.json, r3.json, --policy, kept.yml, -o, json=kept.json]
+        # Without --label each snapshot's own version is used.
+        files: {"{work}/kept.json": {json: {entries.2.version: build3, coverage.gaps: [], deprecation_compliance.1.status: conforming}}}
+      - run: [abicheck, project, history, r1.json, r2.json, --label, 1.0.0]
+        exit: 64
+
+  - id: project-history-incomparable-snapshots
+    title: History over snapshots taken under different macros reports that, not a Python traceback
+    requires: [gcc-14, castxml]
+    gap: >-
+      project history does not catch ProfileMismatchError: it exits 1 with a raw
+      Python traceback. The command documents exits 0 and 64 only; compare
+      reports the same pair as not comparable with exit 16.
+    steps:
+      - run: [bash, "{fx}/install.sh", r1, "1"]
+      - run: [abicheck, dump, r1/lib/liblab.so.1, -H, r1/include/lab.h, -o, a.json]
+      - run: [abicheck, dump, r1/lib/liblab.so.1, -H, r1/include/lab.h, -DOTHER=1, -o, b.json]
+      - run: [abicheck, project, history, a.json, b.json]
+        exit: [16, 64]
+        output: {contains: [not comparable], absent: [Traceback]}
+
+  - id: project-capture-variants
+    title: capture-variants writes every declared variant with its own headers, or nothing when a required one fails
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/install.sh", r1, "1"]
+      - run: [bash, "{fx}/install.sh", r3, "3"]
+      - run: [mkdir, dep]
+      - write:
+          dep/dep.h: "typedef int dep_int;\n"
+          base.h: "#include \"dep.h\"\ndep_int lib_keep(dep_int x);\n"
+          variants.yml: |
+            bundle_variants:
+              base: {target_triple: x86_64-linux-gnu, compiler_family: gcc, feature_toggles: {new_api: false}}
+              next: {target_triple: x86_64-linux-gnu, compiler_family: clang, required: false}
+      - run: [abicheck, project, capture-variants, --config, variants.yml, --package, plan, --variant, base=r1/lib, --dry-run, -o, json=plan.json]
+        files:
+          "{work}/plan.json": {json: {variants.base.libraries: [liblab.so], variants.base.declared.new_api: "false"}}
+          "{work}/plan": {exists: false}
+      - run: [abicheck, project, capture-variants, --config, variants.yml, --package, none, --variant, next=r3/lib]
+        exit: 64
+        stderr: {contains: ["required variant 'base'"]}
+        files: {"{work}/none": {exists: false}}
+      # --set replaces the block: the optional variant becomes a required one.
+      - run: [abicheck, project, capture-variants, --config, variants.yml, --package, strict, --variant, base=r1/lib, --set,
+              "bundle_variants={base: {target_triple: x86_64-linux-gnu, compiler_family: gcc}, next: {target_triple: x86_64-linux-gnu, compiler_family: clang}}"]
+        exit: 64
+        stderr: {contains: ["required variant 'next'"]}
+        files: {"{work}/strict": {exists: false}}
+      - run: [abicheck, project, capture-variants, --config, variants.yml, --package, unresolved, --variant, base=r1/lib, --variant-header, base=base.h]
+        exit: 64
+        stderr: {contains: [dep.h]}
+        files: {"{work}/unresolved": {exists: false}}
+      - run: [abicheck, project, capture-variants, --config, variants.yml, --package, pkg, --variant, base=r1/lib, --variant, next=r3/lib,
+              --variant-header, base=base.h, --variant-include, base=dep, --variant-header, next=r3/include/lab.h,
+              -o, json=r.json, -o, text=-]
+        stdout: {contains: ["package written:"]}
+        files:
+          # Declared and observed stay apart: the config says clang, the binary says gcc.
+          "{work}/r.json": {json: {skipped: [], variants.next.declared.compiler_family: clang, variants.next.captured.compiler_family: gcc}}
+          "{work}/pkg/manifest.json": {}
+      - run: [abicheck, dump, pkg/, --variant, base, --bundle-facts-out, base-facts.json]
+        files: {"{work}/base-facts.json": {contains: ["base.h:2"]}}
+
+  - id: project-probe-matrix
+    title: Consumer probes built per C++ standard find a client the new header no longer compiles for, a raised floor and a changed default
+    usecases: [UC-WF-probe-matrix]
+    requires: [gcc-14, g++-14, castxml]
+    steps:
+      - run: [bash, "{fx}/install.sh", r1, "1"]
+      - run: [mkdir, inc]
+      - write:
+          inc/lab.hpp: "inline int lab_sort(int x) { return x; }\n"
+          spec.yml: |
+            name: lab
+            configurations:
+              - {id: cxx17, compiler: g++-14, flags: [-std=c++17], include_dirs: ["{work}/inc"]}
+              - {id: cxx20, compiler: g++-14, flags: [-std=c++20], include_dirs: ["{work}/inc"]}
+            probes:
+              - {name: sort, headers: [lab.hpp], body: "int probe_sort(int x) { return lab_sort(x); }"}
+            defaults: {backend: tbb}
+          raised.yml: |
+            name: lab
+            configurations:
+              - {id: cxx20, compiler: g++-14, flags: [-std=c++20], include_dirs: ["{work}/inc"]}
+            probes:
+              - {name: sort, headers: [lab.hpp], body: "int probe_sort(int x) { return lab_sort(x); }"}
+            defaults: {backend: openmp}
+      - run: [python3, "{fx}/probe.py", spec.yml, "1", old.json]
+      - write: {inc/lab.hpp: "#if __cplusplus >= 202002L\ninline int lab_sort(int x) { return x; }\n#endif\n"}
+      - run: [python3, "{fx}/probe.py", spec.yml, "2", new.json]
+      - run: [python3, "{fx}/probe.py", raised.yml, "2", raised.json]
+      - run: [abicheck, compare, r1/lib/liblab.so.1, r1/lib/liblab.so.1, -H, r1/include, --build-info, old=old.json, --build-info, new=new.json, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK}
+            findings: [{kind: consumer_probe_rejected, symbol: cxx17/sort}, {kind: api_depends_on_consumer_env, symbol: _Z8lab_sorti}]
+      - run: [abicheck, compare, r1/lib/liblab.so.1, r1/lib/liblab.so.1, -H, r1/include, --build-info, old=old.json, --build-info, new=raised.json, -o, json=raised-report.json]
+        exit: 2
+        files: {"{work}/raised-report.json": {findings: [{kind: cxx_standard_floor_raised}, {kind: behavioural_default_changed, symbol: backend}]}}
