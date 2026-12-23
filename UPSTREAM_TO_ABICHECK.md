@@ -1541,6 +1541,7 @@ cannot go stale.
 | At `--depth source`, a class with a user-declared constructor or destructor that two source files include is reported as `odr_type_variant`, a false source break (exit 2) | `evidence/evidence-same-class-is-not-an-odr-variant` |
 | `compare --no-baseline` on a live library ignores `scope.dependencies`; the same audit of a snapshot honours it | `evidence/evidence-audit-honours-dependency-ownership` |
 | `sources.exclude`, `sources.public_headers` and `build.system` are validated and have no effect | `evidence/evidence-sources-exclude`, `evidence/evidence-sources-public-headers`, `evidence/evidence-build-system` |
+| `project capture-baselines` and the client matrix fail with `No module named abicheck` when it is installed with `pip install --user`: the child interpreter runs with `-I` | `acceptance.yml`, `linux`, installs it system-wide |
 | `gcc -gctf` debug information is rejected as "no .ctf section": only the illumos format number is accepted | `evidence/evidence-ctf` |
 
 Documentation that disagrees with the tool, seen while writing the cases:
