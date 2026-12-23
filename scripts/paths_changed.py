@@ -109,6 +109,7 @@ PATTERNS = (
     "*.c++",
     ".github/workflows/abi-scan.yml",
     ".github/workflows/baseline.yml",
+    ".github/workflows/capture-baselines.yml",
     # Phase 3: the "Skip if..."/"Resolve trusted baseline" steps this very
     # script's own decision feeds into now live here (extracted from
     # abi-scan.yml itself into two composite actions) -- a PR touching

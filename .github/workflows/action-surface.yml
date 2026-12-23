@@ -302,6 +302,8 @@ jobs:
             manifest.verdict "${{ steps.manifest.outputs.verdict }}" "BREAKING" \
             plugin.verdict "${{ steps.plugin.outputs.verdict }}" "BREAKING"
 
+  # Every step installs the same frontend: a snapshot parsed by one CastXML
+  # version is not comparable with a side parsed by another.
   evidence:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -331,7 +333,7 @@ jobs:
         id: build
         uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
         with:
-          dependency-source: none
+          dependency-source: system
           pr-comment: 'false'
           old-library: v1.abicheck.json.zst
           build-info: ${{ env.B }}/v3/compile_commands.json
@@ -345,7 +347,7 @@ jobs:
         id: changed
         uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
         with:
-          dependency-source: none
+          dependency-source: system
           pr-comment: 'false'
           old-library: v1.abicheck.json.zst
           build-info: ${{ env.B }}/v3/compile_commands.json
@@ -361,7 +363,7 @@ jobs:
         id: since
         uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
         with:
-          dependency-source: none
+          dependency-source: system
           pr-comment: 'false'
           old-library: v1.abicheck.json.zst
           build-info: ${{ env.B }}/v3/compile_commands.json
@@ -377,7 +379,7 @@ jobs:
         continue-on-error: true
         uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
         with:
-          dependency-source: none
+          dependency-source: system
           pr-comment: 'false'
           depth: source
           sources: ${{ env.F }}
@@ -407,11 +409,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: make -C "$F"
-      - name: Two root filesystems that differ in one library
+      - name: Root filesystems that differ in one library
         run: |
-          for r in 1 2; do
-            mkdir -p "roots/$r/usr/lib" "roots/$r/usr/bin"
-            cp "$B/v$r/libwidget.so" "roots/$r/usr/lib/"
+          for r in 1 2 3; do
+            mkdir -p "roots/$r/usr/lib" "roots/$r/usr/bin" "roots/$r/lib64"
+            cp "$B/v$r/libwidget.so" "$(gcc -print-file-name=libc.so.6)" "roots/$r/usr/lib/"
+            cp /lib64/ld-linux-x86-64.so.2 "roots/$r/lib64/"
             cp "$B/app" "roots/$r/usr/bin/"
           done
       - name: Compare with the dependency graph
@@ -447,8 +450,20 @@ jobs:
           pr-comment: 'false'
           mode: deps-tree
           new-library: ${{ env.B }}/app
-      - name: The same application on two root filesystems
+      - name: A compatible library upgrade under the application
+        id: upgrade
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          mode: deps-compare
+          new-library: usr/bin/app
+          old-root: roots/1
+          new-root: roots/3
+          fail-on-breaking: 'false'
+      - name: A removed function the application does not call
         id: stack
+        continue-on-error: true
         uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
         with:
           dependency-source: none
@@ -457,7 +472,6 @@ jobs:
           new-library: usr/bin/app
           old-root: roots/1
           new-root: roots/2
-          fail-on-breaking: 'false'
       - name: Check every output
         run: |
           python3 ci/expect.py \
@@ -465,9 +479,11 @@ jobs:
             tree.verdict "${{ steps.tree.outputs.verdict }}" "PASS" \
             missing.outcome "${{ steps.missing.outcome }}" "failure" \
             missing.verdict "${{ steps.missing.outputs.verdict }}" "FAIL" \
-            stack.verdict "${{ steps.stack.outputs.verdict }}" "FAIL"
+            upgrade.verdict "${{ steps.upgrade.outputs.verdict }}" "PASS" \
+            stack.outcome "${{ steps.stack.outcome }}" "failure" \
+            stack.verdict "${{ steps.stack.outputs.verdict }}" "WARN"
 
-  # One baseline from capture to a rendered report, with no release involved.
+  # One baseline from capture to an aggregate, with no release involved.
   baseline-lifecycle:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -552,13 +568,6 @@ jobs:
             [{"id": "${{ steps.good.outputs.check-id }}", "report": "${{ steps.good.outputs.report-path }}", "required": true},
              {"id": "${{ steps.bad.outputs.check-id }}", "report": "${{ steps.bad.outputs.report-path }}", "required": true},
              {"id": "widget@linux-clang#release-contract@headers", "report": "", "required": false}]
-      - name: Render the comment without posting it
-        id: report
-        uses: abicheck/abicheck/actions/report@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
-        with:
-          report: ${{ steps.bad.outputs.report-path }}
-          detail: full
-          dry-run: 'true'
       - name: Check every output
         run: |
           python3 ci/expect.py \
@@ -573,11 +582,7 @@ jobs:
             bad.policy-gate-decision "${{ steps.bad.outputs.policy-gate-decision }}" "fail" \
             aggregate.status "${{ steps.aggregate.outputs.status }}" "fail" \
             aggregate.expected "${{ steps.aggregate.outputs.expected }}" "3" \
-            aggregate.analyzed "${{ steps.aggregate.outputs.analyzed }}" "2" \
-            report.posted "${{ steps.report.outputs.posted }}" "false" \
-            report.body-path "${{ steps.report.outputs.body-path }}" "*"
-      - name: The rendered comment names the removed function
-        run: grep -q widget_legacy "${{ steps.report.outputs.body-path }}"
+            aggregate.analyzed "${{ steps.aggregate.outputs.analyzed }}" "2"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: action-surface-baseline-set

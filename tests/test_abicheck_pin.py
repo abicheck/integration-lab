@@ -194,7 +194,7 @@ def test_every_root_action_ref_in_the_repo_is_seen_by_the_guard() -> None:
     """Count what the guard sees against what a plain grep finds."""
     import re as _re
 
-    for name in ("abi-scan.yml", "baseline.yml"):
+    for name in ("abi-scan.yml", "capture-baselines.yml"):
         text = (WORKFLOW_DIR / name).read_text(encoding="utf-8")
         literal = len(_re.findall(r"uses: abicheck/abicheck@", text))
         assert literal, f"{name} has no root action refs to guard"

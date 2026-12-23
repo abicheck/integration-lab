@@ -33,7 +33,7 @@ jobs:
       # Cases call the unversioned names.
       - run: |
           for tool in clang clang++ ld.lld; do sudo ln -sf "/usr/bin/$tool-18" "/usr/local/bin/$tool"; done
-      - run: pip install --quiet pyyaml jsonschema pybind11 "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
+      - run: pip install --quiet pyyaml jsonschema pybind11 'numpy>=2.1' "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
       - name: Run every Linux case
         run: python3 ci/run_acceptance.py --jobs 4 --output acceptance-results
       - if: always()

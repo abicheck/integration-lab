@@ -797,3 +797,28 @@ capabilities:
     build system, cell by cell. check_scenario_parity.py requires the Bazel reference to have reported
     every declared cell: these fixtures are shaped to match Bazel, so a cell missing there would be ''parity''
     between two imitations.'
+- id: scanner-pin-change-detection
+  status: covered
+  gating: false
+  workflow: abi-scan.yml
+  job: pin
+  dimensions:
+    evidence_depth: n/a
+    header_frontend: n/a
+    toolchain: n/a
+    scope: baseline_lifecycle
+    target_shape: n/a
+  note: Decides whether a pull request moves the scanner pin.
+- id: scanner-pin-change-recapture
+  status: covered
+  gating: false
+  workflow: abi-scan.yml
+  job: recapture
+  dimensions:
+    evidence_depth: n/a
+    header_frontend: n/a
+    toolchain: n/a
+    scope: baseline_lifecycle
+    target_shape: n/a
+  note: Captures the base commit again with the new scanner, because snapshots from two scanner versions
+    are not comparable. The gate then still compares with the base commit's own ABI.

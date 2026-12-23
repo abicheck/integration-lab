@@ -29,6 +29,7 @@ OUT_OF_SCOPE = {
     # Maintenance: these produce or publish baselines, they do not answer
     # "which ABI axis does this lab validate".
     "baseline.yml": "baseline maintenance, not validation",
+    "capture-baselines.yml": "the capture recipe baseline.yml and abi-scan.yml call",
     "profile-baseline.yml": "baseline maintenance, not validation",
     "project-baseline.yml": "baseline maintenance, not validation",
     "release.yml": "release-contract publication, not validation",

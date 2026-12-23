@@ -27,7 +27,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Only for a PR that moves the scanner pin; see resolve-baseline/action.yml.
+  pin:
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.pin.outputs.changed }}
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: pin
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          base=$(git show "$BASE_SHA:ci/abicheck-version.yaml" | grep '^legacy_sha:')
+          head=$(grep '^legacy_sha:' ci/abicheck-version.yaml)
+          if [ "$base" = "$head" ]; then echo changed=false; else echo changed=true; fi >> "$GITHUB_OUTPUT"
+
+  recapture:
+    needs: pin
+    if: needs.pin.outputs.changed == 'true'
+    uses: ./.github/workflows/capture-baselines.yml
+    permissions:
+      contents: read
+    with:
+      source-ref: ${{ github.event.pull_request.base.sha }}
+
   scan:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     # Exposed so the `aggregate` job can build a real expected-target
     # manifest instead of `--discovered-only`: `math` is only actually
@@ -820,6 +852,10 @@ jobs:
   # strings collection step) -- there is no Bazel evidence pack or
   # source-replay machinery here, on purpose.
   scan_strings:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       # Phase 3 shared preamble -- see .github/actions/skip-check and
@@ -926,6 +962,10 @@ jobs:
   # this validates the target-shape mechanism itself, not an additional
   # required check on :math's own ABI.
   scan_math_shared:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
@@ -1402,6 +1442,10 @@ jobs:
   # to the HEAD-rebuilt fallback with an explicit caveat in the job summary,
   # not a hard failure.
   consumer_scoped:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       # Phase 3 shared preamble -- see .github/actions/skip-check and
@@ -1564,6 +1608,10 @@ jobs:
   # compiler-*family*/standard axis this matrix covers) isn't yet folded
   # into abicheck's own extraction-context fingerprint.
   toolchain_matrix:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -1711,6 +1759,10 @@ jobs:
   # whichever stage first failed instead of ever failing the job --
   # matching the review's own "skip gracefully" design for this profile.
   l4_clang_plugin:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     # CodeRabbit: every step here is continue-on-error, so a hung apt-get/
     # cmake/bazel step (network stall, an infinite compile) would never

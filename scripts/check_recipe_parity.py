@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Recipe-parity guards between the committed `math` baseline
-(baseline.yml, `mode: dump`) and the canonical PR gate (abi-scan.yml,
+(capture-baselines.yml, `mode: dump`) and the canonical PR gate (abi-scan.yml,
 `mode: compare` -- `mode: scan` until upstream ADR-068 removed it).
 
 Two checks, both static and mechanical:
@@ -216,11 +216,11 @@ _MATH_BASELINE_SUFFIX = "/math.base.abicheck.json"
 
 
 def _baseline_public_header_dir(workflows: dict[Path, dict[str, Any]]) -> tuple[str | None, list[str]]:
-    """`public-header-dir` of baseline.yml's source-depth `math` dump."""
+    """`public-header-dir` of capture-baselines.yml's source-depth `math` dump."""
     errors: list[str] = []
     found: set[str] = set()
     for path, workflow in workflows.items():
-        if path.name != "baseline.yml":
+        if path.name != "capture-baselines.yml":
             continue
         for label, with_block in _abicheck_steps(workflow, path):
             if (
@@ -234,7 +234,7 @@ def _baseline_public_header_dir(workflows: dict[Path, dict[str, Any]]) -> tuple[
                 else:
                     found.add(value.strip())
     if len(found) > 1:
-        errors.append(f"baseline.yml: conflicting math public-header-dir values {sorted(found)}")
+        errors.append(f"capture-baselines.yml: conflicting math public-header-dir values {sorted(found)}")
     return (next(iter(found)) if len(found) == 1 else None), errors
 
 
@@ -248,7 +248,7 @@ def check_header_root_parity(workflows: dict[Path, dict[str, Any]]) -> list[str]
                     "deprecation window) and now fails the step; use "
                     "`mode: compare` with the baseline as `old-library`."
                 )
-    has_baseline_workflow = any(p.name == "baseline.yml" for p in workflows)
+    has_baseline_workflow = any(p.name == "capture-baselines.yml" for p in workflows)
     if not has_baseline_workflow:
         return errors
     public_dir, baseline_errors = _baseline_public_header_dir(workflows)
