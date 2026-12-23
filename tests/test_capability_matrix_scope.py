@@ -33,6 +33,12 @@ OUT_OF_SCOPE = {
     "project-baseline.yml": "baseline maintenance, not validation",
     "release.yml": "release-contract publication, not validation",
     "abi-report-pr.yml": "publishes abi-scan.yml's fork-PR comment; runs no checks",
+    # Their coverage is derived, not declared: ci/check_surface_coverage.py
+    # reads the cases and `with:` inputs themselves (docs/surface-coverage.md).
+    "acceptance.yml": "accounted for by the surface ledger",
+    "action-surface.yml": "accounted for by the surface ledger",
+    "pr-delta.yml": "accounted for by the surface ledger",
+    "abi-main.yml": "captures main's snapshot for pr-delta.yml",
     # Measurement rather than correctness.
     "performance.yml": "perf trend measurement, not correctness",
     # Certifies a CANDIDATE scanner version on a schedule -- it answers "is

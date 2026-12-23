@@ -1,0 +1,6 @@
+{
+  "consumers": [
+    {"path": "build/app", "artifact_role": "released_client", "requirement": "required", "profile": "release"},
+    {"path": "build/not-shipped-any-more", "requirement": "advisory"}
+  ]
+}

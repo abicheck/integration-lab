@@ -1,0 +1,1 @@
+[{"name": "widget", "artifact": "acceptance/fixtures/actions/build/v3/libwidget.so", "header": "acceptance/fixtures/actions/v3.h", "include": "acceptance/fixtures/actions/deps"}]

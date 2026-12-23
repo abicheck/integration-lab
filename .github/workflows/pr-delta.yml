@@ -1,0 +1,101 @@
+name: PR delta
+
+# The gate compares libmath with its last release; the comment shows only what
+# this pull request changes against main. Without this split, every PR repeats
+# everything main gained since the release.
+#
+# The "release" is a fixed commit because this repository publishes none.
+# Runs only for paths that feed the library, so it must not be made a
+# required check: a filtered workflow would leave that check pending.
+
+on:
+  pull_request:
+    paths:
+      - include/**
+      - src/math.cc
+      - buildsystems/make/Makefile
+      - .github/workflows/pr-delta.yml
+      - .github/workflows/abi-main.yml
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: pr-delta-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  RELEASE_COMMIT: 26f90af74cb8b1ba625ee71c01c45ce8ac7e629a
+
+jobs:
+  delta:
+    # A fork's token cannot post the comment.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: sudo apt-get update -y && sudo apt-get install -y gcc-14 g++-14
+      - name: Build this pull request and the release
+        run: |
+          make -C buildsystems/make build/libmath.so
+          git worktree add --detach "$RUNNER_TEMP/release" "$RELEASE_COMMIT"
+          make -C "$RUNNER_TEMP/release/buildsystems/make" build/libmath.so
+      - name: Look up main's snapshot on its own
+        id: lookup
+        uses: abicheck/abicheck/actions/fetch-main-snapshot@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          workflow: abi-main.yml
+          profile: make
+          mode: merge-commit
+          wait-timeout: '0'
+      - name: Gate against the release, comment against main
+        id: compare
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          old-library: ${{ runner.temp }}/release/buildsystems/make/build/libmath.so
+          new-library: buildsystems/make/build/libmath.so
+          old-header: ${{ runner.temp }}/release/include/abicheck_lab/math.h
+          new-header: include/abicheck_lab/math.h
+          old-include: ${{ runner.temp }}/release/include
+          new-include: include
+          old-label: release
+          new-label: this-pr
+          format: json
+          output-file: pr-delta-gate.json
+          github-token: ${{ github.token }}
+          pr-comment: 'true'
+          pr-comment-key: libmath-delta
+          pr-comment-mode: update
+          pr-comment-on: always
+          pr-comment-detail: summary
+          delta-baseline: main
+          delta-storage: artifact
+          delta-snapshot-workflow: abi-main.yml
+          delta-profile: make
+          delta-mode: merge-commit
+          delta-wait-timeout: '300'
+          delta-base-equivalent-paths: |
+            include/**
+            src/math.cc
+            buildsystems/make/Makefile
+          delta-on-missing-base: build
+          delta-base-build-command: make -C buildsystems/make build/libmath.so
+      - name: Check every output
+        if: always()
+        run: |
+          python3 ci/expect.py \
+            lookup "${{ steps.lookup.outputs.outcome }}" "*" \
+            delta-base-sha "${{ steps.compare.outputs.delta-base-sha }}" "*" \
+            delta-comment-outcome "${{ steps.compare.outputs.delta-comment-outcome }}" "resolved|base_built"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pr-delta-gate
+          path: pr-delta-gate.json
+          if-no-files-found: error

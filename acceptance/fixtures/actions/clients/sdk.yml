@@ -1,0 +1,10 @@
+# One SDK, two client toolchains. Each profile is what that client compiles with.
+profiles:
+  castxml: {compile: {frontend: castxml}}
+  clang: {compile: {frontend: clang}}
+release:
+  libraries:
+    libwidget.so:
+      profiles: [castxml]
+      headers: [include/widget.h]
+      includes: [include]

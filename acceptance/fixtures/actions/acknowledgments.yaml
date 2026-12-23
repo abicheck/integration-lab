@@ -1,0 +1,5 @@
+version: 1
+acknowledgments:
+  - symbol: widget_legacy
+    change_kind: func_removed
+    reason: "Announced in the previous release"

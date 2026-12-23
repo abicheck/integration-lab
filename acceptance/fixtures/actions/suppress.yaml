@@ -1,0 +1,5 @@
+version: 1
+suppressions:
+  - symbol: widget_legacy
+    change_kind: func_removed
+    reason: "Retired on purpose; shows the Action's suppress input"

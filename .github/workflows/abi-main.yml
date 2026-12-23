@@ -1,0 +1,31 @@
+name: ABI snapshot of main
+
+# One snapshot per commit of main, so pr-delta.yml can show a pull request
+# its own changes. Commits pushed by the baseline bots start no workflow; the
+# PR side then uses an equivalent ancestor or builds the base itself.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -y && sudo apt-get install -y gcc-14 g++-14
+      - run: make -C buildsystems/make build/libmath.so
+      - uses: abicheck/abicheck/actions/main-snapshot@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          library: buildsystems/make/build/libmath.so
+          header: include/abicheck_lab/math.h
+          dump-args: -I include
+          profile: make
