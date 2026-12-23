@@ -9,7 +9,7 @@ and registered use case from its source tree (`--abicheck-src`).
 Coverage is derived, never claimed: an option counts when an acceptance case
 or workflow passes it, a config key when a config the lab really uses sets
 it, an input when a workflow `with:` supplies it. Only use cases are named by
-hand, on the case that shows them.
+hand, on the acceptance case or `capabilities.yaml` entry that shows them.
 
 Whatever is left must be in `acceptance/surface-gaps.yaml` with a reason.
 The check fails on an undeclared gap (upstream grew, or coverage was lost), a
@@ -215,6 +215,11 @@ def workflow_coverage(tree: dict[str, dict[str, str]], known: set[str]) -> dict[
     config = REPO / ".abicheck.yml"
     for surface_id in _config_leaves(yaml.safe_load(config.read_text(encoding="utf-8")), known):
         out.setdefault(surface_id, set()).add("project-shadow.yml (.abicheck.yml)")
+    capabilities = yaml.safe_load((REPO / "capabilities.yaml").read_text(encoding="utf-8"))
+    for entry in capabilities["capabilities"] if isinstance(capabilities, dict) else capabilities:
+        if entry["status"] == "covered":
+            for usecase in entry.get("usecases", []):
+                out.setdefault(f"usecase:{usecase}", set()).add(f"{entry['workflow']}:{entry['job']}")
     return out
 
 

@@ -165,6 +165,22 @@ jobs:
             echo "profile '$PROFILE_ID' is backend '$backend' -- real scanner not needed"
           fi
 
+      # Runs before this commit's own build, because it reuses the checkout.
+      - name: Capture the base commit again if this PR changes the scanner pin
+        id: recapture
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        env:
+          PROFILE_ID: ${{ matrix.profile }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          base=$(git show "$BASE_SHA:ci/abicheck-version.yaml" | grep '^legacy_sha:')
+          if [ "$base" != "$(grep '^legacy_sha:' ci/abicheck-version.yaml)" ]; then
+            ci/recapture_profile_baseline.sh "$PROFILE_ID" "$BASE_SHA" "$RUNNER_TEMP/profile-recaptured"
+          fi
+
       - name: Run profile (build + stage + validate)
         id: run_profile
         shell: bash
@@ -223,6 +239,7 @@ jobs:
         with:
           baseline-git-path: abi/profiles/${{ matrix.profile }}/math.abicheck.json
           baseline-temp-filename: math.base.abicheck.json
+          recaptured-dir: ${{ runner.temp }}/profile-recaptured
 
       - name: Resolve trusted strings baseline from PR base SHA
         id: resolve_baseline_strings
@@ -232,6 +249,7 @@ jobs:
         with:
           baseline-git-path: abi/profiles/${{ matrix.profile }}/strings.abicheck.json
           baseline-temp-filename: strings.base.abicheck.json
+          recaptured-dir: ${{ runner.temp }}/profile-recaptured
 
       - name: Run ABI check (math)
         id: check_math

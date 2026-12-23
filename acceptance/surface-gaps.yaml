@@ -1,1 +1,52 @@
-gaps: []
+# Every part of abicheck this lab does not exercise, and why.
+# ci/check_surface_coverage.py fails when an entry is missing or out of date.
+gaps:
+  - reason: >
+      Needs a published GitHub release that carries a baseline archive. This
+      repository has none; publishing one is a maintainer's decision.
+    ids:
+      - action-input:abi-baseline
+      - action-input:baseline-asset-name-template
+      - action-input:baseline-attestation-repo
+      - action-input:baseline-attestation-signer-workflow
+      - action-input:baseline-generation
+      - action-input:baseline-profile
+      - action-input:baseline-project-ref
+      - action-input:baseline-target
+      - action-input:expected-archive-digest
+      - action-input:verify-baseline-attestation
+      - workflow:publish-baseline.yml
+  - reason: >
+      Creates code scanning alerts in this repository. The SARIF file itself is
+      produced and checked by the acceptance cases.
+    ids: [action-input:upload-sarif]
+  - reason: >
+      Used with abicheck's own report-publishing workflow, which links the
+      comment to the analysis run. abi-report-pr.yml calls that workflow; it
+      runs only from main, for a fork's pull request.
+    ids:
+      - action-input:pr-comment-artifact-name
+      - action-input:pr-comment-report-artifact-url
+      - action:verify-source-run
+  - reason: >
+      GitHub refuses to load this Action at the pinned commit: two input
+      descriptions contain expressions. See UPSTREAM_TO_ABICHECK.md, 2026-12-23.
+    ids: [action:report]
+  - reason: >
+      Pairs a library that was renamed since the main-branch snapshot. The
+      library in pr-delta.yml keeps its name, so it is paired automatically.
+    ids: [action-input:delta-operand-map]
+  - reason: Deprecated upstream in favour of dependency-source, which is used.
+    ids: [action-input:install-deps]
+  - reason: >
+      Accepted and ignored: abicheck parses the key and nothing reads it. See
+      UPSTREAM_TO_ABICHECK.md, 2026-12-23.
+    ids: [config:risk_rules, config:sources.exclude, config:sources.public_headers]
+  - reason: >
+      abicheck's own benchmark over conda-forge packages. It ships with
+      abicheck's sources and is not a feature a user can call.
+    ids: [usecase:UC-WORKFLOW-real-world-corpus]
+  - reason: >
+      A label for how a compile database was generated. Two dumps that differ
+      only in this key recorded the same facts, so there is nothing to assert.
+    ids: [config:build.system]

@@ -542,6 +542,7 @@ jobs:
           explicit-id: good
           depth: headers
           gate-mode: deferred
+          dependency-source: system   # the CastXML the baseline was captured with
           new-library: ${{ env.B }}/v3/libwidget.so
           new-header: ${{ env.F }}/v3.h
           include: ${{ env.F }}/deps
@@ -556,6 +557,7 @@ jobs:
           explicit-id: bad
           depth: headers
           gate-mode: deferred
+          dependency-source: system   # the CastXML the baseline was captured with
           new-library: ${{ env.B }}/v2/libwidget.so
           new-header: ${{ env.F }}/v2.h
           include: ${{ env.F }}/deps
@@ -608,6 +610,7 @@ jobs:
       candidate-artifact-name: action-surface-candidate
       new-library: candidate/v3/libwidget.so
       new-header: candidate/sdk-v3/include/widget.h
+      dependency-source: system
       depth: headers
 
   check-single-result:
@@ -727,7 +730,7 @@ jobs:
           phase: verify
           producer: wrapper
           library: widget
-      - name: Use the pack as build evidence
+      - name: Use the pack as source evidence
         id: dump
         uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
         with:
@@ -737,7 +740,7 @@ jobs:
           include: ${{ env.F }}/deps
           lang: c
           build-info: ${{ steps.verify.outputs.pack-path }}
-          depth: build
+          depth: source
           dependency-source: none
           output-file: wrapped.abicheck.json
       - name: Check every output
@@ -782,7 +785,7 @@ jobs:
         with:
           workflow: project-baseline.yml
           artifact-name: abicheck-build-linux-x86_64-gcc14-cxx17-make-bear
-          base-sha: 1111111111111111111111111111111111111111
+          base-sha: "1111111111111111111111111111111111111111"
           branch: main
           wait-timeout: '0'
       # Artifacts expire after 90 days without a push to main.

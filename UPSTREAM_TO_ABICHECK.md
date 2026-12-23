@@ -1509,3 +1509,25 @@ What the lab now exercises from abicheck#1945:
 
 Not yet proven end to end: `workflow_run` only fires from the default
 branch, so the publisher's first real run is the first fork PR after merge.
+
+## 2026-12-23: whole-surface acceptance suite — defects found at `49e8d4a1`
+
+Each defect with a case keeps the correct expectation and is marked `gap:` in
+`acceptance/cases/`; the case fails once upstream fixes it, so the marker
+cannot go stale.
+
+| Defect | Evidence |
+|---|---|
+| `actions/report` cannot be loaded: its `source-run-id` and `source-run-attempt` descriptions contain `${{ github.event… }}`, which GitHub evaluates and rejects | `Unrecognized named-value: 'github'` at `actions/report/action.yml` lines 119 and 131. `report-pr.yml` uses the same Action |
+| The snapshot cache ignores the `.pyi` next to a binary, so a changed stub is reported as `NO_CHANGE`, exit 0 | `python/python-stub-change-with-warm-cache` (first seen 2026-11-01) |
+| For an extension built with `-g`, a `.pyi` stub does not demote internal native changes | `python/python-stub-scopes-out-native-churn` |
+| A trailing `# comment` in a `consumers.required_symbols` `@FILE` becomes part of the symbol name | `consumers/plugin-host-file-trailing-comment` |
+| `--used-by` on a file that is not a binary exits 1, not the documented 64 | `consumers/unreadable-consumer-is-a-usage-error` |
+| `sysroot: /` walks the whole filesystem, including `/proc`, and does not finish | Seen locally; `action-surface.yml` uses a small sysroot |
+| `mode: deps-compare` fails the step even with `fail-on-breaking: false` | `action-surface.yml`, `dependencies` |
+| `sources.exclude` and `sources.public_headers` are accepted in `.abicheck.yml`, documented as options, and never read | No reader outside the key table in `buildsource/build_config.py`; declared in `acceptance/surface-gaps.yaml` |
+| With headers and DWARF, one renamed field is reported twice, as `Config` and `lab::Config` | `reports/one-rename-is-one-finding` |
+| The HTML headline counts 24 exported symbols for a library with 14 | `reports/html-counts-real-exports` |
+| `suppression.strict` and `require_justification` refusals exit 1; a malformed suppression file exits 64 | `policy/refused-suppressions-exit-64` |
+| With `acknowledgments.breaks: accept` the run exits 0 but the finding keeps `gate_contribution: 4` | `policy/accepted-break-contributes-nothing` |
+| `--contract all` with headers reports no change for a private struct that grew and that an exported function uses; without headers the same pair exits 4 | `contract/contract-all-reports-a-private-layout-change` |

@@ -85,6 +85,7 @@ dimensions:
 capabilities:
 - id: math-source-gate
   status: covered
+  usecases: [UC-TC-bazel-build-evidence]
   gating: true
   workflow: abi-scan.yml
   job: scan

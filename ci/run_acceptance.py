@@ -46,6 +46,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -230,9 +231,9 @@ def run_step(step: dict[str, Any], work: Path, log: Any) -> list[str]:
 
 def run_case(group: str, case: dict[str, Any], output: Path) -> dict[str, Any]:
     started = time.monotonic()
-    work = output / group / case["id"]
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
+    # Outside the checkout: abicheck looks for `.abicheck.yml` in the parent
+    # directories, and this lab's own one would change the answers.
+    work = Path(tempfile.mkdtemp(prefix="acceptance-")).resolve()
     errors = [f"required tool {t!r} is not on PATH" for t in case.get("requires", []) if not shutil.which(t)]
     if not errors:
         names = {"fx": str(FIXTURES_DIR / group), "work": str(work), "repo": str(REPO)}
@@ -245,6 +246,10 @@ def run_case(group: str, case: dict[str, Any], output: Path) -> dict[str, Any]:
                 if found:
                     errors = [f"step {number}: {e}" for e in found]
                     break
+    kept = output / group / case["id"]
+    shutil.rmtree(kept, ignore_errors=True)
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(work, kept)
     gap = case.get("gap")
     if gap:
         status = "gap" if errors else "stale-gap"

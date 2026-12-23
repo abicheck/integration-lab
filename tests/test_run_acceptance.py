@@ -86,3 +86,15 @@ def test_an_empty_selection_is_not_a_pass():
 
 def test_the_committed_cases_load():
     assert ra.load_groups()
+
+
+def test_a_case_runs_outside_the_checkout_and_its_files_are_kept():
+    # A configuration file above the output directory must not reach the case.
+    output = ra.REPO / "acceptance-results" / "test-isolation"
+    script = "import pathlib; pathlib.Path('cwd').write_text(str(pathlib.Path.cwd()))"
+    try:
+        assert ra.run_case("g", case([{"run": [PY, "-c", script], "exit": 0}]), output)["status"] == "pass"
+        assert ra.REPO not in ra.Path((output / "g" / "c" / "cwd").read_text()).parents
+        assert (output / "g" / "c" / "steps.log").is_file()
+    finally:
+        ra.shutil.rmtree(output, ignore_errors=True)
