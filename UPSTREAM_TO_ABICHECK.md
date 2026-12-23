@@ -1525,9 +1525,29 @@ cannot go stale.
 | `--used-by` on a file that is not a binary exits 1, not the documented 64 | `consumers/unreadable-consumer-is-a-usage-error` |
 | `sysroot: /` walks the whole filesystem, including `/proc`, and does not finish | Seen locally; `action-surface.yml` uses a small sysroot |
 | `mode: deps-compare` fails the step even with `fail-on-breaking: false` | `action-surface.yml`, `dependencies` |
-| `sources.exclude` and `sources.public_headers` are accepted in `.abicheck.yml`, documented as options, and never read | No reader outside the key table in `buildsource/build_config.py`; declared in `acceptance/surface-gaps.yaml` |
 | With headers and DWARF, one renamed field is reported twice, as `Config` and `lab::Config` | `reports/one-rename-is-one-finding` |
 | The HTML headline counts 24 exported symbols for a library with 14 | `reports/html-counts-real-exports` |
 | `suppression.strict` and `require_justification` refusals exit 1; a malformed suppression file exits 64 | `policy/refused-suppressions-exit-64` |
 | With `acknowledgments.breaks: accept` the run exits 0 but the finding keeps `gate_contribution: 4` | `policy/accepted-break-contributes-nothing` |
 | `--contract all` with headers reports no change for a private struct that grew and that an exported function uses; without headers the same pair exits 4 | `contract/contract-all-reports-a-private-layout-change` |
+| Release JUnit and SARIF omit `bundle_*` findings: exit 4, but JUnit says `failures="0"` | `release/release-cross-library-break-reaches-junit-and-sarif` |
+| `bundle_provider_changed` disappears once headers are given | `release/release-symbol-moved-to-a-sibling-with-headers` |
+| `bundle_intra_dep_signature_unverified` says neither side has DWARF for libraries built with `-g` | `release/release-dwarf-proves-an-unchanged-import` |
+| An unmatched library's exports are left out of the old surface, yet coverage is called complete | `release/release-old-surface-counts-an-unmatched-library` |
+| A corrupt stored baseline exits 1, not the documented 64 | `release/release-unreadable-stored-baseline` |
+| `project history` prints a Python traceback for snapshots that are not comparable | `project/project-history-incomparable-snapshots` |
+| `deps --root R --search-path /p` looks in `R/p` but exits 64 unless `/p` also exists on the host | `deps/deps-search-path-inside-a-root` |
+| At `--depth source`, a class with a user-declared constructor or destructor that two source files include is reported as `odr_type_variant`, a false source break (exit 2) | `evidence/evidence-same-class-is-not-an-odr-variant` |
+| `compare --no-baseline` on a live library ignores `scope.dependencies`; the same audit of a snapshot honours it | `evidence/evidence-audit-honours-dependency-ownership` |
+| `sources.exclude`, `sources.public_headers` and `build.system` are validated and have no effect | `evidence/evidence-sources-exclude`, `evidence/evidence-sources-public-headers`, `evidence/evidence-build-system` |
+| `gcc -gctf` debug information is rejected as "no .ctf section": only the illumos format number is accepted | `evidence/evidence-ctf` |
+
+Documentation that disagrees with the tool, seen while writing the cases:
+
+- `dump-compare-flags.md` says `--define` was removed and recommends
+  `--set compile.defines=…`; `--define` works and that `--set` exits 64.
+- `limitations.md` says two static archives cannot be compared; they can.
+- `config-keys-reference.md` lists `--set python.abi3_floor` and
+  `--set scope.private_headers`; `compare` refuses both.
+- `security-hardening.md` calls an executable stack a risk; it is reported as
+  compatible.
