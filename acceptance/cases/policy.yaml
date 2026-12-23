@@ -1,0 +1,364 @@
+group: policy
+description: Who decides what gates - policy profiles, severity, suppressions, packs and acknowledgments.
+cases:
+  - id: legacy-exit-codes-per-verdict
+    title: An addition exits 0, a source break 2, an ABI break 4
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/added.c", -o, added.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/renamed.c", -o, renamed.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - run: [abicheck, compare, base.so, added.so, -H, "old={fx}/base.h", -H, "new={fx}/added.h", -o, json=added.json]
+        exit: 0
+        files:
+          "{work}/added.json":
+            json: {verdict: COMPATIBLE, severity: {exists: false}}
+            findings: [{kind: func_added, symbol: lab_extra, severity: compatible}]
+      - run: [abicheck, compare, base.so, renamed.so, -H, "old={fx}/base.h", -H, "new={fx}/renamed.h", -o, json=renamed.json]
+        exit: 2
+        files:
+          "{work}/renamed.json":
+            json: {verdict: API_BREAK, changes: {len: 1}}
+            findings: [{kind: enum_member_renamed, severity: api_break}]
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", -o, json=removed.json]
+        exit: 4
+        files:
+          "{work}/removed.json":
+            json: {verdict: BREAKING}
+            findings: [{kind: func_removed, symbol: lab_legacy, severity: breaking}]
+
+  - id: severity-presets-move-the-exit-not-the-verdict
+    title: default, strict and info-only gate the same three findings differently; the verdicts stay
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/added.c", -o, added.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/renamed.c", -o, renamed.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - run: [abicheck, compare, base.so, renamed.so, -H, "old={fx}/base.h", -H, "new={fx}/renamed.h", --severity-preset, default, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {verdict: API_BREAK, severity.config.potential_breaking: warning, severity.blocking: false}}}
+      - run: [abicheck, compare, base.so, added.so, -H, "old={fx}/base.h", -H, "new={fx}/added.h", --severity-preset, strict, -o, json=r.json]
+        exit: 1
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE, severity.blocking_categories: [addition]}}}
+      - run: [abicheck, compare, base.so, renamed.so, -H, "old={fx}/base.h", -H, "new={fx}/renamed.h", --severity-preset, strict, -o, json=r.json]
+        exit: 2
+        files: {"{work}/r.json": {json: {verdict: API_BREAK, severity.blocking_categories: [potential_breaking]}}}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --severity-preset, strict, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {verdict: BREAKING, severity.blocking_categories: [abi_breaking, addition]}}}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --severity-preset, info-only, -o, json=r.json]
+        exit: 0
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING, severity.blocking: false}
+            findings: [{kind: func_removed, gate_contribution: 0}]
+
+  - id: severity-keys-gate-one-category-each
+    title: Each severity key raises or lowers exactly its own category
+    requires: [gcc-14, g++-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/added.c", -o, added.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/renamed.c", -o, renamed.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/plain.cpp", -o, plain.so]
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/noexcept.cpp", -o, noexcept.so]
+      - write:
+          additions.yml: "severity:\n  preset: info-only\n  addition: error\n"
+          swapped.yml: "severity:\n  abi_breaking: warning\n  potential_breaking: error\n"
+      # The removal is only information here; its companion addition is what fails.
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --config, additions.yml, -o, json=r.json]
+        exit: 1
+        files: {"{work}/r.json": {json: {verdict: BREAKING, severity.config.abi_breaking: info, severity.blocking_categories: [addition]}}}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --config, swapped.yml, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {verdict: BREAKING, severity.blocking: false}}}
+      - run: [abicheck, compare, base.so, renamed.so, -H, "old={fx}/base.h", -H, "new={fx}/renamed.h", --config, swapped.yml, -o, json=r.json]
+        exit: 2
+        files: {"{work}/r.json": {json: {verdict: API_BREAK, severity.blocking_categories: [potential_breaking]}}}
+      - run: [abicheck, compare, plain.so, noexcept.so, -H, "old={fx}/plain.hpp", -H, "new={fx}/noexcept.hpp"]
+        exit: 0
+      - run: [abicheck, compare, plain.so, noexcept.so, -H, "old={fx}/plain.hpp", -H, "new={fx}/noexcept.hpp", --set, severity.quality_issues=error, -o, json=r.json]
+        exit: 1
+        files:
+          "{work}/r.json":
+            json: {verdict: COMPATIBLE, severity.blocking_categories: [quality_issues]}
+            findings: [{kind: func_noexcept_added}]
+      # A command-line --set beats the file.
+      - run: [abicheck, compare, base.so, added.so, -H, "old={fx}/base.h", -H, "new={fx}/added.h", --config, additions.yml, --set, severity.addition=info]
+        exit: 0
+
+  - id: builtin-policy-profiles
+    title: sdk_vendor accepts a renamed enumerator, plugin_abi a calling-convention change, security rejects lost RELRO
+    usecases: [UC-WF-policy-profile]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-z,relro,-z,now", "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-z,relro,-z,now", "{fx}/renamed.c", -o, renamed.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-z,norelro", "{fx}/base.c", -o, norelro.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/sysv.c", -o, sysv.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/msabi.c", -o, msabi.so]
+      - run: [abicheck, compare, base.so, renamed.so, -H, "old={fx}/base.h", -H, "new={fx}/renamed.h", --policy, strict_abi]
+        exit: 2
+      - run: [abicheck, compare, base.so, renamed.so, -H, "old={fx}/base.h", -H, "new={fx}/renamed.h", --policy, sdk_vendor, -o, json=r.json]
+        exit: 0
+        files:
+          "{work}/r.json":
+            json: {verdict: COMPATIBLE, policy: sdk_vendor}
+            findings: [{kind: enum_member_renamed, severity: compatible}]
+      - run: [abicheck, compare, sysv.so, msabi.so, -H, "old={fx}/sysv.h", -H, "new={fx}/msabi.h", --policy, sdk_vendor, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: calling_convention_changed, symbol: lab_read, severity: breaking}]}}
+      - run: [abicheck, compare, sysv.so, msabi.so, -H, "old={fx}/sysv.h", -H, "new={fx}/msabi.h", --policy, plugin_abi, -o, json=r.json]
+        exit: 0
+        files:
+          "{work}/r.json":
+            json: {verdict: COMPATIBLE, policy: plugin_abi}
+            findings: [{kind: calling_convention_changed, symbol: lab_read, severity: compatible}]
+      - run: [abicheck, compare, base.so, norelro.so, -H, "{fx}/base.h", -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE_WITH_RISK}, findings: [{kind: relro_weakened, severity: risk}]}}
+      - run: [abicheck, compare, base.so, norelro.so, -H, "{fx}/base.h", --policy, security, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {verdict: BREAKING}, findings: [{kind: relro_weakened, severity: breaking}]}}
+
+  - id: policy-file-overrides-and-reclassifies
+    title: A YAML policy re-rates one kind everywhere and one symbol's removal, and can fail on a stale rule
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - write:
+          policy.yml: |
+            base_policy: strict_abi
+            overrides: {func_added: warn}
+            reclassify:
+              - {kind: func_removed, symbol: lab_legacy, to: risk, reason: agreed with consumers}
+          stale.yml: |
+            unused_rules: block
+            reclassify:
+              - {kind: func_removed, symbol: lab_legacy, to: risk, reason: agreed with consumers}
+              - {id: forgotten, kind: func_removed, symbol: lab_never, to: risk, reason: stale}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --policy, policy.yml, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK, policy_overrides: {func_added: API_BREAK}}
+            findings:
+              - {kind: func_removed, symbol: lab_legacy, severity: risk, reclassified_by: {contains: agreed with consumers}}
+              - {kind: func_added, symbol: lab_modern, severity: api_break}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --policy, stale.yml, -o, json=r.json]
+        exit: 1
+        files:
+          "{work}/r.json":
+            json:
+              verdict: COMPATIBLE_WITH_RISK
+              exit.reasons: [unused_rules]
+              disposition_audit.unused_rules_review.unused.0.rule_id: forgotten
+
+  - id: config-policy-overrides-yield-to-a-policy-file
+    title: policy.overrides in the project config applies, and an explicit --policy file wins over it
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/renamed.c", -o, renamed.so]
+      - write:
+          project.yml: "policy:\n  overrides:\n    enum_member_renamed: ignore\n"
+          typo.yml: "policy:\n  overrides:\n    enum_member_rename: ignore\n"
+          file.yml: "overrides:\n  enum_member_renamed: break\n"
+      - run: [abicheck, compare, base.so, renamed.so, -H, "old={fx}/base.h", -H, "new={fx}/renamed.h", --config, project.yml, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE}, findings: [{kind: enum_member_renamed, severity: compatible}]}}
+      - run: [abicheck, compare, base.so, renamed.so, -H, "old={fx}/base.h", -H, "new={fx}/renamed.h", --config, project.yml, --policy, file.yml, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {verdict: BREAKING}, findings: [{kind: enum_member_renamed, severity: breaking}]}}
+      - run: [abicheck, compare, base.so, renamed.so, --config, typo.yml]
+        exit: 64
+        stderr: {contains: ["Unknown ChangeKind slugs", enum_member_rename]}
+
+  - id: packs-share-policy-and-gate-settings
+    title: A policy pack and a gate pack change the result, a stated policy outranks them, two that disagree are refused
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/added.c", -o, added.so]
+      - write:
+          relaxed.yml: "id: relaxed\nversion: 1\nkind: policy\nassignments:\n  func_removed: warn\n"
+          looser.yml: "id: looser\nversion: 1\nkind: policy\nassignments:\n  func_removed: ignore\n"
+          gate.yml: "id: no-growth\nversion: 1\nkind: gate\nassignments:\n  gate.severity.addition: error\n"
+          file.yml: "overrides:\n  func_removed: break\n"
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --pack, relaxed.yml, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK, effective_config_fields.packs: {contains: "relaxed@1"}}
+            findings: [{kind: func_removed, symbol: lab_legacy, severity: api_break}]
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --pack, relaxed.yml, --policy, file.yml]
+        exit: 4
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --pack, relaxed.yml, --pack, looser.yml]
+        exit: 64
+        stderr: {contains: ["conflicting values from selected packs"]}
+      - run: [abicheck, compare, base.so, added.so, -H, "old={fx}/base.h", -H, "new={fx}/added.h", --pack, gate.yml, -o, json=r.json]
+        exit: 1
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE, severity.blocking_categories: [addition]}}}
+
+  - id: suppression-withholds-but-stays-visible
+    title: A suppressed removal stops gating, and every report still counts it, names the rule and warns the release is major
+    usecases: [UC-WF-suppression]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - write:
+          suppress.yml: |
+            version: 1
+            suppressions:
+              - {id: legacy-gone, symbol: lab_legacy, change_kind: func_removed, reason: consumers migrated}
+          other.yml: |
+            version: 1
+            suppressions:
+              - {id: elsewhere, symbol: lab_run, change_kind: func_removed, reason: another symbol}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --suppress, suppress.yml, -o, json=r.json, -o, sarif=r.sarif, -o, oneline=-]
+        exit: 0
+        stdout: {contains: ["2 detected, 0 gating, 1 non_gating, 1 suppressed"]}
+        files:
+          "{work}/r.json":
+            json:
+              verdict: COMPATIBLE
+              suppression.suppressed_count: 1
+              suppression.suppressed_changes.0.symbol: lab_legacy
+              suppression.suppressed_changes.0.rule.rule_id: legacy-gone
+              suppression.suppressed_changes.0.rule.reason: consumers migrated
+              release_recommendation.version_bump: major
+              release_recommendation.state: review
+            findings_absent: [{symbol: lab_legacy}]
+          "{work}/r.sarif":
+            json: {runs.0.results.1.ruleId: func_removed, runs.0.results.1.suppressions.0.kind: external}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --suppress, other.yml, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {suppression.suppressed_count: 0, disposition_audit.rules.0.status: unused}}}
+
+  - id: suppression-hygiene
+    title: An expired rule never hides a break; strict and require_justification refuse expired and unexplained rules
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - write:
+          expired.yml: "version: 1\nsuppressions:\n  - {symbol: lab_legacy, reason: temporary, expires: 2020-01-01}\n"
+          silent.yml: "version: 1\nsuppressions:\n  - {symbol: lab_legacy}\n"
+          strict.yml: "suppression:\n  strict: true\n"
+          justify.yml: "suppression:\n  require_justification: true\n"
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --suppress, expired.yml, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {disposition_audit.rules.0.status: expired}, findings: [{kind: func_removed, symbol: lab_legacy}]}}
+      # The refusal's exit code has its own case below.
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --suppress, expired.yml, --config, strict.yml, -o, json=strict.json]
+        exit: [1, 64]
+        stderr: {contains: ["1 expired suppression rule(s) found in expired.yml", "expired on 2020-01-01"]}
+        files: {"{work}/strict.json": {exists: false}}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --suppress, silent.yml]
+        exit: 0
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --suppress, silent.yml, --config, justify.yml, -o, json=justify.json]
+        exit: [1, 64]
+        stderr: {contains: ["has no 'reason' field"]}
+        files: {"{work}/justify.json": {exists: false}}
+
+  - id: refused-suppressions-exit-64
+    title: A suppression file refused by project policy is an invalid invocation, like any other bad suppression file
+    requires: [gcc-14]
+    gap: >-
+      suppression.strict (expired rule) and suppression.require_justification (no reason) stop the run before any
+      comparison but exit 1, the code of a completed run with an error-level finding; a malformed suppression file exits 64.
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - write: {expired.yml: "version: 1\nsuppressions:\n  - {symbol: lab_legacy, reason: temporary, expires: 2020-01-01}\n"}
+      - run: [abicheck, compare, base.so, base.so, -H, "{fx}/base.h", --suppress, expired.yml, --set, suppression.strict=true]
+        exit: 64
+
+  - id: acknowledgment-records-an-accepted-break
+    title: An acknowledged removal stays BREAKING and gating; breaks accept lifts it, unacknowledged additions can block
+    usecases: [UC-WF-acknowledgment]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - write:
+          ack.yml: |
+            version: 1
+            acknowledgments:
+              - {symbol: lab_legacy, change_kind: func_removed, candidate: "2.0", reason: replaced by lab_modern}
+          next.yml: |
+            version: 1
+            acknowledgments:
+              - {symbol: lab_legacy, change_kind: func_removed, candidate: "3.0", reason: replaced by lab_modern}
+          broad.yml: |
+            version: 1
+            acknowledgments:
+              - {symbol_pattern: "lab_.*", reason: everything}
+          accept.yml: "acknowledgments:\n  file: ack.yml\n  breaks: accept\n"
+          block.yml: "acknowledgments:\n  file: ack.yml\n  breaks: accept\n  unacknowledged_additions: block\n"
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --label, new=2.0, --acknowledgments, ack.yml, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json:
+              verdict: BREAKING
+              disposition_audit.acknowledged_total: 1
+              disposition_audit.acknowledgments.0.reason: replaced by lab_modern
+              disposition_audit.accepted_breaks: []
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --label, new=2.0, --config, accept.yml, -o, json=r.json]
+        exit: 0
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING, disposition_audit.accepted_breaks.0.symbol: lab_legacy, release_recommendation.version_bump: major}
+            findings: [{kind: func_removed, symbol: lab_legacy, severity: breaking}]
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --label, new=2.0, --config, block.yml, -o, json=r.json]
+        exit: 1
+        files:
+          "{work}/r.json":
+            json: {exit.reasons: [additions_review], disposition_audit.unacknowledged_additions_review.unacknowledged.0.symbol: lab_modern}
+      # A record for another release accepts nothing; the flag replaces the configured file.
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --label, new=2.0, --config, accept.yml, --acknowledgments, next.yml, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {disposition_audit.acknowledged_total: 0, disposition_audit.acknowledgments.0.status: unused}}}
+      - run: [abicheck, compare, base.so, removed.so, --acknowledgments, broad.yml]
+        exit: 64
+        stderr: {contains: ["may never use"]}
+
+  - id: discovered-config-cannot-accept-breaks
+    title: A config found in the checkout cannot loosen the gate with acknowledgments; one named with --config can
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - write:
+          ack.yml: "version: 1\nacknowledgments:\n  - {symbol: lab_legacy, change_kind: func_removed, candidate: '2.0', reason: replaced}\n"
+          .abicheck.yml: "acknowledgments:\n  file: ack.yml\n  breaks: accept\n"
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --label, new=2.0]
+        exit: 4
+        stderr: {contains: ["acknowledgments.file is not loaded", "acknowledgments.breaks is not loaded"]}
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --label, new=2.0, --config, .abicheck.yml]
+        exit: 0
+
+  - id: accepted-break-contributes-nothing
+    title: A break accepted by acknowledgment reports a gate contribution of 0
+    requires: [gcc-14]
+    gap: >-
+      With acknowledgments.breaks accept the accepted finding still says gate_contribution 4 and run_outcome.gate says
+      abi_breaking, although the run exits 0 and the audit counts the finding as non_gating.
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
+      - write:
+          ack.yml: "version: 1\nacknowledgments:\n  - {symbol: lab_legacy, change_kind: func_removed, candidate: '2.0', reason: replaced}\n"
+          accept.yml: "acknowledgments:\n  file: ack.yml\n  breaks: accept\n"
+      - run: [abicheck, compare, base.so, removed.so, -H, "old={fx}/base.h", -H, "new={fx}/removed.h", --label, new=2.0, --config, accept.yml, -o, json=r.json]
+        exit: 0
+        files:
+          "{work}/r.json":
+            json: {disposition_audit.counts.gating: 0, run_outcome.gate: none}
+            findings: [{kind: func_removed, symbol: lab_legacy, gate_contribution: 0}]
