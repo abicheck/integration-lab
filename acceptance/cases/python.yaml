@@ -36,7 +36,7 @@ cases:
       - run: [python3, "{fx}/build_ext.py", v2/ext.abi3.so, -DABI3, -DUSE_UNSTABLE]
       - run: [python3, "{fx}/build_ext.py", v2/ext.cpython-313-x86_64-linux-gnu.so]
       - run: [python3, "{fx}/build_ext.py", v3/ext.cpython-313-x86_64-linux-gnu.so, -g0]
-      - run: [python3, "{fx}/build_ext.py", v3/ext.cpython-313t-x86_64-linux-gnu.so, -g0, -DPy_GIL_DISABLED=1]
+      - run: [python3, "{fx}/build_ext.py", v3/ext.cpython-313t-x86_64-linux-gnu.so, -g0, -DPy_GIL_DISABLED=1, "-Wl,--build-id=0x02"]
       - run: [abicheck, compare, v1/ext.abi3.so, v2/ext.abi3.so, -o, json=unstable.json]
         files:
           "{work}/unstable.json":
@@ -45,6 +45,8 @@ cases:
         files:
           "{work}/dropped.json": {findings: [{kind: python_abi3_dropped, severity: risk}]}
       # Built without debug info, which would add CPython's own struct changes.
+      # The build id keeps the two files different: headers older than 3.13
+      # ignore Py_GIL_DISABLED, and identical inputs are never UNCONFIRMED.
       - run: [abicheck, compare, v3/ext.cpython-313-x86_64-linux-gnu.so, v3/ext.cpython-313t-x86_64-linux-gnu.so, -o, json=gil.json]
         exit: 1
         files:

@@ -485,7 +485,9 @@ jobs:
 
   # One baseline from capture to an aggregate, with no release involved.
   baseline-lifecycle:
-    runs-on: ubuntu-24.04
+    # The reusable check-single.yml runs on ubuntu-latest, and a baseline is only
+    # comparable with a candidate read under the same compiler version.
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
