@@ -74,6 +74,9 @@ jobs:
           pr-comment-mode: update
           pr-comment-on: always
           pr-comment-detail: summary
+          # main-snapshot parses headers with the runner's own compiler. The
+          # default toolchain is another GCC, and the two are not comparable.
+          dependency-source: none
           delta-baseline: main
           delta-storage: artifact
           delta-snapshot-workflow: abi-main.yml
@@ -93,6 +96,15 @@ jobs:
             lookup "${{ steps.lookup.outputs.outcome }}" "*" \
             delta-base-sha "${{ steps.compare.outputs.delta-base-sha }}" "*" \
             delta-comment-outcome "${{ steps.compare.outputs.delta-comment-outcome }}" "resolved|base_built"
+      # The outcome above says a base was found, not that it was comparable.
+      - name: The comment shows a finished comparison with main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        run: |
+          gh api --paginate "$COMMENTS" --jq '.[] | select(.body | contains("abicheck-sticky-report:libmath-delta")) | .body' > comment.md
+          test -s comment.md
+          ! grep -iF incomplete comment.md
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

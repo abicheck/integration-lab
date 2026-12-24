@@ -349,7 +349,7 @@ workflows execute; gaps and their reasons come from
 | Action input `delta-snapshot-workflow` | `pr-delta.yml:delta` |
 | Action input `delta-storage` | `pr-delta.yml:delta` |
 | Action input `delta-wait-timeout` | `pr-delta.yml:delta` |
-| Action input `dependency-source` | `action-surface.yml:build-facts`, `action-surface.yml:compare-inputs`, `action-surface.yml:consumers` and 2 more |
+| Action input `dependency-source` | `action-surface.yml:build-facts`, `action-surface.yml:compare-inputs`, `action-surface.yml:consumers` and 3 more |
 | Action input `depth` | `abi-scan.yml:l4_clang_plugin`, `abi-scan.yml:scan`, `action-surface.yml:build-facts` and 2 more |
 | Action input `dry-run` | `action-surface.yml:compare-inputs` |
 | Action input `expected-archive-digest` | gap: Needs a published GitHub release that carries a baseline archive. This repository has none; publishing one is a maintainer's decision. |
