@@ -10,8 +10,11 @@ showcase is the part a person looks at. It has two halves.
 
 ## The page
 
+The build needs the pinned abicheck, GCC 14, Clang, MinGW and `dpkg-deb`.
+The install steps of [`showcase.yml`](../.github/workflows/showcase.yml) set
+all of it up on Ubuntu 24.04.
+
 ```bash
-pip install markdown-it-py pyyaml
 python3 ci/build_showcase.py --output showcase-site
 ```
 
@@ -20,6 +23,10 @@ which of their reports to show. The build runs the cases and embeds what they
 write, so the page cannot show output abicheck no longer produces. It also
 applies each demonstration patch, compares the result and checks it against
 the manifest. A stale expectation therefore fails an ordinary pull request.
+
+The artifact of a pull request is built from that pull request's code and runs
+scripts when opened. Treat one from an unknown contributor like any other file
+they send.
 
 To add a story, add an acceptance case first, then name it in `stories.yaml`.
 
@@ -36,6 +43,8 @@ To add a story, add an acceptance case first, then name it in `stories.yaml`.
    python3 scripts/gen_demo_prs.py --push
    ```
 
+   This does not change the pull request descriptions; update them as
+   [operations.md](operations.md#long-lived-intentional-test-prs) describes.
    The expectations are read from `main`, so merge changes to the manifest
    first.
 

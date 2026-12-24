@@ -153,7 +153,7 @@ def run_demo(demo: dict[str, Any], base: Path, work: Path) -> dict[str, Any]:
     report = work / f"{demo['id']}.json"
     _sh(["abicheck", "compare", str(base / LIBMATH), str(root / LIBMATH),
          "-H", f"old={base / 'include'}", "-H", f"new={root / 'include'}",
-         "--label", "old=main", "--label", "new=this-pr", "-o", f"json={report}"], root, ok=(0, 2, 4))
+         "--label", "old=before", "--label", "new=after", "-o", f"json={report}"], root, ok=(0, 2, 4))
     document = json.loads(report.read_text(encoding="utf-8"))
     errors = check_demo_oracle.evaluate(demo, document)
     if errors:
@@ -265,7 +265,7 @@ def render_demo(demo: dict[str, Any]) -> str:
 def render_page(doc: dict[str, Any], stories: dict[str, str], demos: list[dict[str, Any]], version: str) -> str:
     sections = [(
         "pull-requests", "Pull requests", "What a pull request shows",
-        "Five small changes to one library, from harmless to breaking. Each tab is what a reviewer gets.",
+        "Five small changes to one library, from harmless to breaking, each applied to the sources this page was built from. Each tab is what a reviewer gets.",
         "".join(render_demo(d) for d in demos))]
     sections += [
         (s["id"], s["nav"], s["title"], s["text"], "".join(stories[x["case"]] for x in s["stories"])) for s in doc["sections"]]
@@ -294,7 +294,7 @@ def build(output: Path, jobs: int) -> Path:
     version = subprocess.run(["abicheck", "--version"], capture_output=True, text=True, check=True).stdout.strip()
     with tempfile.TemporaryDirectory(prefix="showcase-") as tmp, concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         work = Path(tmp).resolve()
-        base = _tree(work, "main", None)
+        base = _tree(work, "before", None)
         demo_runs = pool.map(lambda d: run_demo(d, base, work), demos)
         results = list(pool.map(lambda s: run_case(*cases[s["case"]], work / "cases"), wanted))
         bad = [f"{r['id']}: {'; '.join(r['errors']) or r['status']}" for r in results if r["status"] != "pass"]

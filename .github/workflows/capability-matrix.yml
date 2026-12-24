@@ -86,7 +86,7 @@ jobs:
           persist-credentials: false
 
       - name: Install PyYAML + pytest
-        run: pip install --quiet pyyaml pytest
+        run: pip install --quiet pyyaml pytest markdown-it-py
 
       - name: Check capabilities.yaml against the real workflow jobs
         run: python3 scripts/check_capability_matrix.py

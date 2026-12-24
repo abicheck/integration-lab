@@ -5,10 +5,8 @@ import json
 
 import pytest
 
-pytest.importorskip("markdown_it")
-
-import build_showcase as showcase  # noqa: E402
-from run_acceptance import load_groups  # noqa: E402
+import build_showcase as showcase
+from run_acceptance import load_groups
 
 
 def _cases():
