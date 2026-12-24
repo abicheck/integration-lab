@@ -46,7 +46,8 @@ To add a story, add an acceptance case first, then name it in `stories.yaml`.
    This does not change the pull request descriptions; update them as
    [operations.md](operations.md#long-lived-intentional-test-prs) describes.
    The expectations are read from `main`, so merge changes to the manifest
-   first.
+   first, then update your checkout to `main` before you run these commands:
+   the descriptions are generated from the working tree.
 
 ## Next
 
