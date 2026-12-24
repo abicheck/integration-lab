@@ -34,7 +34,9 @@ use one operator mapping: {contains: x}, {min: n}, {len: n}, {exists: bool},
 
 `gap:` marks a case whose correct expectation upstream does not meet yet. The
 steps still state the CORRECT answer; the case must then FAIL, and passing is
-reported as a stale gap.
+reported as a stale gap. The step that fails must state an expectation: a gap
+case that breaks in a plain preparation step has not reached the defect, and
+counts as a failure.
 """
 from __future__ import annotations
 
@@ -56,6 +58,7 @@ import yaml
 REPO = Path(__file__).resolve().parent.parent
 CASES_DIR = REPO / "acceptance" / "cases"
 FIXTURES_DIR = REPO / "acceptance" / "fixtures"
+EXPECTATIONS = {"exit", "stdout", "stderr", "output", "files"}
 STEP_KEYS = {"run", "write", "exit", "env", "cwd", "stdout", "stderr", "output", "files", "timeout"}
 CASE_KEYS = {"id", "title", "usecases", "requires", "steps", "gap", "platforms", "note"}
 FILE_KEYS = {"json", "findings", "findings_absent", "contains", "absent", "exists"}
@@ -241,6 +244,7 @@ def run_case(group: str, case: dict[str, Any], output: Path) -> dict[str, Any]:
     # directories, and this lab's own one would change the answers.
     work = Path(tempfile.mkdtemp(prefix="acceptance-")).resolve()
     errors = [f"required tool {t!r} is not on PATH" for t in case.get("requires", []) if not shutil.which(t)]
+    reached = False  # did a step that states an expectation fail?
     if not errors:
         names = {"fx": str(FIXTURES_DIR / group), "work": str(work), "repo": str(REPO)}
         with (work / "steps.log").open("w", encoding="utf-8") as log:
@@ -251,6 +255,7 @@ def run_case(group: str, case: dict[str, Any], output: Path) -> dict[str, Any]:
                     found = [str(exc)]
                 if found:
                     errors = [f"step {number}: {e}" for e in found]
+                    reached = bool(EXPECTATIONS & set(step))
                     break
     kept = output / group / case["id"]
     shutil.rmtree(kept, ignore_errors=True)
@@ -258,7 +263,7 @@ def run_case(group: str, case: dict[str, Any], output: Path) -> dict[str, Any]:
     shutil.move(work, kept)
     gap = case.get("gap")
     if gap:
-        status = "gap" if errors else "stale-gap"
+        status = "stale-gap" if not errors else "gap" if reached else "fail"
     else:
         status = "fail" if errors else "pass"
     return {
