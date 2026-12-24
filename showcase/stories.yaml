@@ -1,0 +1,120 @@
+# What the showcase page shows (ci/build_showcase.py). Every `case` is an
+# acceptance case (acceptance/cases); every `file` is a report that case
+# writes. A case that fails, or a file it no longer writes, fails the build.
+#
+#   diff:   [old, new] sources to show, as paths in this repository
+#   panels: {label, file, as}; `as` is comment (the pull request comment made
+#           from a JSON report), html, markdown or text
+#   depth_matrix: {rung: JSON report}, shown as findings by depth
+sections:
+  - id: formats
+    title: One break, every report format
+    nav: Formats
+    text: A library drops one function and adds another. One command writes nine reports.
+    stories:
+      - case: every-report-format
+        diff: [acceptance/fixtures/reports/api_v1.h, acceptance/fixtures/reports/api_v2.h]
+        panels:
+          - {label: Terminal, file: r.txt, as: text}
+          - {label: PR comment, file: r.json, as: comment}
+          - {label: Review, file: r.review.md, as: markdown}
+          - {label: HTML, file: r.html, as: html}
+          - {label: Markdown, file: r.md, as: markdown}
+          - {label: SARIF, file: r.sarif, as: text}
+          - {label: JUnit, file: r.xml, as: text}
+          - {label: Summary JSON, file: r.sum.json, as: text}
+          - {label: JSON, file: r.json, as: text}
+
+  - id: depth
+    title: What each scan level adds
+    nav: Scan levels
+    text: >
+      The same two builds compared at each --depth. Deeper levels need more
+      input and find changes the shallower ones cannot see. A level that was
+      asked for and cannot be reached exits 7 instead of passing.
+    stories:
+      - case: evidence-depth-ladder
+        diff: [acceptance/fixtures/evidence/ladder/v1, acceptance/fixtures/evidence/ladder/v2]
+        depth_matrix: {binary: binary.json, headers: headers.json, build: build.json, source: source.json}
+        panels:
+          - {label: PR comment at source depth, file: source.json, as: comment}
+          - {label: PR comment at binary depth, file: binary.json, as: comment}
+
+  - id: gate
+    title: The project decides what fails
+    nav: Policy
+    text: Policy changes the exit code. It does not change what was found.
+    stories:
+      - case: severity-presets-move-the-exit-not-the-verdict
+      - case: suppression-withholds-but-stays-visible
+        panels:
+          - {label: SARIF with the suppressed result, file: r.sarif, as: text}
+          - {label: Suppression file, file: suppress.yml, as: text}
+      - case: hardening-drift
+        panels:
+          - {label: Default policy, file: risk.json, as: comment}
+          - {label: Security policy, file: gated.json, as: comment}
+
+  - id: releases
+    title: Whole releases and packages
+    nav: Releases
+    text: Directories, archives, .deb files, wheels and conda packages are compared library by library, and against each other.
+    stories:
+      - case: release-cross-library-break-in-every-format
+        panels:
+          - {label: PR comment, file: r.json, as: comment}
+          - {label: HTML, file: r.html, as: html}
+          - {label: Markdown, file: r.md, as: markdown}
+          - {label: JUnit, file: r.xml, as: text}
+      - case: release-packages-carry-the-same-break
+        panels:
+          - {label: PR comment for the .deb, file: deb.json, as: comment}
+          - {label: PR comment for the wheel, file: whl.json, as: comment}
+      - case: project-release-history
+        panels:
+          - {label: HTML, file: h.html, as: html}
+
+  - id: affected
+    title: Who is affected
+    nav: Affected users
+    text: Applications, Python importers and the programs above a library in the dependency stack.
+    stories:
+      - case: used-by-separates-affected-app
+        diff: [acceptance/fixtures/consumers/store_v1.h, acceptance/fixtures/consumers/store_v2.h]
+        panels:
+          - {label: PR comment, file: r.json, as: comment}
+      - case: python-signature-break
+        diff: [acceptance/fixtures/python/ext_v1.pyi, acceptance/fixtures/python/ext_v2.pyi]
+        panels:
+          - {label: PR comment, file: r.json, as: comment}
+      - case: deps-compare-two-roots
+        panels:
+          - {label: HTML, file: unused.html, as: html}
+          - {label: Markdown, file: unused.md, as: markdown}
+
+  - id: other
+    title: Other inputs
+    nav: Other inputs
+    text: A single build with nothing to compare it to, and a Windows DLL checked on Linux.
+    stories:
+      - case: audit-one-release
+        panels:
+          - {label: PR comment, file: r.json, as: comment}
+      - case: dll-export-and-layout
+        diff: [acceptance/fixtures/platforms/shape_v1.h, acceptance/fixtures/platforms/shape_v2.h]
+        panels:
+          - {label: Lost export, file: removed.json, as: comment}
+          - {label: Changed struct, file: layout.json, as: comment}
+          - {label: Changed struct without headers, file: blind.json, as: comment}
+
+# Features that exist only inside GitHub: where to see each one running.
+github:
+  - {what: Sticky comment and merge gate, where: .github/workflows/abi-scan.yml}
+  - {what: Annotations on the changed lines, where: .github/workflows/abi-scan.yml}
+  - {what: Job summary, where: .github/workflows/abi-scan.yml}
+  - {what: Comment with only this pull request's change, where: .github/workflows/pr-delta.yml}
+  - {what: Comment on a pull request from a fork, where: .github/workflows/abi-report-pr.yml}
+  - {what: Project plan and aggregate gate over several builds, where: .github/workflows/project-shadow.yml}
+  - {what: Every Action input and composite Action, where: .github/workflows/action-surface.yml}
+  - {what: Baselines refreshed from main, where: .github/workflows/baseline.yml}
+  - {what: Windows and macOS runs, where: .github/workflows/acceptance.yml}

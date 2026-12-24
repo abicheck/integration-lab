@@ -331,3 +331,44 @@ cases:
       - run: [abicheck, compare, lib.so, lib.so, --set, "debug.info=[x]"]
         exit: 64
         stderr: {contains: ["--debug-info"]}
+
+  - id: annotations-point-at-real-files
+    title: An annotation names a source file or no file, never an evidence layer
+    requires: [g++-14, castxml, git]
+    gap: a graph finding is annotated with file=[L5_SOURCE_GRAPH], which GitHub shows on a file that does not exist
+    steps:
+      - run: [bash, -ec, 'for v in old new; do mkdir $v; cp -r "$0/include" "$0/src" $v; done; cd new; git init -q; git apply "$0/demos/patches/binary-abi-break.patch"', "{repo}"]
+      - run: [g++-14, -g, -shared, -fPIC, -Iold/include, old/src/math.cc, -o, libold.so]
+      - run: [g++-14, -g, -shared, -fPIC, -Inew/include, new/src/math.cc, -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, old=old/include, -H, new=new/include, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            findings: [{kind: declaration_identity_reconciled_unresolved}]
+            absent: ["file=["]
+
+  - id: comment-names-the-public-surface
+    title: The pull request comment names every review group in text GitHub displays
+    requires: [gcc-14, python3]
+    gap: the surface group is written as a bare <surface> tag, which GitHub drops, leaving a line without a name
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{repo}/acceptance/fixtures/policy/base.c", -o, base.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{repo}/acceptance/fixtures/policy/added.c", -o, added.so]
+      - run: [abicheck, compare, base.so, added.so, -H, "old={repo}/acceptance/fixtures/policy/base.h", -H, "new={repo}/acceptance/fixtures/policy/added.h", -o, json=r.json]
+        files: {"{work}/r.json": {findings: [{kind: public_surface_grew}]}}
+      - run: [python3, -m, abicheck.cli_pr_comment, r.json]
+        stdout: {contains: ["Review groups:"], absent: ["**<surface>**"]}
+
+  - id: comment-states-the-depth-reached
+    title: The pull request comment of a source-depth run does not call it a header analysis
+    requires: [g++-14, make, castxml, clang, python3]
+    gap: a run whose effective depth is source is shown as "Analysis depth header_aware"
+    steps:
+      - run: [cp, -r, "{repo}/acceptance/fixtures/evidence/ladder/v1", "{repo}/acceptance/fixtures/evidence/ladder/v2", .]
+      - run: [make, -s, -C, v1]
+      - run: [make, -s, -C, v2]
+      - run: [abicheck, compare, v1/libladder.so, v2/libladder.so, -H, old=v1/include, -H, new=v2/include, --sources, old=v1, --sources, new=v2, --depth, source, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {analysis_assurance.effective_depth: source}}}
+      - run: [python3, -m, abicheck.cli_pr_comment, r.json]
+        stdout: {contains: ["Analysis depth"], absent: ["Analysis depth: `header_aware`"]}

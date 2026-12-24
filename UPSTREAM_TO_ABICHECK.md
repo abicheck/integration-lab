@@ -1553,3 +1553,16 @@ Documentation that disagrees with the tool, seen while writing the cases:
   `--set scope.private_headers`; `compare` refuses both.
 - `security-hardening.md` calls an executable stack a risk; it is reported as
   compatible.
+
+## 2026-12-24: defects seen on the showcase page
+
+Found by looking at rendered output, which the text assertions of the cases do
+not do. All reproduce at `49e8d4a1` and on upstream `main` at `97144086`.
+
+| Defect | Evidence |
+|---|---|
+| The HTML report's "Library Files" table inherits white text from the page header and draws it on a light background, so paths, hashes and sizes cannot be read | Showcase page, *Formats*, HTML tab: `rgb(255,255,255)` on `rgb(255,255,255)` |
+| The pull request comment writes the surface review group as a bare `<surface>` tag; GitHub drops it and the line has no name | `reports/comment-names-the-public-surface` |
+| A finding from the source graph is annotated with `file=[L5_SOURCE_GRAPH]`, a file that does not exist | `reports/annotations-point-at-real-files` |
+| The comment of a run that reached source depth says `Analysis depth: header_aware` and does not list source evidence | `reports/comment-states-the-depth-reached` |
+| A release comment counts one removed function three times when one header directory serves three libraries | Showcase page, *Releases*, first story: "Functions removed: 3" for `core_mul` alone |

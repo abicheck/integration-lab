@@ -40,6 +40,7 @@ OUT_OF_SCOPE = {
     "action-surface.yml": "accounted for by the surface ledger",
     "pr-delta.yml": "accounted for by the surface ledger",
     "abi-main.yml": "captures main's snapshot for pr-delta.yml",
+    "showcase.yml": "displays acceptance cases and demonstrations, declares no axis",
     # Measurement rather than correctness.
     "performance.yml": "perf trend measurement, not correctness",
     # Certifies a CANDIDATE scanner version on a schedule -- it answers "is
