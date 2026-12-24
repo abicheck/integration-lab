@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>abicheck showcase</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--dim:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;
+--red:#c4232b;--redbg:#ffebe9;--amber:#8a5a00;--amberbg:#fff4d6;--green:#17692f;--greenbg:#dafbe1}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--dim:#9198a1;--line:#3d444d;--soft:#161b22;--link:#58a6ff;
+--red:#ff8a82;--redbg:#3a1619;--amber:#e3b341;--amberbg:#33270c;--green:#6fdd8b;--greenbg:#12301c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main,header{max-width:1040px;margin:auto;padding:0 20px}
+header{padding-top:40px}h1{margin:0 0 8px;font-size:32px}h2{font-size:24px;margin:0 0 4px}h3{font-size:17px;margin:0 0 12px}
+a{color:var(--link)}header p,section>p{color:var(--dim);max-width:70ch}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav div{max-width:1040px;margin:auto;padding:10px 20px;display:flex;gap:20px}nav a{text-decoration:none}
+section{padding:40px 0 8px;scroll-margin-top:36px}
+article{border-top:1px solid var(--line);padding:24px 0;scroll-margin-top:44px}
+pre,code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:var(--soft);padding:12px;margin:0;overflow:auto;max-height:560px;border-radius:6px}
+.diff span{display:block;white-space:pre}.diff .add{background:var(--greenbg)}.diff .del{background:var(--redbg)}.diff .hunk{color:var(--dim)}
+details{margin:0 0 12px}summary{cursor:pointer}
+.commands{list-style:none;padding:0;margin:0 0 16px}
+.commands li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:6px 0}
+.commands code{overflow-wrap:anywhere}
+.exit{font-size:13px;white-space:nowrap;padding:2px 8px;border-radius:6px;background:var(--amberbg);color:var(--amber)}
+.x0{background:var(--greenbg);color:var(--green)}.x4,.x3{background:var(--redbg);color:var(--red)}
+[role=tablist]{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:12px}
+[role=tab]{font:inherit;font-size:14px;color:var(--dim);background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;cursor:pointer;white-space:nowrap}
+[role=tab][aria-selected=true]{color:var(--fg);border-color:var(--link)}
+iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:6px;background:#fff}
+table{border-collapse:collapse;font-size:14px}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto;margin-bottom:16px}
+.matrix .none{color:var(--dim)}.matrix .breaking{background:var(--redbg);color:var(--red)}
+.matrix .api_break,.matrix .risk{background:var(--amberbg);color:var(--amber)}.matrix .compatible{background:var(--greenbg);color:var(--green)}
+.md{border:1px solid var(--line);border-radius:6px;padding:4px 16px;font-size:14px;max-height:640px;overflow:auto}
+.md table{display:block;overflow-x:auto}.md h2{font-size:20px;margin-top:12px}.md blockquote{margin:12px 0;padding-left:12px;border-left:3px solid var(--line);color:var(--dim)}
+.notes{padding-left:0;list-style:none}.notes li{padding:8px 12px;margin-bottom:8px;border-radius:6px;background:var(--soft)}
+.notes .error{background:var(--redbg)}.notes .warning{background:var(--amberbg)}
+</style>
+</head>
+<body>
+<header>
+<h1>abicheck showcase</h1>
+<p>abicheck compares two versions of a native library and says what breaks for its users. Every report below is real output: the build compiles the libraries, runs the commands and checks their results. Made with {{version}}.</p>
+</header>
+<nav><div>{{nav}}</div></nav>
+<main>{{sections}}</main>
+<script>
+for (const tabs of document.querySelectorAll('.tabs')) {
+  const buttons = [...tabs.querySelectorAll(':scope > [role=tablist] > button')];
+  const panels = tabs.querySelectorAll(':scope > [role=tabpanel]');
+  buttons.forEach((button, chosen) => button.addEventListener('click', () => {
+    buttons.forEach((b, i) => b.setAttribute('aria-selected', i === chosen));
+    panels.forEach((p, i) => { p.hidden = i !== chosen; });
+  }));
+}
+</script>
+</body>
+</html>

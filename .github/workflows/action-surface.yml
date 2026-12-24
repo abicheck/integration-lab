@@ -369,7 +369,9 @@ jobs:
           build-info: ${{ env.B }}/v3/compile_commands.json
           sources: ${{ env.F }}
           depth: source
-          since: HEAD~1
+          # The commit before this fixture existed, so the range always holds
+          # v3.c. HEAD~1 selects nothing unless the pull request changes it.
+          since: eb53072b68a4fd3000d58566f64d1ffc8f8f869c
           new-library: ${{ env.B }}/v3/libwidget.so
           new-header: ${{ env.F }}/v3.h
           include: ${{ env.F }}/deps

@@ -323,8 +323,8 @@ workflows execute; gaps and their reasons come from
 | Action input `abi-baseline` | gap: Needs a published GitHub release that carries a baseline archive. This repository has none; publishing one is a maintainer's decision. |
 | Action input `acknowledgments` | `action-surface.yml:compare-inputs` |
 | Action input `add-job-summary` | `abi-scan.yml:consumer_scoped`, `abi-scan.yml:scan`, `abi-scan.yml:scan_math_shared` and 2 more |
-| Action input `annotate` | `action-surface.yml:compare-inputs` |
-| Action input `annotate-additions` | `action-surface.yml:compare-inputs` |
+| Action input `annotate` | `abi-scan.yml:scan`, `action-surface.yml:compare-inputs` |
+| Action input `annotate-additions` | `abi-scan.yml:scan`, `action-surface.yml:compare-inputs` |
 | Action input `baseline-asset-name-template` | gap: Needs a published GitHub release that carries a baseline archive. This repository has none; publishing one is a maintainer's decision. |
 | Action input `baseline-attestation-repo` | gap: Needs a published GitHub release that carries a baseline archive. This repository has none; publishing one is a maintainer's decision. |
 | Action input `baseline-attestation-signer-workflow` | gap: Needs a published GitHub release that carries a baseline archive. This repository has none; publishing one is a maintainer's decision. |

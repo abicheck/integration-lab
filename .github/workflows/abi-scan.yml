@@ -292,6 +292,9 @@ jobs:
           fail-on-breaking: true
           fail-on-api-break: true
           add-job-summary: true
+          # Mark each finding on the line it concerns, additions included.
+          annotate: true
+          annotate-additions: true
           # The single sticky PR comment (native compare-mode renderer).
           pr-comment: true
           # abicheck#1945: a same-repo PR posts directly (unchanged); a fork's

@@ -1,0 +1,60 @@
+name: Showcase
+
+# One page of abicheck's real output (ci/build_showcase.py): pull request
+# comments, annotations, every report format and every scan level. Pull
+# requests get it as an artifact. main also publishes it to GitHub Pages once
+# a maintainer sets Pages to "GitHub Actions" and the repository variable
+# SHOWCASE_PAGES to true (docs/showcase.md).
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: showcase-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - run: >-
+          sudo apt-get update -y && sudo apt-get install -y
+          gcc-14 g++-14 clang-18 dpkg-dev mingw-w64
+      - run: sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
+      - run: sudo pip install --break-system-packages --quiet pyyaml markdown-it-py "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
+      - name: Build the page
+        run: python3 ci/build_showcase.py --output showcase-site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: showcase
+          path: showcase-site/
+          if-no-files-found: error
+      - if: github.ref == 'refs/heads/main' && vars.SHOWCASE_PAGES == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: showcase-site/
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.SHOWCASE_PAGES == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5

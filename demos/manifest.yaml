@@ -34,6 +34,10 @@
 # required/forbidden pair states the property each demo actually stands for
 # and stays stable across that. The verdict, which is the thing being
 # demonstrated, is exact.
+#
+# ci/build_showcase.py checks the same expectations on every pull request, on
+# a local Make build, so an expectation that a scanner update made stale is
+# found before a branch is refreshed.
 
 demonstrations:
 - id: compatible-addition
@@ -43,7 +47,7 @@ demonstrations:
   patch: demos/patches/compatible-addition.patch
   expect:
     gate: green
-    verdict: COMPATIBLE_WITH_RISK
+    verdict: COMPATIBLE
     required_findings:
     - kind: func_added
       symbol: _ZNK12abicheck_lab10Calculator8subtractEii
@@ -59,10 +63,12 @@ demonstrations:
   patch: demos/patches/compatible-header-only-api.patch
   expect:
     gate: green
-    verdict: COMPATIBLE_WITH_RISK
-    required_findings: []
-    forbidden_findings:
+    verdict: COMPATIBLE
+    # Reported since the scanner reads header-only functions; the export table is unchanged.
+    required_findings:
     - kind: func_added
+      symbol: _ZN12abicheck_lab14is_nonnegativeEi
+    forbidden_findings:
     - kind: func_removed
 
 - id: implementation-only
@@ -72,7 +78,7 @@ demonstrations:
   patch: demos/patches/implementation-only.patch
   expect:
     gate: green
-    verdict: COMPATIBLE_WITH_RISK
+    verdict: NO_CHANGE
     required_findings: []
     forbidden_findings:
     - kind: func_added

@@ -35,6 +35,9 @@ be validated before other projects depend on them.
 >    inputs, composite Actions, and a PR comment that shows only the PR's own
 >    change.
 >
+> To see what abicheck produces instead of whether it passes, open the
+> `showcase` artifact of `showcase.yml` ([docs/showcase.md](docs/showcase.md)).
+>
 > Everything below describes the current state. What is still being
 > migrated — which profiles are contract profiles, which scenarios run
 > under which build systems, what is still an expected gap — is stated in
@@ -477,6 +480,7 @@ for the gcc-14/g++-14 toolchain this lab pins to (installable via
 
 | Document | Covers |
 |---|---|
+| [docs/showcase.md](docs/showcase.md) | A page of abicheck's real output, from comments to scan levels, and the demonstration pull requests. |
 | [docs/canonical-bazel-gate.md](docs/canonical-bazel-gate.md) | The required `abi-scan.yml` gate: baseline resolution, PR comments, coverage enforcement, Bazel evidence, consumer/aggregate/toolchain checks, determinism, capability receipts. |
 | [docs/integration-profiles.md](docs/integration-profiles.md) | Profile definitions, event policy, backends, staged output, per-profile checks and their limits, receipts, the advisory gate, cross-build-system equivalence, planned migration. |
 | [docs/scenarios-and-capabilities.md](docs/scenarios-and-capabilities.md) | The scenario oracle, suppressions, receipts, the capability matrix, canary drift detection, how to add a scenario. |
