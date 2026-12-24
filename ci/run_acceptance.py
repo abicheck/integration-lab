@@ -35,8 +35,8 @@ use one operator mapping: {contains: x}, {min: n}, {len: n}, {exists: bool},
 `gap:` marks a case whose correct expectation upstream does not meet yet. The
 steps still state the CORRECT answer; the case must then FAIL, and passing is
 reported as a stale gap. The step that fails must state an expectation: a gap
-case that breaks in a plain preparation step has not reached the defect, and
-counts as a failure.
+case that breaks in a plain preparation step, or whose command does not start
+or times out, has not reached the defect and counts as a failure.
 """
 from __future__ import annotations
 
@@ -244,18 +244,19 @@ def run_case(group: str, case: dict[str, Any], output: Path) -> dict[str, Any]:
     # directories, and this lab's own one would change the answers.
     work = Path(tempfile.mkdtemp(prefix="acceptance-")).resolve()
     errors = [f"required tool {t!r} is not on PATH" for t in case.get("requires", []) if not shutil.which(t)]
-    reached = False  # did a step that states an expectation fail?
+    reached = False  # did a step run to its end and miss its expectation?
     if not errors:
         names = {"fx": str(FIXTURES_DIR / group), "work": str(work), "repo": str(REPO)}
         with (work / "steps.log").open("w", encoding="utf-8") as log:
             for number, step in enumerate(case["steps"], 1):
+                ran = True
                 try:
                     found = run_step(_subst(step, names), work, log)
                 except (OSError, subprocess.TimeoutExpired) as exc:
-                    found = [str(exc)]
+                    found, ran = [str(exc)], False
                 if found:
                     errors = [f"step {number}: {e}" for e in found]
-                    reached = bool(EXPECTATIONS & set(step))
+                    reached = ran and bool(EXPECTATIONS & set(step))
                     break
     kept = output / group / case["id"]
     shutil.rmtree(kept, ignore_errors=True)

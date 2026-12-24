@@ -119,3 +119,11 @@ def test_a_gap_case_that_breaks_before_its_expectation_is_not_the_gap(tmp_path):
 def test_a_gap_case_without_its_tool_is_not_the_gap(tmp_path):
     run = case([{"run": [PY, "-c", ""], "exit": 1}], requires=["no-such-tool-xyz"], gap="upstream bug")
     assert ra.run_case("g", run, tmp_path)["status"] == "fail"
+
+
+@pytest.mark.parametrize("step", [
+    {"run": ["no-such-tool-xyz"], "exit": 1},
+    {"run": [PY, "-c", "import time; time.sleep(30)"], "exit": 1, "timeout": 0.2},
+], ids=["does not start", "times out"])
+def test_a_gap_case_whose_command_does_not_finish_is_not_the_gap(tmp_path, step):
+    assert ra.run_case("g", case([step], gap="upstream bug"), tmp_path)["status"] == "fail"
