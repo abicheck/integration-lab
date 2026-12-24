@@ -34,10 +34,12 @@ cases:
           "{work}/r.sarif":
             json:
               version: 2.1.0
-              runs: {len: 3}
+              runs: {len: 4}
               runs.1.properties.library: libcore.so.1
               runs.1.results.0.ruleId: func_removed
               runs.1.results.0.level: error
+              runs.3.results.0.ruleId: bundle_intra_dep_removed
+              runs.3.results.0.level: error
           "{work}/r.review": {contains: ["- **Verdict:** `BREAKING`", "- **Bundle verdict:** `BREAKING`", "- `func_removed` `core_mul`"]}
           "{work}/r.txt": {contains: ["3 libraries — BREAKING"]}
           "{work}/per-library/summary.json": {json: {verdict: BREAKING}}
@@ -198,10 +200,6 @@ cases:
   - id: release-cross-library-break-reaches-junit-and-sarif
     title: When the only break is cross-library, JUnit has a failure and SARIF an error for it
     requires: [gcc-14, castxml]
-    gap: >-
-      The release JUnit and SARIF renderers drop every bundle_* finding. This run
-      exits 4 on bundle_soname_skew, yet JUnit says failures="0" and no SARIF
-      result names it, so a CI test view or code scanning shows a clean release.
     steps:
       - run: [bash, "{fx}/build.sh", old]
       - run: [bash, "{fx}/build.sh", new, core_major=2]
@@ -225,11 +223,6 @@ cases:
   - id: release-symbol-moved-to-a-sibling-with-headers
     title: The provider change is still reported when the headers are supplied
     requires: [gcc-14, castxml]
-    gap: >-
-      With -H the per-library kinds are func_visibility_changed and
-      func_export_added instead of func_removed and func_added, which
-      _detect_provider_changed does not pair, so bundle_provider_changed is
-      lost and bundle_findings is empty. More evidence yields a weaker report.
     steps:
       - run: [bash, "{fx}/build.sh", old]
       - run: [bash, "{fx}/build.sh", new, -DMOVE_MUL]
@@ -240,11 +233,6 @@ cases:
   - id: release-dwarf-proves-an-unchanged-import
     title: Without headers, DWARF on both sides is enough to call core_mul unchanged for libalgo
     requires: [gcc-14]
-    gap: >-
-      Any rebuilt provider makes a no-header release report
-      bundle_intra_dep_signature_unverified (COMPATIBLE_WITH_RISK) with "neither
-      side has real DWARF/header type evidence" although both libraries are built
-      with -g and the same run detects a changed core_mul signature from DWARF.
     steps:
       - run: [bash, "{fx}/build.sh", old]
       - run: [bash, "{fx}/build.sh", new, -DADD_POW]
@@ -254,11 +242,6 @@ cases:
   - id: release-old-surface-counts-an-unmatched-library
     title: The old release's public surface counts libextra's exports although the new one lacks libextra
     requires: [gcc-14, castxml]
-    gap: >-
-      public_surface_reconciliation is computed over the compared pairs only. OLD
-      ships libextra.so.1, which exports extra_ping, yet sides.old lists it in
-      missing_from_bundle with coverage_complete true and the finding reads
-      "persistent": no library in the old bundle exports it, which is false.
     steps:
       - run: [bash, "{fx}/build.sh", old]
       - run: [bash, "{fx}/build.sh", new, without=extra]
@@ -341,10 +324,6 @@ cases:
   - id: release-unreadable-stored-baseline
     title: A corrupt stored baseline is a usage error, never one of the verdict or gate exit codes
     requires: [gcc-14, castxml]
-    gap: >-
-      A corrupt or too-new BundleFacts file as OLD exits 1. docs/reference/exit-codes.md
-      documents 64 for unreadable input, and 1 is what an incomplete or unconfirmed
-      comparison returns.
     steps:
       - run: [bash, "{fx}/build.sh", new]
       - write:

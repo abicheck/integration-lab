@@ -430,7 +430,7 @@ abicheck-build-<profile-id>/
 # `abicheck scan` no longer exists upstream (ADR-068); this is its
 # replacement, the same shape the required gate runs:
 bazel build //:math
-pip install "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
+pip install "abicheck @ git+https://github.com/abicheck/abicheck.git@ad64261f34f34cbb27fca2a16e02e0c0f9451470"
 abicheck compare abi/math.abicheck.json bazel-bin/libmath.so \
   --header new=include --sources new=. --depth source -o json=abicheck-report.json
 

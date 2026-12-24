@@ -107,7 +107,6 @@ cases:
     title: A changed .pyi stub is read again even when the binary beside it is byte-identical
     usecases: []
     requires: [gcc-14, python3]
-    gap: "The whole-snapshot cache is keyed on the binary and ignores its sibling .pyi, so the second dump returns the first build's Python API and a real signature break compares as NO_CHANGE (exit 0)."
     steps:
       - run: [python3, "{fx}/build_ext.py", v1/ext.abi3.so, -DABI3]
       - write: {v2/.keep: ""}
@@ -125,7 +124,6 @@ cases:
     title: With a .pyi stub, a removed internal helper and a resized internal struct do not break importers
     usecases: []
     requires: [gcc-14, python3]
-    gap: "docs/use/python-extensions.md says a recovered .pyi demotes native churn of a -g extension to out_of_surface (reason off-python-surface). With -g and no headers it does not: the DWARF surface is taken for a public C-header surface, so internal changes report BREAKING (exit 4). The same pair without -g is demoted."
     steps:
       - run: [python3, "{fx}/build_ext.py", v1/ext.abi3.so, -DABI3, -DHELPER=1]
       - run: [python3, "{fx}/build_ext.py", v2/ext.abi3.so, -DABI3, -DHELPER=2]

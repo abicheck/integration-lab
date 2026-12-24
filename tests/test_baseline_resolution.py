@@ -342,7 +342,7 @@ def test_resolve_cli_keeps_a_source_change_exact(tmp_path: Path) -> None:
 # new pin and compared like for like. Rejecting here is cheap -- it falls
 # through to the rebuild path rather than turning the gate red.
 
-PIN = "49e8d4a131c29dd286acf2baf221b9ca4558470b"
+PIN = "ad64261f34f34cbb27fca2a16e02e0c0f9451470"
 OLD_PIN = "6fb85361cf4cea67a2f444bc097cfe24cd2d99c3"
 
 

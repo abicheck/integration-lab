@@ -223,10 +223,6 @@ cases:
   - id: evidence-ctf
     title: debug.format ctf reads the CTF section GCC writes on Linux
     requires: [gcc-14]
-    gap: >-
-      The CTF reader accepts only the illumos magic 0xCFF1, so the 0xDFF2 section of
-      `gcc -gctf` is rejected and reported as "no .ctf section"; the docs list CTF as an
-      ELF/Linux debug format.
     steps:
       - run: [sh, -ec, "for v in 1 2; do gcc-14 -gctf -shared -fPIC {fx}/rec_v$v.c -o ctf$v.so; done"]
       - write: {ctf.yml: "debug: {format: ctf}\n"}
@@ -320,9 +316,6 @@ cases:
   - id: evidence-build-system
     title: build.system chooses between two build systems in one tree
     requires: [g++-14, make, cmake]
-    gap: >-
-      build.system is parsed and passed to CompileDbAdapter, which never reads it; system
-      make still runs the CMake query.
     steps:
       - run: [cp, -r, "{fx}/ladder/v1", tree]
       - run: [make, -s, -C, tree]
@@ -331,6 +324,26 @@ cases:
           make.yml: "build:\n  system: make\n"
       - run: [abicheck, dump, tree/libladder.so, --sources, tree, --config, make.yml, --depth, build, -o, s.json]
         files: {"{work}/s.json": {json: {sections.build.payload.build_source.build_evidence.generators.0.kind: make}}}
+
+  - id: evidence-build-configure-args
+    title: build.configure_args sets a project option for abicheck's own build query and nothing else
+    requires: [g++-14, make, cmake]
+    steps:
+      - run: [cp, -r, "{fx}/ladder/v1", tree]
+      - run: [make, -s, -C, tree]
+      - run: [rm, tree/Makefile]
+      - write:
+          tree/CMakeLists.txt: "cmake_minimum_required(VERSION 3.16)\nproject(ladder CXX)\noption(WITH_TRACE \"\" OFF)\nadd_library(ladder SHARED src/ladder.cpp src/util.cpp)\ntarget_include_directories(ladder PUBLIC include)\nif(WITH_TRACE)\n  target_compile_definitions(ladder PUBLIC WITH_TRACE=1)\nendif()\n"
+          on.yml: "build:\n  configure_args: [-DWITH_TRACE=ON]\n"
+          off.yml: "build: {}\n"
+          script.yml: "build:\n  configure_args: [-P, other.cmake]\n"
+      - run: [abicheck, dump, tree/libladder.so, --sources, tree, --config, on.yml, --depth, build, -o, on.json]
+        files: {"{work}/on.json": {json: {sections.build.payload.build_source.build_evidence.compile_units.0.defines.WITH_TRACE: "1"}}}
+      - run: [abicheck, dump, tree/libladder.so, --sources, tree, --config, off.yml, --depth, build, -o, off.json]
+        files: {"{work}/off.json": {json: {sections.build.payload.build_source.build_evidence.compile_units.0.defines.WITH_TRACE: {exists: false}}}}
+      - run: [abicheck, dump, tree/libladder.so, --sources, tree, --config, script.yml, --depth, build, -o, script.json]
+        exit: 64
+        stderr: {contains: ["'-P' is not a project option"]}
 
   - id: evidence-source-method-and-graph
     title: sources.method pins the evidence level, sources.graph full widens a changed-file replay
@@ -351,7 +364,6 @@ cases:
   - id: evidence-sources-exclude
     title: sources.exclude keeps a file out of source collection
     requires: [g++-14, make, castxml, clang]
-    gap: sources.exclude is parsed and validated but nothing reads it; the excluded file is still replayed.
     steps:
       - run: [cp, -r, "{fx}/ladder/v1", tree]
       - run: [make, -s, -C, tree]
@@ -362,7 +374,6 @@ cases:
   - id: evidence-sources-public-headers
     title: sources.public_headers defines the public surface for source collection
     requires: [g++-14, make, castxml, clang]
-    gap: sources.public_headers is parsed and validated but nothing reads it; without -H the source surface stays empty.
     steps:
       - run: [cp, -r, "{fx}/ladder/v1", tree]
       - run: [make, -s, -C, tree]
@@ -438,10 +449,6 @@ cases:
   - id: evidence-same-class-is-not-an-odr-variant
     title: One header included by two translation units is not an ODR conflict
     requires: [g++-14, make, castxml, clang]
-    gap: >-
-      A class with a user-declared constructor or destructor gets a different source-replay
-      type hash in the translation unit that defines it, so --depth source reports
-      odr_type_variant (API_BREAK) for identical definitions.
     steps:
       - run: [cp, -r, "{fx}/clean", lib]
       - run: [make, -s, -C, lib]
@@ -472,10 +479,6 @@ cases:
   - id: evidence-audit-honours-dependency-ownership
     title: The live single-build audit applies scope.dependencies too
     requires: [gcc-14, castxml]
-    gap: >-
-      compare --no-baseline on a live library ignores the scope ownership keys and reports
-      public_not_exported for the vendored header; the audit of a dumped snapshot and the
-      two-sided compare honour them.
     steps:
       - run: [cp, -r, "{fx}/vendored", lib]
       - run: [gcc-14, -shared, -fPIC, lib/own.c, -o, libown.so]

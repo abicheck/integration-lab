@@ -1512,9 +1512,8 @@ branch, so the publisher's first real run is the first fork PR after merge.
 
 ## 2026-12-23: whole-surface acceptance suite — defects found at `49e8d4a1`
 
-Each defect with a case keeps the correct expectation and is marked `gap:` in
-`acceptance/cases/`; the case fails once upstream fixes it, so the marker
-cannot go stale.
+All rows are fixed upstream; see "2026-12-24: pin bump to `ad64261f`" below.
+The cases stay as ordinary regression checks.
 
 | Defect | Evidence |
 |---|---|
@@ -1566,3 +1565,30 @@ not do. All reproduce at `49e8d4a1` and on upstream `main` at `97144086`.
 | A finding from the source graph is annotated with `file=[L5_SOURCE_GRAPH]`, a file that does not exist | `reports/annotations-point-at-real-files` |
 | The comment of a run that reached source depth says `Analysis depth: header_aware` and does not list source evidence | `reports/comment-states-the-depth-reached` |
 | A release comment counts one removed function three times when one header directory serves three libraries | Showcase page, *Releases*, first story: "Functions removed: 3" for `core_mul` alone |
+
+## 2026-12-24: pin bump to `ad64261f` — the 2026-12-23 defects are fixed
+
+Both pins move `49e8d4a1` → `ad64261f` (abicheck/abicheck#2405), baseline
+generation 4 → 5: class fingerprints, CTF and declaration identity change
+extracted facts, so accepted-main cache keys are re-namespaced `-g5-`.
+
+All 22 cases that carried a `gap:` for the 2026-12-23 table now pass and lost
+the marker. What else changed here:
+
+- `action-surface.yml` runs `actions/report`, which now loads, and
+  `actions/aggregate` with its default `manifest-path`.
+- `acceptance.yml` installs abicheck for the user, not system-wide.
+- The scenario runners no longer give every abicheck call its own cache.
+- New upstream surface is exercised: `actions/check-libraries` and
+  `build.configure_args`.
+- Two expectations follow better output: release SARIF has a fourth run for
+  the cross-library findings, and a field rename may name the struct with or
+  without its namespace.
+
+Not re-run here: `sysroot: /`, and `mode: deps-compare` with
+`fail-on-breaking: false` on a stack that loads but has an ABI break. Both are
+fixed in upstream's code and covered by its tests.
+
+Still open are the 2026-12-24 showcase defects. The three with a case keep
+their `gap:`, and the unreadable HTML table was seen again at this pin.
+

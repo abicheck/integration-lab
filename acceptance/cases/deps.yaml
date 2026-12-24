@@ -80,10 +80,6 @@ cases:
   - id: deps-search-path-inside-a-root
     title: --search-path names a directory that exists only inside the root
     requires: [gcc-14]
-    gap: >-
-      --search-path is searched under --root, but the CLI first requires the same
-      path to exist on the host and exits 64 ("Path '/opt/lab-only-in-root' does not
-      exist"). --ld-library-path accepts the same value.
     steps:
       - run: [bash, "{fx}/sysroot.sh", opt, base, opt/lab-only-in-root]
       - run: [abicheck, deps, tree, opt/usr/bin/app, --root, opt, --search-path, /opt/lab-only-in-root, -o, json=r.json]
