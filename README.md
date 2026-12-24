@@ -10,12 +10,13 @@ pipeline, get proven against real Bazel, CMake, and Make builds, real
 scanner output, and real GitHub Actions runs, so that upstream changes can
 be validated before other projects depend on them.
 
-> **Current status.** Three paths run on every PR, and only one of them is
-> branch-required:
+> **Current status.** Five paths run on pull requests. The first is meant to
+> be branch-required; `main` has no branch protection yet, so today nothing
+> blocks a merge:
 >
-> 1. **`abi-scan.yml` — required.** The real ABICheck scanner at
+> 1. **`abi-scan.yml` — the gate.** The real ABICheck scanner at
 >    `depth: source` over the root Bazel build, resolved against the PR's
->    exact base commit. This is the one gate that can block a merge.
+>    exact base commit. This is the one check meant to block a merge.
 > 2. **`integration-shadow.yml` — advisory.** The same source built and
 >    staged through Bazel, CMake and Make, each checked against its own
 >    committed per-profile baseline. Real, and it does fail for real
@@ -26,6 +27,13 @@ be validated before other projects depend on them.
 >    receipt, and a trailing aggregate gate. The explicit criteria for
 >    making its aggregate branch-required are in
 >    [docs/roadmap.md](docs/roadmap.md#promoting-the-native-project-aggregate).
+> 4. **`acceptance.yml` — functional suite.** Real abicheck commands on real
+>    binaries on Linux, Windows and macOS ([acceptance/](acceptance/README.md)),
+>    and the ledger of what the lab does and does not exercise
+>    ([docs/surface-coverage.md](docs/surface-coverage.md)).
+> 5. **`action-surface.yml` and `pr-delta.yml` — Actions.** Root Action
+>    inputs, composite Actions, and a PR comment that shows only the PR's own
+>    change.
 >
 > Everything below describes the current state. What is still being
 > migrated — which profiles are contract profiles, which scenarios run
@@ -197,8 +205,8 @@ and [docs/integration-profiles.md](docs/integration-profiles.md#scanner-candidat
 
 The scenario oracle also contains two evidence/deployment demonstrations that
 run as real binaries rather than mocked report fixtures. The
-`l2-green-l4-macro-break` scenario proves an unchanged binary and L2 header
-result becomes `API_BREAK/public_macro_value_changed` at source depth. The
+`l2-silent-l4-inline-body` scenario proves an unchanged binary and L2 header
+result becomes `COMPATIBLE_WITH_RISK/inline_body_changed` at source depth. The
 `runtime-floor-raised` scenario uses a locally versioned `LABRT_1.0`/`2.0`
 provider and proves the same candidate is risk without a deployment matrix,
 breaking on the 1.0 tier, and floor-compatible on the 2.0 tier. The Clang
@@ -312,13 +320,12 @@ Expected gaps from `scenarios/manifest.yaml` -- scenarios that run and are expec
 - **per-check-runtime-environment** (`expected_gap`): falls short at `project-plan` -- `environment_selector_not_supported` (upstream: `abicheck#per-cell-environment`)
 - **pybind-cross-module-internals** (`expected_gap`): falls short at `compare` -- `binding_internals_identity_not_collected` (upstream: `abicheck#binding-abi-provider`)
 - **target-specific-source-evidence-routing** (`expected_gap`): falls short at `check-project` -- `target_evidence_path_not_projected` (upstream: `abicheck#run-plan-build-output-projection`)
-- **suppression-derived-surface-findings-partial** (`expected_gap`): falls short at `scenarios` -- `symbol_suppression_leaves_derived_public_surface_shrank_as_extra_gating_finding` (upstream: `abicheck#suppression-derived-surface-findings`)
 <!-- capability-matrix:gaps:end -->
 
 ## Architecture
 
-Three paths run on every PR. Only the first is branch-required today; the
-promotion criteria for the third are in
+The three build-system paths are below. Only the first is meant to be
+branch-required; the promotion criteria for the third are in
 [docs/roadmap.md](docs/roadmap.md#promoting-the-native-project-aggregate).
 
 ```text
@@ -420,7 +427,7 @@ abicheck-build-<profile-id>/
 # `abicheck scan` no longer exists upstream (ADR-068); this is its
 # replacement, the same shape the required gate runs:
 bazel build //:math
-pip install "abicheck @ git+https://github.com/abicheck/abicheck.git@99839901d702137d2954ed18ba25f8ef468ba9ed"
+pip install "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 abicheck compare abi/math.abicheck.json bazel-bin/libmath.so \
   --header new=include --sources new=. --depth source -o json=abicheck-report.json
 
@@ -474,6 +481,8 @@ for the gcc-14/g++-14 toolchain this lab pins to (installable via
 | [docs/integration-profiles.md](docs/integration-profiles.md) | Profile definitions, event policy, backends, staged output, per-profile checks and their limits, receipts, the advisory gate, cross-build-system equivalence, planned migration. |
 | [docs/scenarios-and-capabilities.md](docs/scenarios-and-capabilities.md) | The scenario oracle, suppressions, receipts, the capability matrix, canary drift detection, how to add a scenario. |
 | [docs/operations.md](docs/operations.md) | Baseline refresh, branch protection, required checks, CODEOWNERS, permissions, caching, retention, scanner pinning, long-lived test PRs. |
+| [docs/surface-coverage.md](docs/surface-coverage.md) | Generated: every abicheck option, format, key, Action and use case, with the case that runs it or the reason it is a gap. |
+| [docs/plans/full-surface-coverage.md](docs/plans/full-surface-coverage.md) | Why and how the lab covers that whole surface. |
 | [docs/roadmap.md](docs/roadmap.md) | Planned phases, no dates, no completion claims. |
 | [UPSTREAM_TO_ABICHECK.md](UPSTREAM_TO_ABICHECK.md) | What this lab has found that should move into `abicheck/abicheck`, and what remains lab-only by design. |
 

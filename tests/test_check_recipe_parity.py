@@ -7,7 +7,7 @@ Includes a regression test pinned directly to the real bug this script
 exists to catch: abi-scan.yml's `scan` step used to pass
 `extra-args: '--public-header-dir include'` instead of the typed
 `public-header-dir:` input, which silently produced a different
-effective recipe than baseline.yml's `dump` step (already using the
+effective recipe than capture-baselines.yml's `dump` step (already using the
 typed input) -- the root cause of the recurring NOT_COMPARABLE /
 `include_sequence` mismatch. That regression is asserted directly
 against the real, current workflow files below, not just against a
@@ -174,7 +174,7 @@ class TestHeaderRootParity:
     compare against the trusted math baseline must see exactly the baseline
     dump's `public-header-dir` as its `new-header`, and nothing else."""
 
-    BASELINE = Path("baseline.yml")
+    BASELINE = Path("capture-baselines.yml")
     GATE = Path("abi-scan.yml")
     BASE = "${{ runner.temp }}/math.base.abicheck.json"
 

@@ -1,0 +1,333 @@
+group: reports
+description: What a comparison says and how - report formats, views, provenance, and the run's own controls.
+cases:
+  - id: json-report-names-the-break
+    title: A removed function is BREAKING, exits 4 and is named in the JSON report
+    usecases: [UC-WF-compare, UC-REP-json, UC-ARCH-c-library, UC-PLAT-linux-elf]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v1.c", -o, "{work}/libold.so"]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v2.c", -o, "{work}/libnew.so"]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h", -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings: [{kind: func_removed, symbol: lab_gone}, {kind: func_added, symbol: lab_added}]
+
+  - id: every-report-format
+    title: One comparison exported in all nine formats, each naming the same break
+    usecases: [UC-REP-sarif, UC-REP-junit, UC-REP-markdown-html]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v1.c", -o, libold.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v2.c", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h",
+              -o, json=r.json, -o, summary-json=r.sum.json, -o, markdown=r.md, -o, sarif=r.sarif, -o, html=r.html,
+              -o, junit=r.xml, -o, review=r.review.md, -o, terminal=r.txt, -o, oneline=-]
+        exit: 4
+        stdout: {contains: ["BREAKING: 1 breaking, 1 compatible (2 total)", "2 detected, 1 gating"]}
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING, exit.code: 4, summary.removed_exports: 1}
+            findings: [{kind: func_removed, symbol: lab_gone}]
+          "{work}/r.sum.json":
+            json:
+              schema_version: abicheck.compare-summary.v1
+              compatibility_verdict: BREAKING
+              gate: {passed: false, exit_code: 4}
+              change_counts: {func_removed: 1, func_added: 1}
+              func_removed: {count: 1, symbols: [lab_gone], truncated: false}
+          "{work}/r.md": {contains: ["| **Verdict** | ❌ `BREAKING` |", "## ❌ Breaking Changes", "**func_removed**: Public function removed: lab_gone"]}
+          "{work}/r.sarif":
+            json:
+              version: "2.1.0"
+              $schema: {contains: sarif-schema-2.1.0}
+              runs.0.tool.driver.name: abicheck
+              runs.0.tool.driver.rules.0.id: func_removed
+              runs.0.results: {len: 2}
+              runs.0.results.0.ruleId: func_removed
+              runs.0.results.0.level: error
+              runs.0.results.0.locations.0.logicalLocations.0.name: lab_gone
+              runs.0.results.1.ruleId: func_added
+              runs.0.results.1.level: warning
+              runs.0.invocations.0.exitCode: 4
+          "{work}/r.html": {contains: ["<html", "Compatibility: BREAKING", "lab_gone", "</html>"]}
+          "{work}/r.review.md": {contains: ["**Verdict:** ❌ `BREAKING`", "**lab_gone** — removed", "| ❌ Breaking (ABI) | 1 |"]}
+          "{work}/r.txt": {contains: ["Compatibility: BREAKING | Policy: strict_abi | Gate: REJECTED (exit 4)", "lab_gone: removed"]}
+      # The unchanged symbol and the addition are passing tests, only the removal fails.
+      - run:
+          - python3
+          - -c
+          - |
+            import xml.etree.ElementTree as ET
+            suite = ET.parse("r.xml").getroot().find("testsuite")
+            print(suite.get("tests"), suite.get("failures"))
+            for c in suite.iter("testcase"):
+                print(c.get("classname"), c.get("name"), [(f.get("type"), f.get("message")) for f in c.iter("failure")])
+        stdout:
+          contains:
+            - "3 1\n"
+            - "functions lab_added []"
+            - "functions lab_keep []"
+            - "functions lab_gone [('BREAKING', 'func_removed: Public function removed: lab_gone')]"
+
+  - id: cpp-change-taxonomy
+    title: Each kind of C++ break in one release is named for what it is
+    usecases: [UC-CHANGE-taxonomy]
+    requires: [g++-14]
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v1.cpp", -o, libold.so]
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v2.cpp", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/taxonomy_v1.h", -H, "new={fx}/taxonomy_v2.h", -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING, summary.removed_exports: 1}
+            findings:
+              - {kind: func_removed, symbol: _ZN3lab6legacyEi, severity: breaking}
+              - {kind: func_return_changed, symbol: _ZN3lab5countEv, severity: breaking}
+              - {kind: type_size_changed, symbol: {matches: "(^|::)Point$"}, old_value: "64", new_value: "96", severity: breaking}
+              - {kind: enum_member_value_changed, symbol: "lab::Color::GREEN", old_value: "1", new_value: "5", severity: breaking}
+              - {kind: type_vtable_changed, symbol: {matches: "(^|::)Shape$"}, severity: breaking}
+              - {kind: vtable_slot_count_changed, symbol: _ZTVN3lab5ShapeE, severity: breaking}
+              - {kind: field_renamed, symbol: "lab::Config", old_value: verbosity, new_value: log_level, severity: api_break}
+              - {kind: func_added, symbol: _ZN3lab5freshEv, severity: compatible}
+            findings_absent:
+              - {symbol: {matches: "BLUE|RED|paint|apply"}}
+
+  - id: one-rename-is-one-finding
+    title: One renamed field of a namespaced struct is counted once
+    requires: [g++-14]
+    gap: >-
+      A field renamed in a C++ struct inside a namespace is reported twice when both headers and DWARF are
+      present, as `field_renamed` on `Config` and again on `lab::Config`, so source_breaks reads 2.
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v1.cpp", -o, libold.so]
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v2.cpp", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/taxonomy_v1.h", -H, "new={fx}/taxonomy_v2.h", -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {summary.source_breaks: 1}
+
+  - id: html-counts-real-exports
+    title: The HTML report's exported-symbol total is the library's own
+    requires: [g++-14]
+    gap: >-
+      The HTML headline divides by "24 exported symbols" for a library whose dynamic table defines 14 (implicit
+      class members that are never emitted are counted), which also inflates binary_compatibility_pct.
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v1.cpp", -o, libold.so]
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v2.cpp", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/taxonomy_v1.h", -H, "new={fx}/taxonomy_v2.h", -o, html=r.html]
+        exit: 4
+        files:
+          "{work}/r.html": {contains: ["/ 14 exported symbols"]}
+
+  - id: show-filter-narrows-the-report-only
+    title: output.view show= hides rows, states what it hid, and leaves the exit code alone
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v1.c", -o, libold.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v2.c", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h",
+              --set, 'output.view=["show=added"]', -o, json=r.json, -o, markdown=r.md]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING, disposition_audit.detected_total: 2, disposition_audit.effective_total: 1}
+            findings: [{kind: func_added}]
+            findings_absent: [{kind: func_removed}]
+          "{work}/r.md": {contains: ["Filtered by:", "(1 of 2 changes shown)"], absent: ["**func_removed**"]}
+
+  - id: root-cause-view-groups-an-internal-leak
+    title: output.view root-cause puts an internal struct's growth and its leak under one root
+    requires: [g++-14]
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/leak_v1.cpp", -o, libold.so]
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/leak_v2.cpp", -o, libnew.so]
+      - write: {view.yml: "output:\n  view: [root-cause]\n"}
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/leak_v1.hpp", -H, "new={fx}/leak_v2.hpp",
+              --config, view.yml, -o, json=r.json, -o, markdown=r.md]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {root_cause_count: 2, root_causes.1.root: Buffer, root_causes.1.finding_count: 3}
+            findings: [{kind: internal_type_leaks_via_public_api, symbol: Buffer}, {kind: type_size_changed, symbol: Stream}]
+          "{work}/r.md": {contains: ["## Root Causes (2)", "### `Buffer` (3 findings)"]}
+
+  - id: impact-view-and-redundant-findings
+    title: Derived findings collapse into their root, the impact view counts them, show_redundant lists them
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/grow_v1.c", -o, libold.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/grow_v2.c", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/grow_v1.h", -H, "new={fx}/grow_v2.h",
+              --set, "output.view=[impact]", -o, json=r.json, -o, markdown=r.md]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {redundant_count: 2}
+            findings: [{kind: type_size_changed, symbol: lab_point, caused_count: 1}]
+            findings_absent: [{kind: struct_field_type_changed}]
+          "{work}/r.md":
+            contains: ["## Impact Summary", "| lab_point | type_size_changed | 2 functions | +1 collapsed |", "2 redundant change(s) hidden"]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/grow_v1.h", -H, "new={fx}/grow_v2.h",
+              --set, scope.show_redundant=true, -o, json=all.json, -o, markdown=all.md]
+        exit: 4
+        files:
+          "{work}/all.json":
+            json: {redundant_count: {exists: false}}
+            findings: [{kind: struct_field_type_changed, symbol: "lab_holder::p"}, {kind: struct_field_type_changed, symbol: "lab_holder::id"}]
+          "{work}/all.md": {absent: ["Impact Summary", "redundant change(s) hidden"]}
+
+  - id: release-recommendation-follows-the-change
+    title: The version bump and SONAME advice are major, minor or none as the change deserves
+    usecases: [UC-CHANGE-semver-recommendation]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,liblab.so.1", "{fx}/v1.c", -o, old.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,liblab.so.1", "{fx}/v2.c", -o, kept.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,liblab.so.2", "{fx}/v2.c", -o, bumped.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,liblab.so.1", "{fx}/v1.c", "{fx}/extra.c", -o, grown.so]
+      - run: [abicheck, compare, old.so, kept.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h", -o, json=kept.json, -o, markdown=kept.md]
+        exit: 4
+        files:
+          "{work}/kept.json":
+            json: {release_recommendation.version_bump: major, release_recommendation.soname_action: bump_missing, release_recommendation.state: actionable}
+          "{work}/kept.md": {contains: ["## Release Recommendation", "**MAJOR**"]}
+      - run: [abicheck, compare, old.so, bumped.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h", -o, json=bumped.json]
+        exit: 4
+        files:
+          "{work}/bumped.json":
+            json: {release_recommendation.version_bump: major, release_recommendation.soname_action: bump_performed}
+      - run: [abicheck, compare, old.so, grown.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v1.h", -H, "new={fx}/extra.h", -o, json=grown.json]
+        files:
+          "{work}/grown.json":
+            json: {verdict: COMPATIBLE, release_recommendation.version_bump: minor, release_recommendation.soname_action: no_bump_needed}
+            findings: [{kind: func_added, symbol: lab_extra}]
+      - run: [abicheck, compare, old.so, old.so, -H, "{fx}/api_v1.h", -o, json=same.json]
+        files:
+          "{work}/same.json":
+            json: {verdict: NO_CHANGE, changes: [], release_recommendation.version_bump: none, release_recommendation.soname_action: no_bump_needed}
+
+  - id: report-carries-labels-and-provenance
+    title: Labels, baseline provenance and the gate/delta role are recorded in the report
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v1.c", -o, libold.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v2.c", -o, libnew.so]
+      - write:
+          prov.json: '{"source": "baseline-set", "asset_name": "base.tar.zst", "project_ref": "v1.2.0", "generation": 3, "profile": "release"}'
+          delta.json: '{"comparison_role": "gate", "outcome": "resolved", "branch": "main", "base_sha": "4f2c4f2c4f2c4f2c4f2c4f2c4f2c4f2c4f2c4f2c", "snapshot_sha": "4f2c4f2c4f2c4f2c4f2c4f2c4f2c4f2c4f2c4f2c"}'
+          typo.json: '{"source": "baseline-set", "asset": "base.tar.zst"}'
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h", --label, old=1.2.0, --label, new=1.3.0-rc1,
+              --set, report.baseline_provenance=@prov.json, --set, report.delta_baseline=@delta.json, -o, json=r.json, -o, markdown=r.md]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json:
+              old_version: 1.2.0
+              new_version: 1.3.0-rc1
+              baseline_provenance.source: baseline-set
+              baseline_provenance.project_ref: v1.2.0
+              baseline_provenance.asserted_by: action
+              delta_baseline.comparison_role: gate
+              delta_baseline.decides_exit_code: true
+              delta_baseline.branch: main
+          "{work}/r.md": {contains: ["| **Old version** | `1.2.0` |", "| **New version** | `1.3.0-rc1` |"]}
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h", --set, report.baseline_provenance=@typo.json]
+        exit: 64
+        stderr: {contains: ["unknown key(s) asset"]}
+
+  - id: dry-run-previews-cost-and-writes-nothing
+    title: --dry-run prints resolved inputs and a cost preview, exits 0 on a breaking pair and writes nothing
+    usecases: [UC-REPORTING-dry-run-cost-preview]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v1.c", -o, libold.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v2.c", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h", --dry-run]
+        stdout:
+          contains: ["Cost preview:", "L2_header: 2 TU(s)", "projected total (old + new sides):", "headers (old): {fx}/api_v1.h", "no analysis performed, nothing written"]
+          absent: [BREAKING, lab_gone]
+      - run: [abicheck, compare, libold.so, libnew.so, --dry-run, -o, json=r.json]
+        exit: 64
+        stderr: {contains: ["--dry-run writes no report"]}
+        files: {"{work}/r.json": {exists: false}}
+
+  - id: budget-overflow-is-not-a-verdict
+    title: A run past its --budget exits 5 with no verdict; the same run inside it reports the break
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v1.c", -o, libold.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v2.c", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h", --budget, 0.001s, -o, json=over.json]
+        exit: 5
+        stderr: {contains: ["--budget '0.001s' exceeded", "No verdict was produced"]}
+        files:
+          "{work}/over.json":
+            json: {verdict: null, run_outcome.operational: budget_overflow, run_outcome.compatibility: null}
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/api_v1.h", -H, "new={fx}/api_v2.h", --budget, 10m, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: func_removed, symbol: lab_gone}]}}
+
+  - id: low-memory-profile-changes-execution-not-results
+    title: The low-memory profile extracts one side at a time and reports the same findings
+    requires: [g++-14, bash]
+    steps:
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v1.cpp", -o, libold.so]
+      - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v2.cpp", -o, libnew.so]
+      - write: {low.yml: "performance:\n  profile: low-memory\n", turbo.yml: "performance:\n  profile: turbo\n"}
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/taxonomy_v1.h", -H, "new={fx}/taxonomy_v2.h", --performance-profile, balanced, -o, json=balanced.json]
+        exit: 4
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/taxonomy_v1.h", -H, "new={fx}/taxonomy_v2.h", --config, low.yml, -o, json=low.json]
+        exit: 4
+        env: {XDG_CACHE_HOME: "{work}/.cache-low"}
+      - run: [python3, -c, "import json; a, b = (json.load(open(f)) for f in ('balanced.json', 'low.json')); assert a['changes'] and a['changes'] == b['changes'] and a['summary'] == b['summary']; print('same')"]
+        stdout: {contains: [same]}
+      # Neither side starts before the other has finished.
+      - run: [bash, -c, "abicheck compare libold.so libnew.so -H old={fx}/taxonomy_v1.h -H new={fx}/taxonomy_v2.h --performance-profile low-memory 2>&1 >/dev/null | grep -oE '(DWARF debug info|header AST parse) (done|\\.\\.\\.)' | tr '\\n' ';'"]
+        env: {XDG_CACHE_HOME: "{work}/.cache-order"}
+        stdout:
+          contains: ["DWARF debug info ...;DWARF debug info done;header AST parse ...;header AST parse done;DWARF debug info ...;DWARF debug info done;header AST parse ...;header AST parse done;"]
+      - run: [abicheck, compare, libold.so, libnew.so, --config, turbo.yml]
+        exit: 64
+        stderr: {contains: ["unknown performance profile 'turbo'"]}
+
+  - id: usage-errors-exit-64
+    title: A wrong invocation exits 64 with the reason, never a compatibility exit code
+    usecases: [UC-WF-cli-contract]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/v1.c", -o, lib.so]
+      - write:
+          unknown.yml: "scoope:\n  public: true\n"
+          version.yml: "version: one\n"
+          notes.txt: "not a library\n"
+      - run: [abicheck, compare, lib.so, lib.so, --no-such-option]
+        exit: 64
+        stderr: {contains: ["No such option"]}
+      - run: [abicheck, compare, lib.so, missing.so]
+        exit: 64
+        stderr: {contains: [missing.so]}
+      - run: [abicheck, compare, lib.so, notes.txt]
+        exit: 64
+        stderr: {contains: [notes.txt]}
+      - run: [abicheck, compare, lib.so, lib.so, -o, yaml=-]
+        exit: 64
+        stderr: {contains: ["not a renderable format"]}
+      - run: [abicheck, compare, lib.so, lib.so, -o, json=-, -o, markdown=-]
+        exit: 64
+        stderr: {contains: ["two exports name '-'"]}
+      - run: [abicheck, compare, lib.so, lib.so, --config, unknown.yml]
+        exit: 64
+        stderr: {contains: [scoope]}
+      - run: [abicheck, compare, lib.so, lib.so, --config, version.yml]
+        exit: 64
+        stderr: {contains: ["version must be an integer"]}
+      # A core option has its own flag and no --set form.
+      - run: [abicheck, compare, lib.so, lib.so, --set, "debug.info=[x]"]
+        exit: 64
+        stderr: {contains: ["--debug-info"]}

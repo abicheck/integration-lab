@@ -1,0 +1,487 @@
+group: evidence
+description: What each evidence source adds to a comparison, and what turns it on.
+cases:
+  - id: evidence-depth-ladder
+    title: One Make project compared at each --depth; every rung adds its own finding
+    usecases: [UC-WF-oneshot-deep, UC-TC-make-auto-query]
+    requires: [g++-14, make, castxml, clang]
+    steps:
+      - run: [cp, -r, "{fx}/ladder/v1", "{fx}/ladder/v2", .]
+      - run: [make, -s, -C, v1]
+      - run: [make, -s, -C, v2]
+      - run: [abicheck, compare, v1/libladder.so, v2/libladder.so, -H, old=v1/include, -H, new=v2/include, --sources, old=v1, --sources, new=v2, --depth, binary, -o, json=binary.json]
+        exit: 4
+        files:
+          "{work}/binary.json":
+            findings: [{kind: type_size_changed, symbol: Item}]
+            findings_absent: [{kind: param_default_value_changed}, {kind: enum_size_flag_changed}, {kind: inline_body_changed}]
+      - run: [abicheck, compare, v1/libladder.so, v2/libladder.so, -H, old=v1/include, -H, new=v2/include, --sources, old=v1, --sources, new=v2, --depth, headers, -o, json=headers.json]
+        exit: 4
+        files:
+          "{work}/headers.json":
+            findings: [{kind: type_size_changed, symbol: Item}, {kind: param_default_value_changed}]
+            findings_absent: [{kind: enum_size_flag_changed}, {kind: inline_body_changed}]
+      - run: [abicheck, compare, v1/libladder.so, v2/libladder.so, -H, old=v1/include, -H, new=v2/include, --sources, old=v1, --sources, new=v2, --depth, build, -o, json=build.json]
+        exit: 4
+        files:
+          "{work}/build.json":
+            json: {layer_coverage.3.status: present, layer_coverage.3.detail: {contains: "make, 2 compile units"}}
+            findings: [{kind: param_default_value_changed}, {kind: enum_size_flag_changed}]
+            findings_absent: [{kind: inline_body_changed}]
+      - run: [abicheck, compare, v1/libladder.so, v2/libladder.so, -H, old=v1/include, -H, new=v2/include, --sources, old=v1, --sources, new=v2, --depth, source, -o, json=source.json]
+        exit: 4
+        files:
+          "{work}/source.json":
+            json: {analysis_assurance.effective_depth: source, analysis_assurance.depth_satisfied: true}
+            findings: [{kind: param_default_value_changed}, {kind: enum_size_flag_changed}, {kind: inline_body_changed, symbol: half}]
+      # A pinned rung that cannot be reached is an evidence error, not a verdict.
+      - run: [abicheck, compare, v1/libladder.so, v2/libladder.so, -H, old=v1/include, -H, new=v2/include, --depth, source, -o, json=unmet.json]
+        exit: 7
+        files: {"{work}/unmet.json": {json: {analysis_assurance.depth_satisfied: false, exit.reasons: {contains: evidence_contract_error}}}}
+
+  - id: evidence-cpp-library
+    title: C++ library - vtable slot, template layout and inline-namespace breaks
+    usecases: [UC-ARCH-cpp-library]
+    requires: [g++-14, castxml]
+    steps:
+      - run: [g++-14, -std=c++17, -g, -shared, -fPIC, "{fx}/cpp/v1.cpp", -o, libcpp1.so]
+      - run: [g++-14, -std=c++17, -g, -shared, -fPIC, "{fx}/cpp/v2.cpp", -o, libcpp2.so]
+      - run: [abicheck, compare, libcpp1.so, libcpp2.so, -H, "old={fx}/cpp/v1.hpp", -H, "new={fx}/cpp/v2.hpp", -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings:
+              - {kind: type_vtable_changed, symbol: {contains: Codec}}
+              - {kind: type_size_changed, symbol: {contains: Box}}
+              - {kind: func_removed, symbol: {contains: v15stamp}}
+
+  - id: evidence-flag-drift
+    title: An ABI-affecting flag change is reported from DWARF alone
+    usecases: [UC-TC-flag-drift]
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/rec_v1.c", -o, a.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -fshort-enums, "{fx}/rec_v1.c", -o, b.so]
+      - run: [abicheck, compare, a.so, b.so, -o, json=r.json]
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE}, findings: [{kind: toolchain_flag_drift, description: {contains: -fshort-enums}}]}}
+      - run: [abicheck, compare, a.so, a.so, -o, json=same.json]
+        files: {"{work}/same.json": {findings_absent: [{kind: toolchain_flag_drift}]}}
+
+  - id: evidence-compare-build-info
+    title: --build-info per side turns a changed compile database into build findings
+    requires: [g++-14, castxml]
+    steps:
+      - run: [g++-14, -std=c++17, -g, -shared, -fPIC, "-I{fx}/ladder/v1/include", "{fx}/ladder/v1/src/ladder.cpp", "{fx}/ladder/v1/src/util.cpp", -o, lib.so]
+      - write:
+          old/compile_commands.json: |
+            [{"directory": "{fx}/ladder/v1", "file": "src/util.cpp", "arguments": ["g++-14", "-std=c++17", "-fPIC", "-Iinclude", "-c", "src/util.cpp"]}]
+          new/compile_commands.json: |
+            [{"directory": "{fx}/ladder/v1", "file": "src/util.cpp", "arguments": ["g++-14", "-std=c++20", "-fPIC", "-fshort-enums", "-Iinclude", "-c", "src/util.cpp"]}]
+      # A directory and a file are both accepted.
+      - run: [abicheck, compare, lib.so, lib.so, -H, "{fx}/ladder/v1/include", --build-info, old=old, --build-info, new=new/compile_commands.json, --depth, build, -o, json=drift.json]
+        files:
+          "{work}/drift.json":
+            json: {verdict: COMPATIBLE_WITH_RISK}
+            findings: [{kind: enum_size_flag_changed}, {kind: abi_relevant_build_flag_changed, symbol: "build-option:std:CXX"}]
+      - run: [abicheck, compare, lib.so, lib.so, -H, "{fx}/ladder/v1/include", --build-info, old, --depth, build, -o, json=same.json]
+        files: {"{work}/same.json": {json: {verdict: NO_CHANGE, layer_coverage.3.status: present}}}
+
+  - id: evidence-pr-source-scope
+    title: --since and --changed-path replay only the translation units a change touches
+    usecases: [UC-WORKFLOW-pr-source-tier]
+    requires: [g++-14, make, git, castxml, clang]
+    steps:
+      - run: [cp, -r, "{fx}/ladder/v1", old]
+      - run: [cp, -r, "{fx}/ladder/v1", repo]
+      - run: [make, -s, -C, old]
+      - run: [git, init, -q, repo]
+      - run: [git, -C, repo, add, -A]
+      - run: [git, -C, repo, -c, user.name=lab, -c, user.email=lab@example.invalid, -c, commit.gpgsign=false, commit, -qm, base]
+      - write: {repo/src/util.cpp: "#include \"ladder.hpp\"\nint util(int value) { return value + 1; }\n"}
+      - run: [git, -C, repo, add, -A]
+      - run: [git, -C, repo, -c, user.name=lab, -c, user.email=lab@example.invalid, -c, commit.gpgsign=false, commit, -qm, change]
+      - run: [make, -s, -C, repo]
+      - run: [abicheck, compare, ../old/libladder.so, libladder.so, -H, old=../old/include, -H, new=include, --sources, old=../old, --sources, new=., --depth, source, -o, "json={work}/whole.json"]
+        cwd: "{work}/repo"
+        files:
+          "{work}/whole.json":
+            json:
+              verdict: NO_CHANGE
+              layer_coverage.4.detail: {contains: "scope=target, 2/2 TUs parsed"}
+              # The lexical pre-scan runs whatever the depth.
+              pattern_preprocessor_scan.pattern.new.files_scanned: {min: 1}
+      - run: [abicheck, compare, ../old/libladder.so, libladder.so, -H, old=../old/include, -H, new=include, --sources, old=../old, --sources, new=., --depth, source, --since, HEAD~1, -o, "json={work}/since.json"]
+        cwd: "{work}/repo"
+        files: {"{work}/since.json": {json: {verdict: NO_CHANGE, layer_coverage.4.detail: {contains: "scope=changed, 1/1 TUs parsed"}}}}
+      - run: [abicheck, compare, ../old/libladder.so, libladder.so, -H, old=../old/include, -H, new=include, --sources, old=../old, --sources, new=., --depth, source, --changed-path, src/ladder.cpp, --changed-path, src/util.cpp, -o, "json={work}/paths.json"]
+        cwd: "{work}/repo"
+        files: {"{work}/paths.json": {json: {layer_coverage.4.detail: {contains: "scope=changed, 2/2 TUs parsed"}}}}
+      # An unresolvable ref warns and stays broad.
+      - run: [abicheck, compare, ../old/libladder.so, libladder.so, -H, old=../old/include, -H, new=include, --sources, old=../old, --sources, new=., --depth, source, --since, no-such-ref, -o, "json={work}/broad.json"]
+        cwd: "{work}/repo"
+        stderr: {contains: [no-such-ref]}
+        files: {"{work}/broad.json": {json: {layer_coverage.4.detail: {contains: "scope=target, 2/2 TUs parsed"}}}}
+
+  - id: evidence-compare-parse-context
+    title: compare -I and -D per side, and system declarations on both sides or neither
+    requires: [gcc-14, castxml]
+    steps:
+      - write:
+          v1/api.h: "#include <stddef.h>\n#include \"cfg.h\"\nint api_base(cfg_t value);\n#ifdef API_MORE\nint api_more(int value);\n#endif\n"
+          v2/api.h: "#include <stddef.h>\n#include \"cfg.h\"\nint api_base(cfg_t value);\n#ifdef API_MORE\nint api_more(long value);\n#endif\n"
+          cfg1/cfg.h: "typedef int cfg_t;\n"
+          cfg2/cfg.h: "typedef long cfg_t;\n"
+          v1.c: "int api_base(int value) { return value; }\nint api_more(int value) { return value; }\n"
+      - run: [gcc-14, -shared, -fPIC, v1.c, -o, lib.so]
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, -o, json=x.json]
+        exit: 1
+        stderr: {contains: [cfg.h]}
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, --include, cfg1, -o, json=same.json]
+        files: {"{work}/same.json": {findings_absent: [{symbol: api_base}, {kind: func_params_changed}, {kind: typedef_base_changed}]}}
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, --include, "old:cfg=cfg1", --include, "new:cfg=cfg2", -o, json=sides.json]
+        exit: 4
+        files: {"{work}/sides.json": {findings: [{kind: typedef_base_changed, symbol: cfg_t}]}}
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, --include, cfg1, -D, API_MORE, -o, json=more.json]
+        exit: 4
+        files: {"{work}/more.json": {findings: [{kind: func_params_changed, symbol: api_more}]}}
+      - run: [abicheck, dump, lib.so, -H, v1/api.h, -I, cfg1, --include-system-declarations, -o, full.json]
+      - run: [abicheck, compare, full.json, lib.so, -H, new=v1/api.h, --include, cfg1, -o, json=mixed.json]
+        exit: 16
+        stderr: {contains: ["different dependency-scoping modes (old: 'full', new: 'filtered')"]}
+      - run: [abicheck, compare, full.json, lib.so, -H, new=v1/api.h, --include, cfg1, --include-system-declarations, -o, json=full-report.json]
+        files: {"{work}/full-report.json": {json: {verdict: NO_CHANGE}}}
+
+  - id: evidence-detached-debug-info
+    title: Stripped libraries need --debug-info - a debug file, a build-id tree or debug.info
+    requires: [gcc-14, objcopy, strip, readelf]
+    steps:
+      - &build
+        run: [sh, -ec, "for v in 1 2; do gcc-14 -g -shared -fPIC -Wl,--build-id {fx}/rec_v$v.c -o lib$v.so; objcopy --only-keep-debug lib$v.so lib$v.debug; strip --strip-debug lib$v.so; id=$(readelf -n lib$v.so | sed -n 's/.*Build ID: //p'); d=tree$v/.build-id/$(echo $id | cut -c1-2); mkdir -p $d srv/buildid/$id; cp lib$v.debug $d/$(echo $id | cut -c3-).debug; cp lib$v.debug srv/buildid/$id/debuginfo; done"]
+      - run: [abicheck, compare, lib1.so, lib2.so, -o, json=bare.json]
+        exit: 1
+        files: {"{work}/bare.json": {json: {verdict: UNCONFIRMED}, findings_absent: [{symbol: rec}]}}
+      - run: [abicheck, compare, lib1.so, lib2.so, --debug-info, old=lib1.debug, --debug-info, new=lib2.debug, -o, json=file.json]
+        exit: 4
+        files: {"{work}/file.json": {findings: [{kind: type_size_changed, symbol: rec}]}}
+      - run: [abicheck, compare, lib1.so, lib2.so, --debug-info, old=tree1, --debug-info, new=tree2, -o, json=tree.json]
+        exit: 4
+        stderr: {contains: ["build-id tree (tree1)", "build-id tree (tree2)"]}
+        files: {"{work}/tree.json": {findings: [{kind: type_size_changed, symbol: rec}]}}
+      - write: {debug.yml: "debug:\n  info: [old=lib1.debug, new=lib2.debug]\n"}
+      - run: [abicheck, compare, lib1.so, lib2.so, --config, debug.yml, -o, json=config.json]
+        exit: 4
+        files: {"{work}/config.json": {findings: [{kind: type_size_changed, symbol: rec}]}}
+
+  - id: evidence-debuginfod
+    title: debuginfod fetches debug info by build-id only when enabled
+    requires: [gcc-14, objcopy, strip, readelf, openssl, timeout, python3]
+    steps:
+      - *build
+      - run: [openssl, req, -x509, -newkey, "rsa:2048", -nodes, -keyout, key.pem, -out, cert.pem, -days, "2", -subj, /CN=127.0.0.1, -addext, "subjectAltName=IP:127.0.0.1"]
+      # Only https is accepted, so the server has a certificate; it stops itself.
+      - run: [sh, -ec, "timeout 120 python3 {fx}/https_server.py srv 18474 cert.pem key.pem >server.log 2>&1 & for i in 1 2 3 4 5 6 7 8 9 10; do python3 -c 'import socket; socket.create_connection((\"127.0.0.1\", 18474))' 2>/dev/null && exit 0; sleep 0.5; done; exit 1"]
+      - write:
+          on.yml: "debug:\n  debuginfod: true\n  debuginfod_url: https://127.0.0.1:18474\n"
+          off.yml: "debug:\n  debuginfod: false\n  debuginfod_url: https://127.0.0.1:18474\n"
+      - run: [abicheck, compare, lib1.so, lib2.so, --config, off.yml, -o, json=off.json]
+        env: {SSL_CERT_FILE: "{work}/cert.pem"}
+        exit: 1
+        files: {"{work}/off.json": {json: {verdict: UNCONFIRMED}}}
+      - run: [cat, server.log]
+        stdout: {absent: [GET]}
+      - run: [abicheck, compare, lib1.so, lib2.so, --config, on.yml, -o, json=on.json]
+        env: {SSL_CERT_FILE: "{work}/cert.pem"}
+        exit: 4
+        stderr: {contains: ["debuginfod (https://127.0.0.1:18474)"]}
+        files: {"{work}/on.json": {findings: [{kind: type_size_changed, symbol: rec}]}}
+
+  - id: evidence-debug-format
+    title: debug.format picks the debug section, debug.dwarf_only puts DWARF before headers
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [sh, -ec, "for v in 1 2; do gcc-14 -gbtf -shared -fPIC {fx}/rec_v$v.c -o btf$v.so; gcc-14 -g -shared -fPIC {fx}/rec_v$v.c -o dwarf$v.so; done"]
+      - write: {btf.yml: "debug: {format: btf}\n", dwarf.yml: "debug: {format: dwarf}\n", only.yml: "debug: {dwarf_only: true}\n"}
+      - run: [abicheck, compare, btf1.so, btf2.so, --config, btf.yml, -o, json=btf.json]
+        exit: 4
+        files: {"{work}/btf.json": {findings: [{kind: struct_size_changed, symbol: rec}]}}
+      - run: [abicheck, compare, btf1.so, btf2.so, --config, dwarf.yml, -o, json=btf-as-dwarf.json]
+        exit: 1
+        files: {"{work}/btf-as-dwarf.json": {json: {verdict: UNCONFIRMED}}}
+      - run: [abicheck, compare, dwarf1.so, dwarf2.so, --config, btf.yml, -o, json=dwarf-as-btf.json]
+        exit: 1
+        stderr: {contains: ["no .BTF section"]}
+      # The header hides the type, so only DWARF knows its size.
+      - write: {opaque.h: "struct rec;\nint lab_get(struct rec *r);\n"}
+      - run: [abicheck, dump, dwarf1.so, -H, opaque.h, -o, headers.json]
+        files: {"{work}/headers.json": {json: {sections.debug.payload.from_headers: true}}}
+      - run: [abicheck, dump, dwarf1.so, -H, opaque.h, --config, only.yml, -o, dwarf-only.json]
+        files:
+          "{work}/dwarf-only.json":
+            json: {sections.debug.payload.from_headers: false, sections.types.payload.types.0.size_bits: 64}
+
+  - id: evidence-ctf
+    title: debug.format ctf reads the CTF section GCC writes on Linux
+    requires: [gcc-14]
+    gap: >-
+      The CTF reader accepts only the illumos magic 0xCFF1, so the 0xDFF2 section of
+      `gcc -gctf` is rejected and reported as "no .ctf section"; the docs list CTF as an
+      ELF/Linux debug format.
+    steps:
+      - run: [sh, -ec, "for v in 1 2; do gcc-14 -gctf -shared -fPIC {fx}/rec_v$v.c -o ctf$v.so; done"]
+      - write: {ctf.yml: "debug: {format: ctf}\n"}
+      - run: [abicheck, compare, ctf1.so, ctf2.so, --config, ctf.yml, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{symbol: rec}]}}
+
+  - id: evidence-pdb-path
+    title: debug.pdb_path supplies a DLL's PDB from another directory
+    requires: [clang-cl-18, lld-link-18]
+    steps:
+      - run: [sh, -ec, "for v in 1 2; do mkdir -p pdb$v; sed 's/^int lab_get/__declspec(dllexport) &/' {fx}/rec_v$v.c > w$v.c; clang-cl-18 --target=x86_64-pc-windows-msvc /Z7 /c w$v.c /Fow$v.obj; lld-link-18 /dll /noentry /nodefaultlib /debug /pdb:pdb$v/lab.pdb /pdbaltpath:lab.pdb /out:lab$v.dll w$v.obj; done"]
+      - write: {pdb1.yml: "debug:\n  pdb_path: '{work}/pdb1/lab.pdb'\n", pdb2.yml: "debug:\n  pdb_path: '{work}/pdb2/lab.pdb'\n"}
+      - run: [abicheck, dump, lab1.dll, -o, bare1.json]
+      - run: [abicheck, dump, lab2.dll, -o, bare2.json]
+      - run: [abicheck, dump, lab1.dll, --config, pdb1.yml, -o, typed1.json]
+      - run: [abicheck, dump, lab2.dll, --config, pdb2.yml, -o, typed2.json]
+      - run: [abicheck, compare, bare1.json, bare2.json, -o, json=bare.json]
+        exit: [0, 1]
+        files: {"{work}/bare.json": {findings_absent: [{symbol: rec}]}}
+      - run: [abicheck, compare, typed1.json, typed2.json, -o, json=typed.json]
+        exit: 4
+        files: {"{work}/typed.json": {findings: [{kind: struct_size_changed, symbol: rec}]}}
+
+  - id: evidence-build-query
+    title: build.query runs only from an explicit --config; build.compile_db names a database
+    requires: [g++-14, castxml]
+    steps:
+      - run: [g++-14, -std=c++17, -shared, -fPIC, "-I{fx}/ladder/v1/include", "{fx}/ladder/v1/src/ladder.cpp", "{fx}/ladder/v1/src/util.cpp", -o, lib.so]
+      - run: [cp, -r, "{fx}/ladder/v1/include", "{fx}/ladder/v1/src", .]
+      - write:
+          tree/README: "no build system\n"
+          db.json: |
+            [{"directory": "{work}", "file": "src/util.cpp", "arguments": ["g++-14", "-std=c++20", "-Iinclude", "-c", "src/util.cpp"]}]
+          tree/.abicheck.yml: "build:\n  query: cp ../db.json compile_commands.json\n"
+          db.yml: "build:\n  compile_db: ../db.json\n"
+      - run: [abicheck, dump, lib.so, -H, include, --sources, tree, --depth, build, -o, untrusted.json]
+        exit: 1
+        files: {"{work}/tree/compile_commands.json": {exists: false}, "{work}/untrusted.json": {exists: false}}
+      - run: [abicheck, dump, lib.so, -H, include, --sources, tree, --config, db.yml, --depth, build, -o, db-snapshot.json]
+        files: {"{work}/db-snapshot.json": {json: {sections.build.payload.build_source.build_evidence.compile_units.0.standard: c++20}}}
+      - run: [abicheck, dump, lib.so, -H, include, --sources, tree, --config, tree/.abicheck.yml, --depth, build, -o, trusted.json]
+        files:
+          "{work}/tree/compile_commands.json": {contains: [util.cpp]}
+          "{work}/trusted.json": {json: {sections.build.payload.build_source.build_evidence.compile_units.0.standard: c++20}}
+
+  - id: evidence-compile-db-filter
+    title: build.compile_db_filter picks one compile context when a database has two
+    requires: [g++-14, castxml]
+    steps:
+      - run: [g++-14, -std=c++17, -shared, -fPIC, "-I{fx}/ladder/v1/include", "{fx}/ladder/v1/src/ladder.cpp", "{fx}/ladder/v1/src/util.cpp", -o, lib.so]
+      - write:
+          db.json: |
+            [{"directory": "{fx}/ladder/v1", "file": "src/ladder.cpp", "arguments": ["g++-14", "-std=c++17", "-Iinclude", "-c", "src/ladder.cpp"]},
+             {"directory": "{fx}/ladder/v1", "file": "src/util.cpp", "arguments": ["g++-14", "-std=c++20", "-Iinclude", "-c", "src/util.cpp"]}]
+          filter.yml: "build:\n  compile_db_filter: '*util*'\n"
+      - run: [abicheck, dump, lib.so, -H, "{fx}/ladder/v1/include", --build-info, db.json, --depth, headers, -o, x.json]
+        exit: 1
+        stderr: {contains: ["2 materially different"]}
+      - run: [abicheck, dump, lib.so, -H, "{fx}/ladder/v1/include", --build-info, db.json, --config, filter.yml, --depth, headers, -o, s.json]
+        files: {"{work}/s.json": {json: {sections.debug.payload.ast_resolved_standard: c++20}}}
+
+  - id: evidence-bazel-targets
+    title: build.targets scopes an automatic Bazel query to one target
+    requires: [bazel, g++-14, castxml]
+    steps:
+      - run: [g++-14, -std=c++17, -shared, -fPIC, "-I{fx}/ladder/v1/include", "{fx}/ladder/v1/src/ladder.cpp", "{fx}/ladder/v1/src/util.cpp", -o, lib.so]
+      - run: [mkdir, ws]
+      - run: [cp, -r, "{fx}/ladder/v1/include", "{fx}/ladder/v1/src", ws]
+      - run: [cp, "{repo}/.bazelversion", ws]
+      - write:
+          ws/MODULE.bazel: "module(name = \"evidence\")\nbazel_dep(name = \"rules_cc\", version = \"0.0.17\")\n"
+          ws/BUILD.bazel: |
+            load("@rules_cc//cc:defs.bzl", "cc_library")
+            cc_library(name = "ladder", srcs = ["src/ladder.cpp"], hdrs = ["include/ladder.hpp"], copts = ["-std=c++17"], includes = ["include"])
+            cc_library(name = "util", srcs = ["src/util.cpp"], hdrs = ["include/ladder.hpp"], copts = ["-std=c++20"], includes = ["include"])
+          targets.yml: "build:\n  targets: ['//:util']\n"
+      - run: [abicheck, dump, lib.so, --sources, ws, --depth, build, -o, all.json]
+        timeout: 600
+        files: {"{work}/all.json": {json: {sections.build.payload.build_source.build_evidence.compile_units: {len: 2}}}}
+      - run: [abicheck, dump, lib.so, --sources, ws, --config, targets.yml, --depth, build, -o, one.json]
+        timeout: 600
+        files:
+          "{work}/one.json":
+            json:
+              sections.build.payload.build_source.build_evidence.compile_units: {len: 1}
+              sections.build.payload.build_source.build_evidence.compile_units.0.source: src/util.cpp
+      - run: [bazel, shutdown]
+        cwd: "{work}/ws"
+
+  - id: evidence-build-system
+    title: build.system chooses between two build systems in one tree
+    requires: [g++-14, make, cmake]
+    gap: >-
+      build.system is parsed and passed to CompileDbAdapter, which never reads it; system
+      make still runs the CMake query.
+    steps:
+      - run: [cp, -r, "{fx}/ladder/v1", tree]
+      - run: [make, -s, -C, tree]
+      - write:
+          tree/CMakeLists.txt: "cmake_minimum_required(VERSION 3.16)\nproject(ladder CXX)\nadd_library(ladder SHARED src/ladder.cpp src/util.cpp)\ntarget_include_directories(ladder PUBLIC include)\n"
+          make.yml: "build:\n  system: make\n"
+      - run: [abicheck, dump, tree/libladder.so, --sources, tree, --config, make.yml, --depth, build, -o, s.json]
+        files: {"{work}/s.json": {json: {sections.build.payload.build_source.build_evidence.generators.0.kind: make}}}
+
+  - id: evidence-source-method-and-graph
+    title: sources.method pins the evidence level, sources.graph full widens a changed-file replay
+    requires: [g++-14, make, castxml, clang]
+    steps:
+      - run: [cp, -r, "{fx}/ladder/v1", tree]
+      - run: [make, -s, -C, tree]
+      - write: {s1.yml: "sources: {method: s1}\n", s6.yml: "sources: {method: s6}\n", summary.yml: "sources: {graph: summary}\n", full.yml: "sources: {graph: full}\n"}
+      - run: [abicheck, compare, tree/libladder.so, tree/libladder.so, -H, tree/include, --sources, tree, --config, s1.yml, -o, json=s1.json]
+        files: {"{work}/s1.json": {json: {analysis_assurance.effective_depth: build, layer_coverage.4.status: not_collected}}}
+      - run: [abicheck, compare, tree/libladder.so, tree/libladder.so, -H, tree/include, --sources, tree, --config, s6.yml, -o, json=s6.json]
+        files: {"{work}/s6.json": {json: {analysis_assurance.effective_depth: source, layer_coverage.4.detail: {contains: scope=full}}}}
+      - run: [abicheck, compare, tree/libladder.so, tree/libladder.so, -H, tree/include, --sources, tree, --depth, source, --changed-path, src/util.cpp, --config, summary.yml, -o, json=summary.json]
+        files: {"{work}/summary.json": {json: {layer_coverage.4.detail: {contains: "scope=changed, 1/1"}}}}
+      - run: [abicheck, compare, tree/libladder.so, tree/libladder.so, -H, tree/include, --sources, tree, --depth, source, --changed-path, src/util.cpp, --config, full.yml, -o, json=full.json]
+        files: {"{work}/full.json": {json: {layer_coverage.4.detail: {contains: "2/2"}}}}
+
+  - id: evidence-sources-exclude
+    title: sources.exclude keeps a file out of source collection
+    requires: [g++-14, make, castxml, clang]
+    gap: sources.exclude is parsed and validated but nothing reads it; the excluded file is still replayed.
+    steps:
+      - run: [cp, -r, "{fx}/ladder/v1", tree]
+      - run: [make, -s, -C, tree]
+      - write: {exclude.yml: "sources:\n  exclude: [src/util.cpp]\n"}
+      - run: [abicheck, dump, tree/libladder.so, -H, tree/include, --sources, tree, --config, exclude.yml, --depth, source, -o, s.json]
+        files: {"{work}/s.json": {json: {sections.build.payload.build_source.source_abi.coverage.compile_units_parsed: 1}}}
+
+  - id: evidence-sources-public-headers
+    title: sources.public_headers defines the public surface for source collection
+    requires: [g++-14, make, castxml, clang]
+    gap: sources.public_headers is parsed and validated but nothing reads it; without -H the source surface stays empty.
+    steps:
+      - run: [cp, -r, "{fx}/ladder/v1", tree]
+      - run: [make, -s, -C, tree]
+      - write: {public.yml: "sources:\n  public_headers: [include/]\n"}
+      - run: [abicheck, dump, tree/libladder.so, --sources, tree, --config, public.yml, --depth, source, -o, s.json]
+        files: {"{work}/s.json": {json: {sections.build.payload.build_source.source_abi.coverage.reachable_declarations: {min: 1}}}}
+
+  - id: evidence-build-emitted-facts
+    title: abicheck-cc emits source facts during the build; dump uses them without the sources
+    usecases: [UC-TC-build-emitted-facts]
+    requires: [g++-14, make, abicheck-cc, clang, castxml]
+    steps:
+      - run: [cp, -r, "{fx}/ladder/v1", v1]
+      - run: [cp, -r, "{fx}/ladder/v2", v2]
+      # The Makefile names g++-14, so a shim directory puts the wrapper in front of it.
+      - run: [sh, -ec, "real=$(command -v g++-14); mkdir shim; printf '#!/bin/sh\\nexec abicheck-cc %s \"$@\"\\n' $real > shim/g++-14; chmod +x shim/g++-14; for v in v1 v2; do ABICHECK_INPUTS_DIR=$PWD/$v-facts ABICHECK_CC_HEADERS=$PWD/$v/include ABICHECK_CC_LIBRARY=ladder PATH=$PWD/shim:$PATH make -s -C $v; rm -r $v/src; done"]
+        files: {"{work}/v1-facts/manifest.json": {contains: [ladder]}}
+      - run: [abicheck, dump, v1/libladder.so, -H, v1/include, --build-info, v1-facts, -o, v1.json]
+        files:
+          "{work}/v1.json":
+            json:
+              sections.build.payload.build_source_pack.coverage_summary.L4_source_abi.status: present
+              sections.build.payload.build_source.source_abi.coverage.reachable_declarations: 3
+      - run: [abicheck, dump, v2/libladder.so, -H, v2/include, --build-info, v2-facts, -o, v2.json]
+      - run: [abicheck, compare, v1.json, v2.json, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: inline_body_changed, symbol: half}, {kind: type_size_changed, symbol: Item}]}}
+
+  - id: evidence-crosscheck-hygiene
+    title: A single-build audit names exports, promises and leaks that disagree
+    usecases: [UC-CHANGE-crosscheck-hygiene]
+    requires: [g++-14, make, castxml]
+    steps:
+      - run: [cp, -r, "{fx}/audit", lib]
+      - run: [make, -s, -C, lib]
+      - run: [abicheck, compare, --no-baseline, lib/libaudit.so, -H, lib/include, -o, json=r.json]
+        files:
+          "{work}/r.json":
+            json: {verdict: null, changes: []}
+            contains: [exported_not_public, _Z10accidentalv, public_not_exported, _Z8promisedv, private_header_leak, "detail::Impl"]
+            absent: [header_build_context_mismatch, odr_type_variant]
+
+  - id: evidence-crosscheck-combined-sources
+    title: Two evidence sources together show what neither shows alone
+    usecases: [UC-CHANGE-crosscheck-example-corpus]
+    requires: [g++-14, make, castxml, clang]
+    steps:
+      - run: [cp, -r, "{fx}/audit", lib]
+      - run: [make, -s, -C, lib]
+      - write:
+          db.json: |
+            [{"directory": "{work}/lib", "file": "src/wide.cpp", "arguments": ["g++-14", "-std=c++17", "-DWIDE", "-Iinclude", "-c", "src/wide.cpp"]}]
+          audit.py: |
+            import json, sys
+            for finding in json.load(open(sys.argv[1]))["findings"]:
+                print(finding["kind"], finding["symbol"], ",".join(finding["providers"]))
+      - run: [abicheck, compare, --no-baseline, lib/libaudit.so, -H, lib/include, -o, json=headers.json]
+      - run: [python3, audit.py, headers.json]
+        stdout: {contains: ["exported_not_public _Z10accidentalv binary_exports,public_header_ast"], absent: [header_build_context_mismatch, odr_type_variant]}
+      # Headers against build flags.
+      - run: [abicheck, compare, --no-baseline, lib/libaudit.so, -H, lib/include, --sources, lib, --depth, build, -o, json=build.json]
+      - run: [python3, audit.py, build.json]
+        stdout: {contains: ["header_build_context_mismatch  build_config,public_header_ast"], absent: [odr_type_variant]}
+      # A compile database parses the headers with the build's flags, which settles it.
+      - run: [abicheck, compare, --no-baseline, lib/libaudit.so, -H, lib/include, --build-info, db.json, -o, json=settled.json]
+      - run: [python3, audit.py, settled.json]
+        stdout: {contains: [exported_not_public], absent: [header_build_context_mismatch]}
+      # One translation unit's layout against another's.
+      - run: [abicheck, compare, --no-baseline, lib/libaudit.so, -H, lib/include, --sources, lib, --depth, source, -o, json=source.json]
+      - run: [python3, audit.py, source.json]
+        stdout: {contains: [odr_type_variant Shared source_index]}
+
+  - id: evidence-same-class-is-not-an-odr-variant
+    title: One header included by two translation units is not an ODR conflict
+    requires: [g++-14, make, castxml, clang]
+    gap: >-
+      A class with a user-declared constructor or destructor gets a different source-replay
+      type hash in the translation unit that defines it, so --depth source reports
+      odr_type_variant (API_BREAK) for identical definitions.
+    steps:
+      - run: [cp, -r, "{fx}/clean", lib]
+      - run: [make, -s, -C, lib]
+      - run: [abicheck, compare, --no-baseline, lib/libclean.so, -H, lib/include, --sources, lib, --depth, source, -o, json=r.json]
+        files: {"{work}/r.json": {absent: [odr_type_variant], contains: [exported_not_public]}}
+
+  - id: evidence-dependency-ownership
+    title: scope.dependencies stops a vendored header from owing exports
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [cp, -r, "{fx}/vendored", lib]
+      - run: [gcc-14, -shared, -fPIC, lib/own.c, -o, libown.so]
+      - run: [abicheck, compare, libown.so, libown.so, -H, lib/include, -o, json=before.json]
+        files: {"{work}/before.json": {findings: [{kind: public_not_exported, symbol: dep_call}]}}
+      - write: {own.yml: "scope:\n  dependencies:\n    - name: third\n      header_roots: [lib/include/third]\n  dependency_evidence: full\n"}
+      - run: [abicheck, compare, libown.so, libown.so, -H, lib/include, --config, own.yml, -o, json=after.json]
+        files: {"{work}/after.json": {json: {changes: []}}}
+      # `full` keeps the dependency's declarations; it only records who owns them.
+      - run: [abicheck, dump, libown.so, -H, lib/include, --config, own.yml, -o, s.json]
+        files:
+          "{work}/s.json":
+            contains: ['"dep_call"', '"dependency_evidence": "full"']
+      - write: {bad.yml: "scope:\n  dependency_evidence: referenced\n"}
+      - run: [abicheck, dump, libown.so, -H, lib/include, --config, bad.yml]
+        exit: 64
+        stderr: {contains: [dependency_evidence]}
+
+  - id: evidence-audit-honours-dependency-ownership
+    title: The live single-build audit applies scope.dependencies too
+    requires: [gcc-14, castxml]
+    gap: >-
+      compare --no-baseline on a live library ignores the scope ownership keys and reports
+      public_not_exported for the vendored header; the audit of a dumped snapshot and the
+      two-sided compare honour them.
+    steps:
+      - run: [cp, -r, "{fx}/vendored", lib]
+      - run: [gcc-14, -shared, -fPIC, lib/own.c, -o, libown.so]
+      - write: {own.yml: "scope:\n  dependencies:\n    - name: third\n      header_roots: [lib/include/third]\n"}
+      - run: [abicheck, dump, libown.so, -H, lib/include, --config, own.yml, -o, s.json]
+      - run: [abicheck, compare, --no-baseline, s.json, --config, own.yml, -o, json=stored.json]
+        files: {"{work}/stored.json": {json: {findings: []}}}
+      - run: [abicheck, compare, --no-baseline, libown.so, -H, lib/include, --config, own.yml, -o, json=live.json]
+        files: {"{work}/live.json": {json: {findings: []}}}

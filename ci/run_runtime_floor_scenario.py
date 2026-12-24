@@ -44,12 +44,12 @@ def run(manifest: Path, output: Path, cc: str) -> list[str]:
     fixture = manifest.parents[1] / scenario["fixture"]
     output.mkdir(parents=True, exist_ok=True)
     provider = output / "liblabrt.so"
-    run_command([cc, "-shared", "-fPIC", str(fixture / "provider.c"),
+    run_command([cc, "-g", "-shared", "-fPIC", str(fixture / "provider.c"),
           f"-Wl,--version-script={fixture / 'versions.map'}", "-Wl,-soname,liblabrt.so", "-o", str(provider)])
     snapshots = []
     for side in ("v1", "v2"):
         binary, snapshot = output / f"{side}.so", output / f"{side}.json"
-        run_command([cc, "-shared", "-fPIC", str(fixture / f"{side}.c"), f"-L{output}", "-llabrt",
+        run_command([cc, "-g", "-shared", "-fPIC", str(fixture / f"{side}.c"), f"-L{output}", "-llabrt",
               "-Wl,-rpath,$ORIGIN", "-o", str(binary)])
         run_command(["abicheck", "dump", str(binary), "-o", str(snapshot)])
         snapshots.append(snapshot)

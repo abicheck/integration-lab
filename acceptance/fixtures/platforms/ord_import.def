@@ -1,0 +1,3 @@
+LIBRARY shape.dll
+EXPORTS
+  shape_area @1 NONAME

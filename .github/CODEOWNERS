@@ -85,6 +85,7 @@
 # CODEOWNERS entry at all.
 abi/** @napetrov
 .github/workflows/baseline.yml @napetrov
+.github/workflows/capture-baselines.yml @napetrov
 .github/workflows/abi-scan.yml @napetrov
 .github/workflows/scenarios.yml @napetrov
 .github/actions/skip-check/** @napetrov

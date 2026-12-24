@@ -1,0 +1,265 @@
+group: contract
+description: What the library promises - contract domains, ownership of headers and names, overlays, and how much was proven.
+cases:
+  - id: contract-domain-decides-what-gates
+    title: Dropping an exported but undeclared function breaks the exports contract, not the public-header one
+    usecases: [UC-WF-contract-config]
+    requires: [gcc-14, castxml]
+    steps:
+      - run: &full [gcc-14, -g, -shared, -fPIC, "-I{fx}/lab/include", "{fx}/lab/src/lab.c", -o, full.so]
+      - run: &dropped [gcc-14, -g, -shared, -fPIC, -DDROP, "-I{fx}/lab/include", "{fx}/lab/src/lab.c", -o, dropped.so]
+      - write: {surface.yml: "scope: {public: false}\n"}
+      - run: [abicheck, compare, full.so, dropped.so, -H, "{fx}/lab/include", --contract, public, -o, json=r.json]
+        exit: 0
+        files:
+          "{work}/r.json":
+            json: {verdict: NO_CHANGE, exit.reasons: [clean]}
+            findings: [{kind: func_removed_elf_only, symbol: lab_debug_dump, contract_relevance: UNKNOWN_UNPROVEN, gate_contribution: 0}]
+      # auto judges an undeclared export by the export domain, so its loss still gates there.
+      - run: [abicheck, compare, full.so, dropped.so, -H, "{fx}/lab/include", --contract, auto, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings: [{kind: func_removed_elf_only, symbol: lab_debug_dump, contract_relevance: IN_CONTRACT, contract_reason_code: export_root_membership}]
+      - run: [abicheck, compare, full.so, dropped.so, --contract, exports, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            findings: [{symbol: lab_debug_dump, contract_relevance: IN_CONTRACT, contract_reason_code: export_root_membership}]
+      - run: [abicheck, compare, full.so, dropped.so, -H, "{fx}/lab/include", --contract, all, -o, json=r.json]
+        exit: 4
+        files: &all
+          "{work}/r.json":
+            findings: [{symbol: lab_debug_dump, contract_relevance: IN_CONTRACT, contract_reason_code: all_mode_normalized_entity}]
+      - run: [abicheck, compare, full.so, dropped.so, -H, "{fx}/lab/include", --config, surface.yml, -o, json=r.json]
+        exit: 4
+        files: *all
+
+  - id: contract-all-reports-a-private-layout-change
+    title: With --contract all, growth of a struct only a private header defines is reported
+    gap: >-
+      With public headers supplied, growth of struct lab_cache (used by the exported lab_cache_size, defined only in a
+      private header) vanishes: --contract all exits 0 NO_CHANGE and the surface_scope ledger does not list it, although
+      all means every finding whatever the surface. Without headers the same pair is BREAKING, exit 4.
+    requires: [gcc-14, castxml]
+    steps:
+      - run: *full
+      - run: [gcc-14, -g, -shared, -fPIC, -DGROW, "-I{fx}/lab/include", "{fx}/lab/src/lab.c", -o, grown.so]
+      - run: [abicheck, compare, full.so, grown.so, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: type_size_changed, symbol: lab_cache, severity: breaking}]}}
+      - run: [abicheck, compare, full.so, grown.so, -H, "{fx}/lab/include", --contract, all, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: type_size_changed, symbol: lab_cache, severity: breaking}]}}
+
+  - id: unresolved-contract-fails-until-allowed
+    title: A public contract without headers cannot be checked and fails, unless the config or a pack says warn
+    usecases: [UC-WF-contract-config]
+    requires: [gcc-14]
+    steps:
+      - run: *full
+      - run: *dropped
+      - write:
+          warn.yml: "contract: {unresolved: warn}\n"
+          pack.yml: |
+            id: lab.relaxed-contract
+            version: 1
+            kind: contract
+            assignments: {contract.unresolved: warn}
+          sub/.abicheck.yml: "contract: {unresolved: warn}\n"
+      - run: [abicheck, compare, dropped.so, full.so, --contract, public, -o, json=r.json]
+        exit: 1
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE, exit.reasons: [contract_coverage], contract_coverage_failures: {len: 2}, contract_coverage_failures.0.provider: public_header}}}
+      - run: [abicheck, compare, dropped.so, full.so, --contract, public, --config, warn.yml, -o, json=r.json]
+        exit: 0
+        files: &warned {"{work}/r.json": {json: {exit.reasons: [clean], contract_coverage_exit_contribution: 0, contract_coverage_failures: {len: 2}}}}
+      - run: [abicheck, compare, dropped.so, full.so, --contract, public, --pack, pack.yml, -o, json=r.json]
+        exit: 0
+        files: *warned
+      - run: [bash, -c, "cd sub && abicheck compare ../dropped.so ../full.so --contract public"]
+        exit: 1
+        output: {contains: [contract.unresolved is not applied, Name the config with --config]}
+
+  - id: header-ownership-draws-the-public-line
+    title: public_header_dirs and public_symbols widen the public surface, private_headers and private_namespaces narrow it
+    requires: [gcc-14, g++-14, castxml]
+    steps:
+      - run: [cp, -r, "{fx}/umbrella", "{fx}/owners", .]
+      - run: [gcc-14, -g, -shared, -fPIC, umbrella/lab.c, -o, read.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DDROP, umbrella/lab.c, -o, noread.so]
+      - run: [g++-14, -g, -shared, -fPIC, owners/lab.cpp, -o, owners.so]
+      - write:
+          dirs.yml: "scope: {public_header_dirs: [umbrella/include]}\n"
+          symbols.yml: "scope: {public_symbols: [lab_read]}\n"
+          headers.yml: "scope: {private_headers: ['owners/include/detail/**']}\n"
+          namespaces.yml: "scope: {private_namespaces: ['lab::priv']}\n"
+      # -H lab.h names one public header; the one it includes is not public until its directory is.
+      - run: [abicheck, compare, read.so, noread.so, -H, umbrella/include/lab.h, --contract, public, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {surface_scope.out_of_surface_changes.0.symbol: lab_read, surface_scope.out_of_surface_changes.0.reason: private-header}}}
+      - run: [abicheck, compare, read.so, noread.so, -H, umbrella/include/lab.h, --contract, public, --config, dirs.yml, -o, json=r.json]
+        exit: 4
+        files: &root {"{work}/r.json": {findings: [{symbol: lab_read, severity: breaking, contract_relevance: IN_CONTRACT, contract_reason_code: public_root_membership}]}}
+      - run: [abicheck, compare, read.so, noread.so, -H, umbrella/include/lab.h, --contract, public, --config, symbols.yml, -o, json=r.json]
+        exit: 4
+        files: *root
+      - run: [abicheck, compare, owners.so, owners.so, -H, owners/include, -o, json=r.json]
+        files: {"{work}/r.json": {findings: [{kind: public_not_exported, symbol: _ZN3lab5probeEi}, {kind: public_not_exported, symbol: _ZN3lab4tuneEi}, {kind: public_not_exported, symbol: _ZN3lab4priv6helperEi}]}}
+      - run: [abicheck, compare, owners.so, owners.so, -H, owners/include, --config, headers.yml, -o, json=r.json]
+        files: {"{work}/r.json": {findings: [{symbol: _ZN3lab5probeEi}, {symbol: _ZN3lab4priv6helperEi}], findings_absent: [{symbol: _ZN3lab4tuneEi}]}}
+      - run: [abicheck, compare, owners.so, owners.so, -H, owners/include, --config, namespaces.yml, -o, json=r.json]
+        files: {"{work}/r.json": {findings: [{symbol: _ZN3lab5probeEi}, {symbol: _ZN3lab4tuneEi}], findings_absent: [{symbol: _ZN3lab4priv6helperEi}]}}
+
+  - id: excluded-header-lets-the-rest-parse
+    title: A header that conflicts with the others stops the scan until it is excluded, and the report says so
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/clash/lab.c", -o, lab.so]
+      - write: {exclude.yml: "scope: {exclude_headers: [legacy.h]}\n"}
+      - run: [abicheck, compare, lab.so, lab.so, -H, "{fx}/clash/include"]
+        exit: 1
+        output: {contains: [castxml failed, --exclude-header GLOB]}
+      - run: [abicheck, compare, lab.so, lab.so, -H, "{fx}/clash/include", --exclude-header, legacy.h, -o, json=r.json]
+        exit: 0
+        files: &excluded
+          "{work}/r.json":
+            json: {verdict: NO_CHANGE}
+            findings_absent: [{symbol: lab_legacy}]
+            contains: [Headers matching legacy.h were excluded from the parsed surface]
+      - run: [abicheck, compare, lab.so, lab.so, -H, "{fx}/clash/include", --config, exclude.yml, -o, json=r.json]
+        exit: 0
+        files: *excluded
+
+  - id: versioned-names-collapse-on-request
+    title: ICU-style lab_open_70 to lab_open_71 is a mass removal, or no change once versioned names collapse
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, -DVER=70, "{fx}/versioned.c", -o, v70.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DVER=71, "{fx}/versioned.c", -o, v71.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DVER=71, -DDROP, "{fx}/versioned.c", -o, v71-drop.so]
+      - run: [abicheck, compare, v70.so, v71.so, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: func_removed, symbol: lab_open_70}, {kind: func_added, symbol: lab_open_71}, {kind: versioned_symbol_scheme_detected}]}}
+      - run: [abicheck, compare, v70.so, v71.so, --set, scope.collapse_versioned_symbols=true, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {findings: [{kind: versioned_symbol_scheme_detected}], findings_absent: [{kind: func_removed}, {kind: func_added}]}}
+      # Collapsing hides the rename only: a real removal still breaks.
+      - run: [abicheck, compare, v70.so, v71-drop.so, --set, scope.collapse_versioned_symbols=true, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: func_removed, symbol: lab_flush}], findings_absent: [{symbol: lab_open_70}]}}
+
+  - id: post-manifest-commits-the-surface
+    title: A POST manifest excuses kernels it does not commit and still guards the functions it does
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, -DKERNEL=__pp_kernel_a, "{fx}/post.c", -o, old.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DKERNEL=__pp_kernel_b, "{fx}/post.c", -o, kernel.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DKERNEL=__pp_kernel_b, -DDROP, "{fx}/post.c", -o, dropped.so]
+      - write:
+          abi.json: |
+            {"post_abi": 1, "exports": [
+              {"name": "scale", "params": ["Int32"], "return_dtype": "Int32"},
+              {"name": "shift", "params": ["Int32"], "return_dtype": "Int32"}]}
+          overlay.yml: "contract: {overlays: {post_manifest: abi.json}}\n"
+      - run: [abicheck, compare, old.so, kernel.so, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: func_removed, symbol: __pp_kernel_a}]}}
+      - run: [abicheck, compare, old.so, kernel.so, --config, overlay.yml, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {verdict: NO_CHANGE, changes: [], surface_scope.out_of_surface_changes: {len: 2}, surface_scope.out_of_surface_changes.0.reason: not in POST manifest committed surface}}}
+      - run: [abicheck, compare, old.so, dropped.so, --config, overlay.yml, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: func_removed, symbol: pp_shift}], findings_absent: [{symbol: __pp_kernel_a}]}}
+
+  - id: use-cases-name-who-is-affected
+    title: A use-case manifest names the workflow a removal hits without changing the exit code
+    requires: [gcc-14, castxml, clang++]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/umbrella/lab.c", -o, read.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DDROP, "{fx}/umbrella/lab.c", -o, noread.so]
+      - write:
+          old/compile_commands.json: '[{"directory": "{fx}/umbrella", "file": "lab.c", "command": "gcc-14 -c lab.c"}]'
+          new/compile_commands.json: '[{"directory": "{fx}/umbrella", "file": "lab.c", "command": "gcc-14 -DDROP -c lab.c"}]'
+          uses.yaml: |
+            - use_case: streaming
+              entrypoints: [lab_read]
+              tests: [test_stream]
+            - use_case: start-up
+              entrypoints: [lab_open]
+          typo.yaml: "- usecase: streaming\n"
+      # Attribution needs the source graph, so both sides carry sources and a compile database.
+      - run: [abicheck, compare, read.so, noread.so, -H, "{fx}/umbrella/include", --sources, "{fx}/umbrella", --build-info, old=old, --build-info, new=new, --depth, source, --use-cases, uses.yaml, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {use_case_impact.use_case_count: 2, use_case_impact.by_use_case.streaming.0.symbol: lab_read, use_case_impact.by_use_case.start-up: {exists: false}}
+            findings: [{symbol: lab_read, affected_use_cases: [streaming]}]
+      - run: [abicheck, compare, read.so, noread.so, --use-cases, typo.yaml]
+        exit: 64
+        output: {contains: ["unknown field(s) ['usecase']"]}
+
+  - id: stripped-pair-is-unconfirmed
+    title: Without headers or debug info a clean result is UNCONFIRMED and fails, and headers confirm it
+    usecases: [UC-WF-analysis-assurance]
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -s, -shared, -fPIC, "-I{fx}/lab/include", "{fx}/lab/src/lab.c", -o, full.so]
+      - run: [gcc-14, -s, -shared, -fPIC, -DDROP, "-I{fx}/lab/include", "{fx}/lab/src/lab.c", -o, dropped.so]
+      - run: [abicheck, compare, dropped.so, full.so, -o, json=r.json]
+        exit: 1
+        files:
+          "{work}/r.json":
+            json: {verdict: UNCONFIRMED, unconfirmed.observed_verdict: COMPATIBLE, unconfirmed.sides_without_type_evidence: [old, new], exit.reasons: [unconfirmed_compatibility]}
+            findings: [{kind: func_added, symbol: lab_debug_dump}]
+      - run: [abicheck, compare, dropped.so, full.so, --set, assurance.unconfirmed=warn, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {verdict: UNCONFIRMED, unconfirmed.mode: warn, exit.reasons: [clean]}}}
+      # Tolerating UNCONFIRMED does not waive a demand for complete analysis.
+      - run: [abicheck, compare, dropped.so, full.so, --set, assurance.unconfirmed=warn, --set, assurance.require_complete=true, -o, json=r.json]
+        exit: 1
+        files: {"{work}/r.json": {json: {analysis_assurance.status: partial, exit.reasons: [analysis_assurance]}}}
+      # A proven break needs no type evidence.
+      - run: [abicheck, compare, full.so, dropped.so, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {verdict: BREAKING}}}
+      - run: [abicheck, compare, dropped.so, full.so, -H, "{fx}/lab/include", --set, assurance.require_complete=true, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {analysis_assurance.status: complete, unconfirmed: {exists: false}}}}
+
+  - id: unclassified-surface-is-reported-on-request
+    title: A changed fact that no finding explains is listed only when assurance.unclassified_surface asks for it
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, -fstack-protector-all, "-I{fx}/lab/include", "{fx}/lab/src/lab.c", -o, old.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -fno-stack-protector, "-I{fx}/lab/include", "{fx}/lab/src/lab.c", -o, new.so]
+      - run: [abicheck, compare, old.so, new.so, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {findings_absent: [{kind: unclassified_surface_change}]}}
+      - run: [abicheck, compare, old.so, new.so, --set, assurance.unclassified_surface=true, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {findings: [{kind: unclassified_surface_change, symbol: binary#elf.has_stack_canary, severity: risk}]}}
+
+  - id: incomparable-operands-are-refused
+    title: Snapshots from another extractor or another language standard are refused, or compared without assurance
+    requires: [gcc-14, castxml]
+    steps:
+      - run: *full
+      - run: *dropped
+      - write: {c11.yml: "compile: {std: c11}\n", c17.yml: "compile: {std: c17}\n"}
+      - run: [abicheck, dump, full.so, -H, "{fx}/lab/include", --config, c11.yml, -o, c11.json]
+      - run: [abicheck, dump, dropped.so, -H, "{fx}/lab/include", --config, c17.yml, -o, c17.json]
+      - run: [abicheck, dump, full.so, -H, "{fx}/lab/include", -o, base.json]
+      - run: [bash, -c, "sed -E 's/\"extractor\": *[0-9]+/\"extractor\": 5/' base.json > older.json"]
+      - run: [abicheck, compare, base.json, full.so, -H, "new={fx}/lab/include", --require-same-generation]
+        exit: 0
+      - run: [abicheck, compare, older.json, full.so, -H, "new={fx}/lab/include", --require-same-generation]
+        exit: 64
+        output: {contains: [different extractor generations (old 5, re-dump baseline]}
+      - run: [abicheck, compare, c11.json, c17.json, -o, json=r.json]
+        exit: 16
+        output: {contains: ["differing fields: language_standard"]}
+        files: {"{work}/r.json": {json: {verdict: null, run_outcome.operational: not_comparable}}}
+      - run: [abicheck, compare, c11.json, c17.json, --diagnostic-comparison, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {assurance: none, analysis_assurance.status: not_comparable}, findings: [{symbol: lab_debug_dump}]}}

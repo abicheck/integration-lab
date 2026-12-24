@@ -1,0 +1,3 @@
+enum lab_mode { LAB_FAST = 0, LAB_SAFE = 1 };
+int lab_run(enum lab_mode mode);
+int lab_modern(int value);

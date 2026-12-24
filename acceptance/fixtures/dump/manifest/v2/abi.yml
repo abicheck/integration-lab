@@ -1,0 +1,8 @@
+compiler: cc
+roots: [../shared/a.h, ../shared/b.h]
+translation_units:
+  - name: a
+    forced_includes: [../shared/a.h]
+  - name: b
+    forced_includes: [../shared/b.h]
+    includes: ["."]

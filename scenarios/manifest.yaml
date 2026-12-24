@@ -197,23 +197,6 @@ expected_gaps:
     status: expected_gap
     upstream_issue: "abicheck#run-plan-build-output-projection"
     expected_failure: {phase: check-project, reason: target_evidence_path_not_projected}
-  # abicheck 5ba6a5c8 (legacy_sha since 2026-09-29) emits a derived,
-  # whole-surface `public_surface_shrank <surface>` finding next to each
-  # per-symbol removal. An exact-symbol suppression rule suppresses the
-  # func_removed finding (suppressed_count stays 1, identity correct) but not
-  # the derived surface finding, so the fully-accepted removal reads
-  # COMPATIBLE instead of NO_CHANGE, and the partial case gains an extra
-  # gating `<surface>` finding. Enforced per scenario by the `expected_gap:`
-  # blocks on remove_function_suppressed / suppression_partial below
-  # (scripts/run_scenario.py): only this exact outcome is tolerated, and the
-  # scenario FAILS again once upstream fixes it. Repro:
-  # UPSTREAM_TO_ABICHECK.md, "2026-09-29: scan retirement", gap 5.
-  - id: suppression-derived-surface-findings-partial
-    status: expected_gap
-    upstream_issue: abicheck#suppression-derived-surface-findings
-    expected_failure:
-      phase: scenarios
-      reason: symbol_suppression_leaves_derived_public_surface_shrank_as_extra_gating_finding
 
 # Producer-compiler attribution.  Every other profile in this lab is a GCC
 # 14 profile -- they vary by build system, not by the compiler that
@@ -601,16 +584,19 @@ wheel_scenarios:
         symbol: _extra
 
 depth_scenarios:
-  - id: l2-green-l4-macro-break
+  - id: macro-value-break-at-every-depth
     runner: ci/run_depth_scenario.py
     status: supported
     fixture: fixtures/l2_l4_macro
     expect:
       headers:
-        verdict: NO_CHANGE
+        # A macro value is read from the public header itself since abicheck
+        # 49e8d4a1; earlier pins needed L4 replay and answered NO_CHANGE here.
+        verdict: API_BREAK
         # Dump-side. This is the half that detects a depth fallback.
         effective_depth: headers
-        findings: []
+        findings:
+          - {kind: public_macro_value_changed, symbol: LAB_MAX_ITEMS}
         # Compare-side. Under the pre-966cd1f9 pins public-header scoping
         # could not resolve this fixture's surface and fell back to the full
         # export table (`status: partial`). Current abicheck resolves the
@@ -629,6 +615,31 @@ depth_scenarios:
         # The source stage has no such excuse: `complete`, plus the two
         # fields that prove L3/L4 evidence was actually used in the
         # comparison rather than it quietly running on L0/L2 alone.
+        compare_assurance:
+          status: complete
+          fact_set_comparability: comparable
+          l3_context_status: clean
+
+  # The remaining class only source replay sees: an inline body consumers
+  # compile into themselves. Binary and header declaration are identical.
+  - id: l2-silent-l4-inline-body
+    runner: ci/run_depth_scenario.py
+    status: supported
+    fixture: fixtures/l2_l4_inline_body
+    expect:
+      headers:
+        verdict: NO_CHANGE
+        effective_depth: headers
+        findings: []
+        compare_assurance:
+          status: complete
+          fact_set_comparability: not_applicable
+          l3_context_status: not_evaluated
+      source:
+        verdict: COMPATIBLE_WITH_RISK
+        effective_depth: source
+        findings:
+          - {kind: inline_body_changed, symbol: lab_scale}
         compare_assurance:
           status: complete
           fact_set_comparability: comparable
@@ -682,6 +693,9 @@ scenarios:
     new_target: "//fixtures/add_function/v2:impl"
     old_output: bazel-bin/fixtures/add_function/v1/libimpl.so
     new_output: bazel-bin/fixtures/add_function/v2/libimpl.so
+    # Both sides' headers: with only the new one, abicheck cannot tell a new
+    # function from one the old side never declared and answers UNCONFIRMED.
+    old_header: fixtures/add_function/v1/lib.h
     new_header: fixtures/add_function/v2/lib.h
     expected:
       castxml: COMPATIBLE
@@ -759,7 +773,7 @@ scenarios:
       gating, but ANY new incompatible change must still be caught). The
       gate must stay BREAKING overall (required_api's change is real and
       unsuppressed) while suppression.suppressed_count still shows exactly
-      1 -- proving the suppression rule is correctly scoped, not
+      2 (the removal and the surface shrink it derives) -- proving the suppression rule is correctly scoped, not
       accidentally silencing more than it should. Verified locally
       against a real clang-compiled fixture pair.
     old_target: "//fixtures/suppression_partial/v1:impl"
@@ -772,39 +786,21 @@ scenarios:
     old_header: fixtures/suppression_partial/v1/lib.h
     new_header: fixtures/suppression_partial/v2/lib.h
     suppress: suppressions/legacy_metric_removed.yaml
-    expected_suppressed_count: 1
+    # The accepted removal also derives a public_surface_shrank, which the
+    # same rule covers; the audit trail lists both.
+    expected_suppressed_count: 2
     # Codex review: without pinning identity, this scenario passes just as
     # easily if the suppression rule accidentally matched required_api's
     # change instead of legacy_metric's (leaving legacy_metric unsuppressed)
     # -- same verdict, same count, wrong reason. Pin both: which symbol was
     # suppressed, and which symbol is still the (only) gating finding.
     expected_suppressed_symbols:
+      - "<surface>"
       - _ZN8scenario13legacy_metricEi
-    # required_api's own signature change surfaces as an old-symbol
-    # removal + new-symbol addition pair (verified locally): the mangled
-    # name itself changes (int -> long), so this is func_removed(old) +
-    # func_added(new), not a single "changed" kind.
+    # abicheck pairs the old and new mangled names of one re-signed function
+    # into a single func_params_changed on the old symbol.
     expected_gating_symbols:
       - _ZN8scenario12required_apiEi
-      - _ZN8scenario12required_apiEl
-    expected_gap:
-      upstream_issues:
-        - abicheck#suppression-derived-surface-findings
-      reason: >
-        legacy_metric's removal is suppressed, but the derived
-        public_surface_shrank remains an extra gating finding.
-      observed:
-        bazel: &suppression_partial_gap
-          verdict: BREAKING
-          findings:
-            - "func_added:_ZN8scenario12required_apiEl"
-            - "func_removed:_ZN8scenario12required_apiEi"
-            - "public_surface_shrank:<surface>"
-          parity:
-            verdict: BREAKING
-            drop_findings: []
-        cmake: *suppression_partial_gap
-        make: *suppression_partial_gap
     expected:
       castxml: BREAKING
       clang: BREAKING
@@ -812,25 +808,11 @@ scenarios:
   - name: default_argument_added
     description: >
       v2 gives an existing parameter a default value. The mangled symbol is
-      unchanged (default arguments aren't part of Itanium mangling) -- and,
-      verified directly against abicheck's own source
-      (abicheck/checker_policy.py's ChangeKind docstrings,
-      abicheck/diff_symbols.py's default-argument detector), this is
-      deliberately, intentionally never flagged at all: gaining a default is
-      purely additive (an existing caller that already passes the argument
-      is unaffected; only NEW code gets the option to omit it), unlike
-      PARAM_DEFAULT_VALUE_REMOVED/PARAM_DEFAULT_VALUE_CHANGED, which do gate
-      as API_BREAK because they take a capability away from an existing
-      caller. Since it produces literally zero `Change` entries (not merely
-      zero *gating* ones), the actual verdict abicheck emits is the more
-      specific NO_CHANGE, not COMPATIBLE (COMPATIBLE is reserved for a diff
-      with real, non-gating changes -- e.g. add_function's added function;
-      NO_CHANGE is for a diff with none at all -- verified against a real
-      report from this exact scenario: "changes": []). Regression scenario
-      pinning both facts; earlier revisions of this scenario incorrectly
-      expected API_BREAK, then COMPATIBLE -- see this PR's own CI history
-      and review discussion for the corrections and the source citations
-      backing them.
+      unchanged and every existing caller still passes the argument, so this
+      is purely additive. abicheck reports it as `param_default_value_added`
+      (compatible) since abicheck#2301; before that it emitted no finding at
+      all and this scenario expected NO_CHANGE. The gating counterparts are
+      PARAM_DEFAULT_VALUE_REMOVED/CHANGED.
     old_target: "//fixtures/default_argument_added/v1:impl"
     new_target: "//fixtures/default_argument_added/v2:impl"
     old_output: bazel-bin/fixtures/default_argument_added/v1/libimpl.so
@@ -838,8 +820,8 @@ scenarios:
     old_header: fixtures/default_argument_added/v1/lib.h
     new_header: fixtures/default_argument_added/v2/lib.h
     expected:
-      castxml: NO_CHANGE
-      clang: NO_CHANGE
+      castxml: COMPATIBLE
+      clang: COMPATIBLE
 
   - name: change_signature
     description: >

@@ -1,0 +1,3 @@
+# What a plugin host looks up with dlsym.
+widget_open
+widget_close

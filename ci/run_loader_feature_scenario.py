@@ -130,7 +130,7 @@ def _link(cc: str, fixture: Path, output: Path, name: str, flags: List[str]) -> 
         resolved.append(
             flag.replace("{fixture}", str(fixture.resolve()))
         )
-    run_command([cc, "-shared", "-fPIC", str(fixture / "lib.c"), *resolved, "-o", str(binary)])
+    run_command([cc, "-g", "-shared", "-fPIC", str(fixture / "lib.c"), *resolved, "-o", str(binary)])
     return binary
 
 

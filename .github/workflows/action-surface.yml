@@ -1,0 +1,801 @@
+name: Action surface
+
+# Every analysis input of the root Action and every composite Action a
+# consumer can call, on one small C library (acceptance/fixtures/actions).
+# Each job ends in one assertion step: the outputs are the result, a green
+# step alone is not. Comments and annotations stay off here because the
+# breaks are deliberate; abi-scan.yml and pr-delta.yml show those.
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: action-surface-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  F: acceptance/fixtures/actions
+  B: acceptance/fixtures/actions/build
+
+jobs:
+  compare-inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: make -C "$F"
+      - name: Removed function
+        id: break
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: system
+          pr-comment: 'false'
+          python-version: '3.14'
+          old-label: 1.0
+          new-label: 2.0
+          verbose: 'true'
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+          fail-on-breaking: 'false'
+      - name: The same break fails the step by default
+        id: gated
+        continue-on-error: true
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Added function, with annotations
+        id: addition
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          annotate: 'true'
+          annotate-additions: 'true'
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v3/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Per-side include directories, compiler and sysroot
+        id: sides
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v3/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v3.h
+          old-include: ${{ env.F }}/deps
+          new-include: ${{ env.F }}/deps
+          lang: c
+          compiler: gcc
+          sysroot: ${{ env.B }}/sysroot
+      - name: New side named by a library spec
+        id: spec
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          old-library: ${{ env.B }}/v1/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          old-include: ${{ env.F }}/deps
+          library-spec: ${{ env.F }}/library-spec.json
+          library-spec-target: widget
+          lang: c
+      - name: Compile context from a config file, format and extra arguments
+        id: config
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v3/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+          build-config: ${{ env.F }}/config.yml
+          set: |
+            scope.show_redundant=true
+            assurance.unconfirmed=warn
+          extra-args: --diagnostic-comparison
+          format: sarif
+          output-file: config.sarif
+      - name: A suppression with its reason
+        id: suppressed
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          suppress: ${{ env.F }}/suppress.yaml
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: An acknowledged break is still a break
+        id: acknowledged
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          acknowledgments: ${{ env.F }}/acknowledgments.yaml
+          format: json
+          output-file: acknowledged.json
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+          fail-on-breaking: 'false'
+      - name: Another policy profile
+        id: policy
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          policy: sdk_vendor
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+          fail-on-breaking: 'false'
+      - name: Strict severity fails on an addition
+        id: strict
+        continue-on-error: true
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          severity-preset: strict
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v3/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Stripped directories with separate debug packages
+        id: directory
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          old-library: ${{ env.B }}/stripped-v1
+          new-library: ${{ env.B }}/stripped-v3
+          old-debug-info: ${{ env.B }}/debug-v1.tar.gz
+          new-debug-info: ${{ env.B }}/debug-v3.tar.gz
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: One build, no baseline
+        id: audit
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          new-library: ${{ env.B }}/v3/libwidget.so
+          header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Dry run
+        id: preview
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          dry-run: 'true'
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Check every output
+        run: |
+          python3 ci/expect.py \
+            break.verdict "${{ steps.break.outputs.verdict }}" "BREAKING" \
+            break.exit-code "${{ steps.break.outputs.exit-code }}" "4" \
+            gated.outcome "${{ steps.gated.outcome }}" "failure" \
+            gated.verdict "${{ steps.gated.outputs.verdict }}" "BREAKING" \
+            addition.verdict "${{ steps.addition.outputs.verdict }}" "COMPATIBLE" \
+            sides.verdict "${{ steps.sides.outputs.verdict }}" "COMPATIBLE" \
+            spec.verdict "${{ steps.spec.outputs.verdict }}" "COMPATIBLE" \
+            config.report-path "${{ steps.config.outputs.report-path }}" "config.sarif" \
+            suppressed.exit-code "${{ steps.suppressed.outputs.exit-code }}" "0" \
+            acknowledged.verdict "${{ steps.acknowledged.outputs.verdict }}" "BREAKING" \
+            policy.exit-code "${{ steps.policy.outputs.exit-code }}" "0|2|4" \
+            strict.outcome "${{ steps.strict.outcome }}" "failure" \
+            strict.verdict "${{ steps.strict.outputs.verdict }}" "SEVERITY_ERROR" \
+            directory.verdict "${{ steps.directory.outputs.verdict }}" "COMPATIBLE" \
+            audit.verdict "${{ steps.audit.outputs.verdict }}" "AUDIT_CLEAN|AUDIT_RISK" \
+            preview.exit-code "${{ steps.preview.outputs.exit-code }}" "0"
+
+  consumers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: make -C "$F"
+      - name: What one application uses
+        id: app
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: system
+          pr-comment: 'false'
+          used-by: ${{ env.B }}/app
+          format: json
+          output-file: app.json
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+          fail-on-breaking: 'false'
+      - name: Consumers from a manifest, one of them advisory
+        id: manifest
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          used-by-manifest: ${{ env.F }}/consumers.json
+          format: json
+          output-file: manifest.json
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+          fail-on-breaking: 'false'
+      - name: Symbols a plugin host looks up
+        id: plugin
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          required-symbol: widget_legacy
+          required-symbols: ${{ env.F }}/plugin.syms
+          format: json
+          output-file: plugin.json
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v2/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+          lang: c
+          fail-on-breaking: 'false'
+      - name: Check every output
+        run: |
+          python3 ci/expect.py \
+            app.verdict "${{ steps.app.outputs.verdict }}" "BREAKING" \
+            manifest.verdict "${{ steps.manifest.outputs.verdict }}" "BREAKING" \
+            plugin.verdict "${{ steps.plugin.outputs.verdict }}" "BREAKING"
+
+  # Every step installs the same frontend: a snapshot parsed by one CastXML
+  # version is not comparable with a side parsed by another.
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: make -C "$F"
+      - name: Dump with build and source evidence, compressed
+        id: snapshot
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: system
+          pr-comment: 'false'
+          mode: dump
+          new-library: ${{ env.B }}/v1/libwidget.so
+          header: ${{ env.F }}/v1.h
+          include: ${{ env.F }}/deps
+          lang: c
+          sources: ${{ env.F }}
+          compile-db: ${{ env.B }}/v1/compile_commands.json
+          depth: source
+          snapshot-compression: zstd
+          output-file: v1.abicheck.json.zst
+      - name: Compare at build depth and require complete evidence
+        id: build
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: system
+          pr-comment: 'false'
+          old-library: v1.abicheck.json.zst
+          build-info: ${{ env.B }}/v3/compile_commands.json
+          depth: build
+          require-complete: 'true'
+          new-library: ${{ env.B }}/v3/libwidget.so
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Source evidence focused on a changed path
+        id: changed
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: system
+          pr-comment: 'false'
+          old-library: v1.abicheck.json.zst
+          build-info: ${{ env.B }}/v3/compile_commands.json
+          sources: ${{ env.F }}
+          depth: source
+          changed-path: ${{ env.F }}/v3.h
+          budget: 10m
+          new-library: ${{ env.B }}/v3/libwidget.so
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Source evidence focused on a git range
+        id: since
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: system
+          pr-comment: 'false'
+          old-library: v1.abicheck.json.zst
+          build-info: ${{ env.B }}/v3/compile_commands.json
+          sources: ${{ env.F }}
+          depth: source
+          since: HEAD~1
+          new-library: ${{ env.B }}/v3/libwidget.so
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: A macro value at source depth, gated as an API break
+        id: macro
+        continue-on-error: true
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: system
+          pr-comment: 'false'
+          depth: source
+          sources: ${{ env.F }}
+          fail-on-api-break: 'true'
+          old-library: v1.abicheck.json.zst
+          build-info: ${{ env.B }}/v4/compile_commands.json
+          new-library: ${{ env.B }}/v4/libwidget.so
+          new-header: ${{ env.F }}/v4.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Check every output
+        run: |
+          python3 ci/expect.py \
+            macro.outcome "${{ steps.macro.outcome }}" "failure" \
+            macro.verdict "${{ steps.macro.outputs.verdict }}" "API_BREAK" \
+            snapshot.exit-code "${{ steps.snapshot.outputs.exit-code }}" "0" \
+            build.exit-code "${{ steps.build.outputs.exit-code }}" "0" \
+            changed.verdict "${{ steps.changed.outputs.verdict }}" "COMPATIBLE_WITH_RISK" \
+            since.verdict "${{ steps.since.outputs.verdict }}" "COMPATIBLE_WITH_RISK"
+
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: make -C "$F"
+      - name: Root filesystems that differ in one library
+        run: |
+          for r in 1 2 3; do
+            mkdir -p "roots/$r/usr/lib" "roots/$r/usr/bin" "roots/$r/lib64"
+            cp "$B/v$r/libwidget.so" "$(gcc -print-file-name=libc.so.6)" "roots/$r/usr/lib/"
+            cp /lib64/ld-linux-x86-64.so.2 "roots/$r/lib64/"
+            cp "$B/app" "roots/$r/usr/bin/"
+          done
+      - name: Compare with the dependency graph
+        id: follow
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: system
+          pr-comment: 'false'
+          follow-deps: 'true'
+          search-path: ${{ env.B }}/v1
+          ld-library-path: ${{ env.B }}/v1
+          old-library: ${{ env.B }}/v1/libwidget.so
+          new-library: ${{ env.B }}/v3/libwidget.so
+          old-header: ${{ env.F }}/v1.h
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+      - name: Dependency tree of an application
+        id: tree
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          mode: deps-tree
+          new-library: ${{ env.B }}/app
+          search-path: ${{ env.B }}/v1
+      - name: Dependency tree with the library missing
+        id: missing
+        continue-on-error: true
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          mode: deps-tree
+          new-library: ${{ env.B }}/app
+      - name: A compatible library upgrade under the application
+        id: upgrade
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          mode: deps-compare
+          new-library: usr/bin/app
+          old-root: roots/1
+          new-root: roots/3
+          fail-on-breaking: 'false'
+      - name: A removed function the application does not call
+        id: stack
+        continue-on-error: true
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          dependency-source: none
+          pr-comment: 'false'
+          mode: deps-compare
+          new-library: usr/bin/app
+          old-root: roots/1
+          new-root: roots/2
+      - name: Check every output
+        run: |
+          python3 ci/expect.py \
+            follow.verdict "${{ steps.follow.outputs.verdict }}" "COMPATIBLE" \
+            tree.verdict "${{ steps.tree.outputs.verdict }}" "PASS" \
+            missing.outcome "${{ steps.missing.outcome }}" "failure" \
+            missing.verdict "${{ steps.missing.outputs.verdict }}" "FAIL" \
+            upgrade.verdict "${{ steps.upgrade.outputs.verdict }}" "PASS" \
+            stack.outcome "${{ steps.stack.outcome }}" "failure" \
+            stack.verdict "${{ steps.stack.outputs.verdict }}" "WARN"
+
+  # One baseline from capture to an aggregate, with no release involved.
+  baseline-lifecycle:
+    # The reusable check-single.yml runs on ubuntu-latest, and a baseline is only
+    # comparable with a candidate read under the same compiler version.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - run: make -C "$F"
+      - name: Capture a baseline set
+        id: baseline
+        uses: abicheck/abicheck/actions/baseline@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          libraries: '[{"name": "widget", "artifact": "${{ env.B }}/v1/libwidget.so", "header": "${{ env.F }}/v1.h", "include": "${{ env.F }}/deps"}]'
+          output-dir: baseline-set
+          project-ref: v1
+          profile: linux-gcc
+          depth: headers
+          baseline-generation: '4'
+      - name: Package it as a release asset
+        id: stage
+        uses: abicheck/abicheck/actions/stage-baseline@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          baseline-path: baseline-set
+          profile: linux-gcc
+          generation: '4'
+          asset-name-template: 'widget-{profile}-g{generation}.tar.zst'
+      - name: Resolve it by profile, version, generation and digest
+        id: resolve
+        uses: abicheck/abicheck/actions/resolve-baseline@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          baseline-path: ${{ steps.stage.outputs.archive-path }}
+          channel: release-contract
+          target: widget
+          profile: linux-gcc
+          expected-project-ref: v1
+          expected-baseline-generation: '4'
+          expected-archive-digest: ${{ steps.stage.outputs.archive-sha256 }}
+      - name: A baseline of another generation is refused
+        id: stale
+        continue-on-error: true
+        uses: abicheck/abicheck/actions/resolve-baseline@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          baseline-path: ${{ steps.stage.outputs.archive-path }}
+          channel: release-contract
+          target: widget
+          profile: linux-gcc
+          expected-baseline-generation: '5'
+      - name: Check a compatible candidate
+        id: good
+        uses: abicheck/abicheck/actions/check-target@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          name: widget
+          profile: linux-gcc
+          baseline-channel: release-contract
+          baseline-path: baseline-set
+          explicit-id: good
+          depth: headers
+          gate-mode: deferred
+          dependency-source: system   # the CastXML the baseline was captured with
+          new-library: ${{ env.B }}/v3/libwidget.so
+          new-header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+      - name: Check a breaking candidate, gate deferred
+        id: bad
+        uses: abicheck/abicheck/actions/check-target@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          name: widget
+          profile: linux-gcc
+          baseline-channel: release-contract
+          baseline-path: baseline-set
+          explicit-id: bad
+          depth: headers
+          gate-mode: deferred
+          dependency-source: system   # the CastXML the baseline was captured with
+          new-library: ${{ env.B }}/v2/libwidget.so
+          new-header: ${{ env.F }}/v2.h
+          include: ${{ env.F }}/deps
+      - name: Aggregate both checks and one that never reported
+        id: aggregate
+        continue-on-error: true
+        uses: abicheck/abicheck/actions/aggregate@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          # The default relative path does not work; UPSTREAM_TO_ABICHECK.md, 2026-12-23.
+          manifest-path: ${{ runner.temp }}/expected-checks.json
+          checks: |
+            [{"id": "${{ steps.good.outputs.check-id }}", "report": "${{ steps.good.outputs.report-path }}", "required": true},
+             {"id": "${{ steps.bad.outputs.check-id }}", "report": "${{ steps.bad.outputs.report-path }}", "required": true},
+             {"id": "widget@linux-clang#release-contract@headers", "report": "", "required": false}]
+      - name: Check every output
+        run: |
+          python3 ci/expect.py \
+            baseline.library-count "${{ steps.baseline.outputs.library-count }}" "1" \
+            stage.asset-name "${{ steps.stage.outputs.asset-name }}" "widget-linux-gcc-g4.tar.zst" \
+            resolve.outcome "${{ steps.resolve.outputs.outcome }}" "resolved" \
+            stale.step "${{ steps.stale.outcome }}" "failure" \
+            stale.outcome "${{ steps.stale.outputs.outcome }}" "stale_generation" \
+            good.verdict "${{ steps.good.outputs.verdict }}" "COMPATIBLE" \
+            good.policy-gate-decision "${{ steps.good.outputs.policy-gate-decision }}" "pass" \
+            bad.verdict "${{ steps.bad.outputs.verdict }}" "BREAKING" \
+            bad.policy-gate-decision "${{ steps.bad.outputs.policy-gate-decision }}" "fail" \
+            aggregate.status "${{ steps.aggregate.outputs.status }}" "fail" \
+            aggregate.expected "${{ steps.aggregate.outputs.expected }}" "3" \
+            aggregate.analyzed "${{ steps.aggregate.outputs.analyzed }}" "2"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: action-surface-baseline-set
+          path: baseline-set/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: action-surface-candidate
+          path: |
+            acceptance/fixtures/actions/build/v3/libwidget.so
+            acceptance/fixtures/actions/build/sdk-v3/include/
+          if-no-files-found: error
+
+  # The same check as a reusable workflow, for a repository with one library.
+  check-single:
+    needs: baseline-lifecycle
+    uses: abicheck/abicheck/.github/workflows/check-single.yml@49e8d4a131c29dd286acf2baf221b9ca4558470b
+    with:
+      name: widget
+      profile: linux-gcc
+      baseline-channel: release-contract
+      baseline-artifact-name: action-surface-baseline-set
+      candidate-artifact-name: action-surface-candidate
+      new-library: candidate/v3/libwidget.so
+      new-header: candidate/sdk-v3/include/widget.h
+      dependency-source: system
+      depth: headers
+
+  check-single-result:
+    needs: check-single
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 ci/expect.py \
+            outcome "${{ needs.check-single.outputs.outcome }}" "resolved" \
+            verdict "${{ needs.check-single.outputs.verdict }}" "COMPATIBLE"
+
+  # One SDK as two client toolchains see it.
+  client-matrix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - run: make -C "$F"
+      - run: sudo apt-get update -y && sudo apt-get install -y clang-18
+      - run: sudo ln -sf /usr/bin/clang++-18 /usr/local/bin/clang++ && sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
+      - name: Capture one baseline per client
+        id: capture
+        uses: abicheck/abicheck/actions/capture-baselines@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          sdk: ${{ env.B }}/sdk-v1
+          matrix: ${{ env.F }}/clients/clients.yml
+          output: ${{ env.B }}/clients.zip
+          label: v1
+          receipt: ${{ env.B }}/capture.json
+          prepare-gcc-plugin: 'false'
+      - name: Write the checksum manifest a release would publish
+        run: |
+          (echo "# release_tag=v1"; cd "$B" && sha256sum clients.zip) > release-manifest.txt
+      - name: Read the checksum manifest
+        id: manifest
+        uses: abicheck/abicheck/actions/release-manifest@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          manifest: release-manifest.txt
+      - name: Compatible SDK for both clients
+        id: good
+        uses: abicheck/abicheck/actions/compare-clients@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          sdk: ${{ env.B }}/sdk-v3
+          matrix: ${{ env.F }}/clients/clients.yml
+          reports: client-reports-v3
+          jobs: '2'
+          job-memory-gib: '2'
+          new-label: v3
+          prepare-gcc-plugin: 'false'
+      - name: Breaking SDK
+        id: bad
+        continue-on-error: true
+        uses: abicheck/abicheck/actions/compare-clients@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          sdk: ${{ env.B }}/sdk-v2
+          matrix: ${{ env.F }}/clients/clients.yml
+          reports: client-reports-v2
+          policy: strict_abi
+          new-label: v2
+          prepare-gcc-plugin: 'false'
+      - name: The same break, approved by the caller
+        id: approved
+        uses: abicheck/abicheck/actions/compare-clients@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          sdk: ${{ env.B }}/sdk-v2
+          matrix: ${{ env.F }}/clients/clients.yml
+          reports: client-reports-approved
+          new-label: v2
+          allow-breaking: 'true'
+          prepare-gcc-plugin: 'false'
+      - name: Check every output
+        run: |
+          python3 ci/expect.py \
+            manifest.tag "${{ steps.manifest.outputs.tag }}" "v1" \
+            manifest.asset "${{ steps.manifest.outputs.asset }}" "clients.zip" \
+            good.gate "${{ steps.good.outputs.gate }}" "pass" \
+            bad.outcome "${{ steps.bad.outcome }}" "failure" \
+            bad.gate "${{ steps.bad.outputs.gate }}" "fail_break" \
+            approved.outcome "${{ steps.approved.outcome }}" "success"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: action-surface-client-reports
+          path: client-reports-*/
+          if-no-files-found: error
+
+  # Facts recorded by the compiler wrapper during the real build.
+  build-facts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - run: make -C "$F"
+      - name: Prepare the compiler wrapper
+        id: prepare
+        uses: abicheck/abicheck/actions/collect-facts@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          phase: prepare
+          producer: wrapper
+          extractor: castxml
+          sources: ${{ env.F }}
+          public-roots: ${{ env.F }}
+          library: widget
+      - name: Build through the wrapper
+        run: make -C "$F" -B OUT=wrapped CC="abicheck-cc gcc" wrapped/v3/libwidget.so
+      - name: Verify the collected pack
+        id: verify
+        uses: abicheck/abicheck/actions/collect-facts@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          phase: verify
+          producer: wrapper
+          library: widget
+      - name: Use the pack as source evidence
+        id: dump
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          mode: dump
+          new-library: ${{ env.F }}/wrapped/v3/libwidget.so
+          header: ${{ env.F }}/v3.h
+          include: ${{ env.F }}/deps
+          lang: c
+          build-info: ${{ steps.verify.outputs.pack-path }}
+          depth: source
+          dependency-source: none
+          output-file: wrapped.abicheck.json
+      - name: Check every output
+        run: |
+          python3 ci/expect.py \
+            prepare.producer "${{ steps.prepare.outputs.producer }}" "wrapper" \
+            prepare.mode "${{ steps.prepare.outputs.mode }}" "pack" \
+            verify.ready "${{ steps.verify.outputs.ready }}" "true" \
+            dump.exit-code "${{ steps.dump.outputs.exit-code }}" "0"
+
+  # Which main-branch run may supply a baseline, and its artifact.
+  producer-lookup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Newest eligible producer run on main
+        id: source
+        uses: abicheck/abicheck/actions/verify-baseline-source@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          workflow: .github/workflows/project-baseline.yml
+          expect-event: push
+          expect-head-branch: main
+      - name: The artifact that run built for its commit
+        id: artifact
+        uses: abicheck/abicheck/actions/fetch-base-artifact@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          workflow: project-baseline.yml
+          artifact-name: abicheck-build-linux-x86_64-gcc14-cxx17-make-bear
+          base-sha: ${{ steps.source.outputs.head-sha }}
+          branch: main
+          wait-timeout: '0'
+      - name: A commit no run built gives a named outcome, not a pass
+        id: unknown
+        uses: abicheck/abicheck/actions/fetch-base-artifact@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        with:
+          workflow: project-baseline.yml
+          artifact-name: abicheck-build-linux-x86_64-gcc14-cxx17-make-bear
+          base-sha: "1111111111111111111111111111111111111111"
+          branch: main
+          wait-timeout: '0'
+      # Artifacts expire after 90 days without a push to main.
+      - name: Check every output
+        run: |
+          python3 ci/expect.py \
+            source.eligible "${{ steps.source.outputs.eligible }}" "true" \
+            artifact.outcome "${{ steps.artifact.outputs.outcome }}" "resolved|base_expired|snapshot_missing" \
+            unknown.outcome "${{ steps.unknown.outputs.outcome }}" "base_not_snapshotted"

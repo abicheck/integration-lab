@@ -1,0 +1,115 @@
+name: Acceptance
+
+# The functional suite (acceptance/cases) runs real abicheck commands on real
+# binaries; surface-coverage then compares what the lab executes with
+# everything the pinned abicheck offers. See acceptance/README.md.
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acceptance-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: >-
+          sudo apt-get update -y && sudo apt-get install -y
+          gcc-14 g++-14 gcc-14-plugin-dev clang-18 clang-tools-18 lld-18 bear ninja-build
+          patchelf dpkg-dev mingw-w64
+      # Cases call the unversioned names.
+      - run: |
+          for tool in clang clang++ ld.lld; do sudo ln -sf "/usr/bin/$tool-18" "/usr/local/bin/$tool"; done
+      # Installed system-wide: project capture-baselines at this pin cannot
+      # import a per-user abicheck (UPSTREAM_TO_ABICHECK.md, 2026-12-23).
+      - run: sudo pip install --break-system-packages --quiet pyyaml jsonschema pybind11 'numpy>=2.1' "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
+      - name: Run every Linux case
+        run: python3 ci/run_acceptance.py --jobs 4 --output acceptance-results
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: acceptance-linux
+          path: acceptance-results/
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - run: python -m pip install --quiet pyyaml "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
+      - name: Run every Windows case
+        run: python ci/run_acceptance.py --output acceptance-results
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: acceptance-windows
+          path: acceptance-results/
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      # The system python3 refuses pip installs (PEP 668).
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - run: python -m pip install --quiet pyyaml "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
+      - name: Run every macOS case
+        run: python ci/run_acceptance.py --output acceptance-results
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: acceptance-macos
+          path: acceptance-results/
+          if-no-files-found: error
+
+  surface-coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          repository: abicheck/abicheck
+          ref: 49e8d4a131c29dd286acf2baf221b9ca4558470b
+          path: abicheck-src
+          persist-credentials: false
+      - run: pip install --quiet pyyaml ./abicheck-src
+      - name: Fail on an undeclared or stale gap
+        run: python3 ci/check_surface_coverage.py --abicheck-src abicheck-src
+
+  # Shows upstream's guard for committed baselines on a merge that touched
+  # none. It cannot guard this repository's own pull requests: it refuses
+  # every workflow change, and abi-scan.yml already reads the baseline from
+  # the base commit, which is the protection this guard stands in for.
+  committed-baseline-guard:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: abicheck/abicheck/.github/workflows/protect-committed-baseline.yml@49e8d4a131c29dd286acf2baf221b9ca4558470b
+    with:
+      protected-paths: abi/**
+      base-sha: 7d73184f781441e953672e65976b6397c067fd95
+      head-sha: de9fffb547ccc81cc1516dbd030aea2752910eab

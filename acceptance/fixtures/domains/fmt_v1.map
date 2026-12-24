@@ -1,0 +1,1 @@
+FMT_1.0 { global: fmt_int; fmt_old; extern "C++" { "fmt::pad(int)"; }; local: *; };

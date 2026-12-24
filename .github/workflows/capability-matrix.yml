@@ -55,6 +55,7 @@ on:
       - 'ci/abicheck-version.yaml'
       - 'ci/profiles.yaml'
       - 'demos/manifest.yaml'
+      - 'acceptance/**'
       - 'scenarios/manifest.yaml'
       - 'scenarios/build-matrix.yaml'
       # Fixture RECIPES, not data files. tests/test_make_fixture_recipe.py

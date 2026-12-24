@@ -1,0 +1,4 @@
+WIDGET_1.0 {
+  global:
+    extern "C++" { "widget_count()"; "widget_impl()"; *impl::WidgetImpl*; };
+};

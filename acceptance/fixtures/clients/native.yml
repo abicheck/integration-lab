@@ -1,0 +1,3 @@
+config: sdk.yml
+clients:
+  gcc: {baseline: native.zip, profile-map: {native-clang: native-gcc}}

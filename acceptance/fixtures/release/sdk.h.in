@@ -1,0 +1,18 @@
+#ifndef SDK_H
+#define SDK_H
+#ifdef __cplusplus
+extern "C" {
+#endif
+int core_add(int a, int b);
+#ifndef DROP_MUL
+int core_mul(int a, int b);
+#endif
+#ifdef ADD_POW
+int core_pow(int a, int b);
+#endif
+int algo_run(int n);
+int extra_ping(void);
+#ifdef __cplusplus
+}
+#endif
+#endif

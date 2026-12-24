@@ -23,15 +23,23 @@ repository: abicheck/abicheck
 
 # Scanner used by the native project path (.abicheck.yml, project-shadow.yml,
 # project-baseline.yml, depth-scenarios.yml).
-sha: 99839901d702137d2954ed18ba25f8ef468ba9ed
+sha: 49e8d4a131c29dd286acf2baf221b9ca4558470b
 
 # 2026-11-01: moved 42da2d2f -> 966cd1f9 together with legacy_sha (see
 # UPSTREAM_TO_ABICHECK.md "2026-11-01: pin bump"); generation 1 -> 2.
 #
+# 2026-11-08: moved 99839901 -> 6b3fc3f8 (abicheck#1945, fork-PR comments via
+# pr-comment-via + report-pr.yml); generation 2 -> 3 because the range carries
+# extract/storage fact changes (clang layout, ADR-062 D19 extension facts).
+#
+# 2026-12-23: moved 6b3fc3f8 -> 49e8d4a1 (abicheck/main HEAD, ~350 commits);
+# generation 3 -> 4: CastXML 0.8 record/template evidence, surface coverage
+# (ADR-096) and probable causes (ADR-098) all change extracted facts.
+#
 # Baseline-generation this pin's fact extraction corresponds to.  Bumping
 # `sha` across a fact/normalization/schema change must bump this too, which
 # re-namespaces every accepted-main cache key (see project-baseline.yml).
-generation: 2
+generation: 4
 
 # Scanner used by the older single-target Bazel gate/scenario suite
 # (abi-scan.yml, baseline.yml, scenarios.yml, integration-shadow.yml,
@@ -66,10 +74,11 @@ generation: 2
 # 2026-11-01 bump (5ba6a5c8 -> 966cd1f9): both pins now name the same SHA;
 # see UPSTREAM_TO_ABICHECK.md "2026-11-01: pin bump" for the ADR-091 CLI
 # and Action migrations this required.
-legacy_sha: 99839901d702137d2954ed18ba25f8ef468ba9ed
+legacy_sha: 49e8d4a131c29dd286acf2baf221b9ca4558470b
 
 # Next candidate for canary certification.  Not installed by anything.
-candidate_sha: f7b4fdcc7dafd73ea483b4522a3f63df3a74653f
+# null: the pin is upstream HEAD as of the last bump, nothing is pending.
+candidate_sha: null
 
 # Workflows that legitimately track a moving ref instead of a pin, because
 # their whole purpose is to find out what upstream main does before it is

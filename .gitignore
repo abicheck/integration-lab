@@ -21,3 +21,11 @@ buildsystems/make/build/
 # of which is checked in -- see those scripts' own module docstrings.
 /cross-build-equivalence.json
 /cross-build-equivalence.md
+scenario-results-*/
+scenario-results*/
+*-results/
+/acceptance-results/
+
+# acceptance/fixtures/actions/Makefile output.
+acceptance/fixtures/actions/build/
+acceptance/fixtures/actions/wrapped/

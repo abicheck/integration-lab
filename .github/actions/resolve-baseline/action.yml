@@ -41,13 +41,51 @@ inputs:
       description is not an expression-evaluation context at all.
     required: true
 
+  recaptured-dir:
+    description: >
+      Where the calling job itself captured the base commit, for a PR that
+      changes the scanner pin. Empty = download abi-scan.yml's `recapture`
+      result.
+    required: false
+    default: ''
+
 runs:
   using: composite
   steps:
-    - name: Resolve trusted baseline from PR base SHA
+    # Snapshots from two scanner versions are not comparable (abicheck exits
+    # 16). When this PR moves the pin, the baseline is therefore the base
+    # commit's own libraries captured by the new scanner (abi-scan.yml's
+    # `recapture` job, or the calling job itself). Still the base commit's ABI, never the PR's.
+    - name: Did this PR change the scanner pin?
+      id: pin
       shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
       run: |
         set -euo pipefail
-        git show \
-          "${{ github.event.pull_request.base.sha }}:${{ inputs.baseline-git-path }}" \
-          > "$RUNNER_TEMP/${{ inputs.baseline-temp-filename }}"
+        base=$(git show "$BASE_SHA:ci/abicheck-version.yaml" | grep '^legacy_sha:')
+        head=$(grep '^legacy_sha:' ci/abicheck-version.yaml)
+        if [ "$base" = "$head" ]; then echo changed=false; else echo changed=true; fi >> "$GITHUB_OUTPUT"
+    # Fails when the recapture failed or never ran: no fallback to a baseline
+    # the scanner cannot compare with.
+    - name: Download the base commit recaptured by this PR's scanner
+      if: steps.pin.outputs.changed == 'true' && inputs.recaptured-dir == ''
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      with:
+        name: abicheck-captured-baselines
+        path: ${{ runner.temp }}/abicheck-recaptured
+    - name: Resolve trusted baseline from PR base SHA
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PIN_CHANGED: ${{ steps.pin.outputs.changed }}
+        GIT_PATH: ${{ inputs.baseline-git-path }}
+        RECAPTURED: ${{ inputs.recaptured-dir || format('{0}/abicheck-recaptured', runner.temp) }}
+        TARGET: ${{ inputs.baseline-temp-filename }}
+      run: |
+        set -euo pipefail
+        if [ "$PIN_CHANGED" = true ]; then
+          cp "$RECAPTURED/${GIT_PATH##*/}" "$RUNNER_TEMP/$TARGET"
+        else
+          git show "$BASE_SHA:$GIT_PATH" > "$RUNNER_TEMP/$TARGET"
+        fi

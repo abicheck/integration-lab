@@ -86,7 +86,10 @@ def _refs(text: str) -> set[str]:
 def test_pin_file_declares_full_shas(pin: dict) -> None:
     assert pin["repository"] == "abicheck/abicheck"
     assert isinstance(pin["generation"], int) and pin["generation"] >= 0
-    for field in ("sha", "legacy_sha", "candidate_sha"):
+    fields = ["sha", "legacy_sha"]
+    if pin["candidate_sha"] is not None:
+        fields.append("candidate_sha")
+    for field in fields:
         assert SHA_RE.match(pin[field]), f"{field} must be a full 40-hex commit SHA"
 
 
@@ -95,8 +98,10 @@ def test_candidate_is_not_silently_installed(pin: dict) -> None:
 
     If it ever equals `sha`, the bump already happened and the field is
     stale -- which would quietly turn the certification target into a
-    self-referential no-op.
+    self-referential no-op. `null` states that no candidate is pending.
     """
+    if pin["candidate_sha"] is None:
+        return
     assert pin["candidate_sha"] != pin["sha"]
     unpinned = {Path(entry).name for entry in pin["unpinned_by_design"]}
     for workflow in _workflows():
@@ -189,7 +194,7 @@ def test_every_root_action_ref_in_the_repo_is_seen_by_the_guard() -> None:
     """Count what the guard sees against what a plain grep finds."""
     import re as _re
 
-    for name in ("abi-scan.yml", "baseline.yml"):
+    for name in ("abi-scan.yml", "capture-baselines.yml"):
         text = (WORKFLOW_DIR / name).read_text(encoding="utf-8")
         literal = len(_re.findall(r"uses: abicheck/abicheck@", text))
         assert literal, f"{name} has no root action refs to guard"
@@ -261,7 +266,7 @@ def test_a_tampered_fetch_sha_is_visible_even_beside_a_valid_pin() -> None:
     clean while this ref went unread."""
     workflow = (WORKFLOW_DIR / "abi-scan.yml").read_text(encoding="utf-8")
     tampered = workflow.replace(
-        "git fetch --depth 1 origin 99839901d702137d2954ed18ba25f8ef468ba9ed",
+        "git fetch --depth 1 origin 49e8d4a131c29dd286acf2baf221b9ca4558470b",
         "git fetch --depth 1 origin " + "dead" * 10,
     )
     assert tampered != workflow, "the fetch line this test targets has moved"

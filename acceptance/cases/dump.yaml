@@ -1,0 +1,297 @@
+group: dump
+description: What `abicheck dump` records, and comparing the stored result.
+cases:
+  - id: dump-baseline-matches-live-compare
+    title: A stored baseline gives the same findings as the live library
+    usecases: [UC-WF-baseline]
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v2/lab.c", -o, liblab2.so]
+      - run: [abicheck, dump, liblab1.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --label, "1.0", -o, base.json]
+        files: {"{work}/base.json": {json: {sections.provenance.payload.version: "1.0", sections.provenance.payload.library: liblab1.so}}}
+      - run: [abicheck, compare, base.json, liblab2.so, -H, "new={fx}/v2/lab.h", -I, "{fx}/dep", --label, new=2.0, -o, json=stored.json]
+        exit: 4
+        files:
+          "{work}/stored.json":
+            json: {verdict: BREAKING, old_version: "1.0", new_version: "2.0"}
+            findings: [{kind: type_size_changed, symbol: lab_conf}]
+      - run: [abicheck, compare, liblab1.so, liblab2.so, -H, "old={fx}/v1/lab.h", -H, "new={fx}/v2/lab.h", -I, "{fx}/dep", -o, json=live.json]
+        exit: 4
+      - run:
+          - python3
+          - -c
+          - |
+            import json
+            a, b = (sorted((c["kind"], c["symbol"], str(c["old_value"]), str(c["new_value"]), c["severity"])
+                           for c in json.load(open(f))["changes"]) for f in ("stored.json", "live.json"))
+            print("same" if a == b and a else f"stored={a}\nlive={b}")
+        stdout: {contains: [same]}
+
+  - id: dump-include-and-define-shape-the-surface
+    title: -I finds a dependency header and -D opens a macro-gated API
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab.so]
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", -o, none.json]
+        exit: 1
+        stderr: {contains: [lab_dep.h]}
+        files: {"{work}/none.json": {exists: false}}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", -o, plain.json]
+      - run: [python3, "{fx}/decls.py", plain.json]
+        stdout: {contains: [function lab_open, type lab_conf], absent: [function lab_expert]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", -D, LAB_EXPERT, -o, expert.json]
+      - run: [python3, "{fx}/decls.py", expert.json]
+        stdout: {contains: [function lab_open, function lab_expert]}
+      # Different macro contexts are different surfaces, not a diff.
+      - run: [abicheck, compare, plain.json, expert.json]
+        exit: 16
+        output: {contains: [profile_mismatch, -DLAB_EXPERT]}
+
+  - id: dump-exclude-header
+    title: --exclude-header makes a directory with conflicting headers usable
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab.so]
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/conflict", -o, all.json]
+        exit: 1
+        stderr: {contains: [--exclude-header]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/conflict", --exclude-header, b.h, -o, one.json]
+        files: {"{work}/one.json": {json: {sections.layout.payload.excluded_header_patterns: [b.h]}}}
+      - run: [python3, "{fx}/decls.py", one.json]
+        stdout: {contains: [function lab_open], absent: [lab_expert]}
+
+  - id: dump-include-system-declarations
+    title: System typedefs are left out by default and kept on request
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab.so]
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", -o, own.json]
+        files: {"{work}/own.json": {json: {sections.layout.payload.dependency_scope: filtered}}}
+      - run: [python3, "{fx}/decls.py", own.json]
+        stdout: {contains: [typedef dep_t], absent: [typedef ptrdiff_t]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --include-system-declarations, -o, full.json]
+        files: {"{work}/full.json": {json: {sections.layout.payload.dependency_scope: full}}}
+      - run: [python3, "{fx}/decls.py", full.json]
+        stdout: {contains: [typedef dep_t, typedef ptrdiff_t]}
+      - run: [abicheck, compare, own.json, full.json]
+        exit: 16
+        output: {contains: [scope_mismatch]}
+
+  - id: dump-compression
+    title: Every storage envelope is what it says and compares the same
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v2/lab.c", -o, liblab2.so]
+      - run: [abicheck, dump, liblab1.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --compression, none, -o, plain.json]
+      - run: [abicheck, dump, liblab1.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --compression, gzip, -o, forced-gzip.json]
+      - run: [abicheck, dump, liblab1.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --compression, zstd, -o, forced-zstd.json]
+      - run: [abicheck, dump, liblab1.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --compression, auto, -o, auto.json]
+      - run: [abicheck, dump, liblab1.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --compression, auto, -o, auto.json.gz]
+      - run: [abicheck, dump, liblab1.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --compression, auto, -o, auto.json.zst]
+      - run:
+          - python3
+          - -c
+          - |
+            for f in ("plain.json", "auto.json", "forced-gzip.json", "auto.json.gz", "forced-zstd.json", "auto.json.zst"):
+                head = open(f, "rb").read(4)
+                print(f, "json" if head[:1] == b"{" else {b"\x1f\x8b": "gzip", b"\x28\xb5": "zstd"}.get(head[:2], head))
+        stdout: {contains: [plain.json json, "auto.json json", forced-gzip.json gzip, auto.json.gz gzip, forced-zstd.json zstd, auto.json.zst zstd]}
+      - run: [abicheck, dump, liblab1.so, --compression, gzip, -o, wrong.json.zst]
+        exit: 64
+        stderr: {contains: [conflicts with the filename suffix]}
+        files: {"{work}/wrong.json.zst": {exists: false}}
+      - run: [abicheck, dump, liblab2.so, -H, "{fx}/v2/lab.h", -I, "{fx}/dep", -o, new.json]
+      - &reads
+        run: [abicheck, compare, plain.json, new.json, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: type_size_changed, symbol: lab_conf}]}}
+      - <<: *reads
+        run: [abicheck, compare, forced-gzip.json, new.json, -o, json=r.json]
+      - <<: *reads
+        run: [abicheck, compare, auto.json.gz, new.json, -o, json=r.json]
+      - <<: *reads
+        run: [abicheck, compare, forced-zstd.json, new.json, -o, json=r.json]
+      - <<: *reads
+        run: [abicheck, compare, auto.json.zst, new.json, -o, json=r.json]
+
+  - id: dump-follow-deps
+    title: The dependency walk finds DT_NEEDED libraries only where it is told to look
+    requires: [gcc-14]
+    steps:
+      - run: [mkdir, lib]
+      - run: [gcc-14, -shared, -fPIC, "{fx}/base.c", "-Wl,-soname,libbase.so", -o, lib/libbase.so]
+      - run: [gcc-14, -shared, -fPIC, "{fx}/mid.c", -Llib, -lbase, -o, libmid.so]
+      - run: [abicheck, dump, libmid.so, --follow-deps, -o, unresolved.json]
+        files:
+          "{work}/unresolved.json":
+            json:
+              sections.provenance.payload.dependency_info.unresolved.0.soname: libbase.so
+              sections.provenance.payload.dependency_info.missing_symbols.0.symbol: base_add
+      - run: [abicheck, dump, libmid.so, --follow-deps, --search-path, lib, -o, search.json]
+        files:
+          "{work}/search.json":
+            json:
+              sections.provenance.payload.dependency_info.unresolved: []
+              sections.provenance.payload.dependency_info.missing_symbols: []
+              sections.provenance.payload.dependency_info.nodes.1: {ne: null}
+              sections.provenance.payload.dependency_info.nodes.1.resolution_reason: search_path
+      - run: [abicheck, dump, libmid.so, --follow-deps, --ld-library-path, lib, -o, ld.json]
+        files: {"{work}/ld.json": {json: {sections.provenance.payload.dependency_info.nodes.1.resolution_reason: ld_library_path}}}
+      - write: {deps.yml: "deps:\n  follow: true\n  search_paths: [lib]\n"}
+      - run: [abicheck, dump, libmid.so, --config, deps.yml, -o, config.json]
+        files: {"{work}/config.json": {json: {sections.provenance.payload.dependency_info.nodes.1.soname: libbase.so}}}
+      - run: [abicheck, dump, libmid.so, --config, deps.yml, --no-follow-deps, -o, off.json]
+        files: {"{work}/off.json": {json: {sections.provenance.payload.dependency_info: null}}}
+
+  - id: dump-dry-run
+    title: --dry-run reports the reachable layers, writes nothing and predicts a failure
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab.so]
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --dry-run]
+        stdout: {contains: ["L1 Debug info:      DWARF", "L2 Header AST:      available", "L4 Source ABI:      not collected", "nothing written. Exit code: 0"], absent: [schema_version]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", --depth, source, --dry-run]
+        exit: 1
+        stdout: {contains: ["blocker: --depth source was requested but no --sources was given"]}
+      - run: [abicheck, dump, liblab.so, --dry-run, -o, x.json]
+        exit: 64
+        files: {"{work}/x.json": {exists: false}}
+
+  - id: dump-depth
+    title: Each --depth rung records its evidence, and an unreachable one fails
+    requires: [gcc-14, castxml, clang, make]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab.so]
+      - write:
+          src/Makefile: "lab.o: lab.c\n\tgcc-14 -DLAB_EXPERT -fPIC -I{fx}/dep -c lab.c -o lab.o\n"
+      - run: [cp, "{fx}/v1/lab.c", "{fx}/v1/lab.h", src]
+      - run: [abicheck, dump, liblab.so, -H, src/lab.h, -I, "{fx}/dep", --sources, src, --depth, binary, -o, binary.json]
+        files:
+          "{work}/binary.json":
+            json: {sections.debug.payload.from_headers: false, sections.build.payload.build_source: {exists: false}}
+      - run: [abicheck, dump, liblab.so, -H, src/lab.h, -I, "{fx}/dep", --sources, src, --depth, headers, -o, headers.json]
+        files:
+          "{work}/headers.json":
+            json: {sections.debug.payload.from_headers: true, sections.build.payload.build_source: {exists: false}}
+      - run: [abicheck, dump, liblab.so, -H, src/lab.h, -I, "{fx}/dep", --sources, src, --depth, build, -o, build.json]
+        files:
+          "{work}/build.json":
+            json:
+              sections.build.payload.build_source_pack.coverage_summary.L3_build.status: present
+              sections.build.payload.build_source.build_evidence.compile_units.0.source: lab.c
+              sections.build.payload.build_source.source_abi: {exists: false}
+      - run: [abicheck, dump, liblab.so, -H, src/lab.h, -I, "{fx}/dep", --sources, src, --depth, source, -o, source.json]
+        files:
+          "{work}/source.json":
+            json:
+              sections.build.payload.build_source_pack.coverage_summary.L4_source_abi.status: present
+              sections.build.payload.build_source.source_abi.coverage.compile_units_parsed: 1
+      - run: [abicheck, dump, liblab.so, -H, src/lab.h, -I, "{fx}/dep", --depth, build, -o, x.json]
+        exit: 1
+        stderr: {contains: ["only reached 'headers' evidence depth"]}
+        files: {"{work}/x.json": {exists: false}}
+
+  - id: dump-build-info-supplies-the-parse-context
+    title: --build-info parses the headers with the build's own flags
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab.so]
+      - write:
+          compile_commands.json: |
+            [{"directory": "{fx}/v1", "file": "lab.c",
+              "arguments": ["gcc-14", "-std=gnu17", "-DLAB_EXPERT", "-fPIC", "-I{fx}/dep", "-c", "lab.c", "-o", "lab.o"]}]
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", --build-info, compile_commands.json, -o, s.json]
+        files:
+          "{work}/s.json":
+            json:
+              sections.debug.payload.parsed_with_build_context: true
+              sections.debug.payload.ast_resolved_standard: gnu17
+              sections.build.payload.build_source.build_evidence.compile_units.0.standard: gnu17
+      - run: [python3, "{fx}/decls.py", s.json]
+        stdout: {contains: [function lab_expert]}
+
+  - id: dump-debug-info
+    title: A detached debug file restores types to a stripped library, a foreign one is refused
+    requires: [gcc-14, objcopy, strip]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,--build-id", "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,--build-id", "-I{fx}/dep", "{fx}/v2/lab.c", -o, other.so]
+      - run: [objcopy, --only-keep-debug, liblab.so, liblab.debug]
+      - run: [objcopy, --only-keep-debug, other.so, other.debug]
+      - run: [strip, --strip-debug, liblab.so]
+      - run: [abicheck, dump, liblab.so, -o, bare.json]
+        files: {"{work}/bare.json": {json: {sections.types.payload.types: []}}}
+      - run: [abicheck, dump, liblab.so, --debug-info, liblab.debug, -o, typed.json]
+        files: {"{work}/typed.json": {json: {sections.types.payload.types.0.name: lab_conf}}}
+      - run: [abicheck, dump, liblab.so, --debug-info, other.debug, -o, foreign.json]
+        stderr: {contains: ["does not match liblab.so"]}
+        files: {"{work}/foreign.json": {json: {sections.types.payload.types: []}}}
+
+  - id: dump-manifest
+    title: A dump manifest merges translation units that need different include paths
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -shared, -fPIC, "-I{fx}/manifest/shared", "-I{fx}/manifest/v1", "{fx}/manifest/lib.c", -o, libman1.so]
+      - run: [gcc-14, -shared, -fPIC, "-I{fx}/manifest/shared", "-I{fx}/manifest/v2", "{fx}/manifest/lib.c", -o, libman2.so]
+      - run: [abicheck, dump, libman1.so, --dump-manifest, "{fx}/manifest/v1/abi.yml", -o, s.json]
+      - run: [python3, "{fx}/decls.py", s.json]
+        stdout: {contains: [function man_open, function man_close, typedef b_t]}
+      - run: [abicheck, dump, libman1.so, --dump-manifest, "{fx}/manifest/v1/abi.yml", -H, "{fx}/manifest/shared/a.h"]
+        exit: 64
+        stderr: {contains: [mutually exclusive]}
+      - run: [abicheck, compare, libman1.so, libman2.so, --dump-manifest, "old={fx}/manifest/v1/abi.yml", --dump-manifest, "new={fx}/manifest/v2/abi.yml", -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {verdict: BREAKING}, findings: [{kind: typedef_base_changed, symbol: b_t}]}}
+
+  - id: dump-provenance
+    title: Provenance stamps are stored, and the commit is read from the checkout unless disabled
+    requires: [gcc-14, git]
+    steps:
+      - write: {repo/lab.c: "int lab(int a) { return a; }\n"}
+      - run: [git, init, -q, repo]
+      - run: [git, -C, repo, add, lab.c]
+      - run: [git, -C, repo, -c, user.name=lab, -c, user.email=lab@example.invalid, -c, commit.gpgsign=false, commit, -qm, one]
+      - run: [gcc-14, -shared, -fPIC, repo/lab.c, -o, repo/lab.so]
+      - run: [abicheck, dump, lab.so, --provenance, git-tag=v1.2.3, --provenance, build-id=ci-7, -o, "{work}/auto.json"]
+        cwd: "{work}/repo"
+        files:
+          "{work}/auto.json":
+            json:
+              sections.provenance.payload.git_tag: v1.2.3
+              sections.binary.payload.build_id: ci-7
+              sections.provenance.payload.git_commit: {matches: "^[0-9a-f]{40}$"}
+      - run: [abicheck, dump, lab.so, --provenance, git=off, -o, "{work}/off.json"]
+        cwd: "{work}/repo"
+        files: {"{work}/off.json": {json: {sections.provenance.payload.git_commit: null}}}
+      - run: [abicheck, dump, lab.so, --provenance, colour=red]
+        cwd: "{work}/repo"
+        exit: 64
+
+  - id: dump-config-and-set
+    title: --config sets the parse context, --set overrides one key and refuses a key that has a flag
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-I{fx}/dep", "{fx}/v1/lab.c", -o, liblab.so]
+      - write: {lab.yml: "compile:\n  include_dirs: ['{fx}/dep']\n  defines: [LAB_EXPERT]\n"}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", --config, lab.yml, -o, config.json]
+        files: {"{work}/config.json": {json: {sections.debug.payload.ast_resolved_standard: gnu11}}}
+      - run: [python3, "{fx}/decls.py", config.json]
+        stdout: {contains: [function lab_expert]}
+      - run: [abicheck, dump, liblab.so, -H, "{fx}/v1/lab.h", --config, lab.yml, --set, compile.std=c99, -o, set.json]
+        files: {"{work}/set.json": {json: {sections.debug.payload.ast_resolved_standard: c99, sections.debug.payload.ast_compile_args: {contains: -DLAB_EXPERT}}}}
+      - run: [abicheck, dump, liblab.so, --set, debug.info=x]
+        exit: 64
+        stderr: {contains: ["use --debug-info instead"]}
+
+  - id: dump-headers-only
+    title: Without a library, dump records the header surface alone
+    requires: [castxml]
+    steps:
+      - run: [abicheck, dump, -H, "{fx}/v1/lab.h", -I, "{fx}/dep", -o, old.json]
+        files: {"{work}/old.json": {json: {sections.layout.payload.header_only: true}}}
+      - run: [abicheck, dump, -H, "{fx}/v2/lab.h", -I, "{fx}/dep", -o, new.json]
+      - run: [abicheck, compare, old.json, new.json, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: type_size_changed, symbol: lab_conf}]}}

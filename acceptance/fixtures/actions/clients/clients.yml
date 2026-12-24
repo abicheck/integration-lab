@@ -1,0 +1,9 @@
+config: sdk.yml
+clients:
+  gcc:
+    baseline: ../build/clients.zip
+    baseline-member: gcc.bundlefacts.zip
+  clang:
+    baseline: ../build/clients.zip
+    baseline-member: clang.bundlefacts.zip
+    profile-map: {castxml: clang}

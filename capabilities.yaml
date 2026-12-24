@@ -85,6 +85,7 @@ dimensions:
 capabilities:
 - id: math-source-gate
   status: covered
+  usecases: [UC-TC-bazel-build-evidence]
   gating: true
   workflow: abi-scan.yml
   job: scan
@@ -622,7 +623,8 @@ capabilities:
     toolchain: gcc14-cxx17
     scope: detection_correctness
     target_shape: elf_dso
-  note: 'A public macro value change: invisible at headers depth, an API_BREAK at source depth.
+  note: 'A changed inline body: invisible at headers depth, inline_body_changed at source depth;
+    and a public macro value change, an API_BREAK at both.
     Gates the compare-side assurance (status, fact_set_comparability, l3_context_status) so
     a silent L4-to-L2 fallback fails even when the verdict is still correct.'
 - id: producer-compiler-attribution
@@ -796,3 +798,28 @@ capabilities:
     build system, cell by cell. check_scenario_parity.py requires the Bazel reference to have reported
     every declared cell: these fixtures are shaped to match Bazel, so a cell missing there would be ''parity''
     between two imitations.'
+- id: scanner-pin-change-detection
+  status: covered
+  gating: false
+  workflow: abi-scan.yml
+  job: pin
+  dimensions:
+    evidence_depth: n/a
+    header_frontend: n/a
+    toolchain: n/a
+    scope: baseline_lifecycle
+    target_shape: n/a
+  note: Decides whether a pull request moves the scanner pin.
+- id: scanner-pin-change-recapture
+  status: covered
+  gating: false
+  workflow: abi-scan.yml
+  job: recapture
+  dimensions:
+    evidence_depth: n/a
+    header_frontend: n/a
+    toolchain: n/a
+    scope: baseline_lifecycle
+    target_shape: n/a
+  note: Captures the base commit again with the new scanner, because snapshots from two scanner versions
+    are not comparable. The gate then still compares with the base commit's own ABI.

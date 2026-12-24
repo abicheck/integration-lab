@@ -86,7 +86,7 @@ jobs:
 
       - name: Install abicheck
         id: install_abicheck
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@99839901d702137d2954ed18ba25f8ef468ba9ed"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       # abicheck's own snapshot cache (snapshot_cache.py) is keyed on
       # binary content + header content + relevant flags, and lives under
@@ -136,7 +136,7 @@ jobs:
             "abicheck_dump_warm_ms": ${{ steps.warm_dump.outputs.ms || 'null' }},
             "run_id": "${{ github.run_id }}",
             "sha": "${{ github.sha }}",
-            "scanner_sha": "99839901d702137d2954ed18ba25f8ef468ba9ed"
+            "scanner_sha": "49e8d4a131c29dd286acf2baf221b9ca4558470b"
           }
           JSON
           python3 scripts/render_performance_summary.py \
@@ -184,7 +184,7 @@ jobs:
 
       - name: Install abicheck (pinned, same commit the `benchmark` job above uses)
         id: install_abicheck
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@99839901d702137d2954ed18ba25f8ef468ba9ed"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       # One cold build + one cold `abicheck dump` per profile, timed the
       # same way the `benchmark` job's own cold Bazel build/dump steps
@@ -221,7 +221,7 @@ jobs:
           echo "build_ms=$(( (build_end_ns - build_start_ns) / 1000000 ))" >> "$GITHUB_OUTPUT"
 
           staged="abicheck-build-$PROFILE_ID"
-          library="$staged/$(python3 -c "import json; print(json.load(open('$staged/build-output.json'))['targets']['math']['path'])")"
+          library="$staged/$(python3 -c "import json; print(json.load(open('$staged/lab-build-output.json'))['targets']['math']['path'])")"
           dump_start_ns=$(date +%s%N)
           ABICHECK_AST_FRONTEND=clang abicheck dump "$library" \
             --header "$staged/headers/include/abicheck_lab/math.h" \
@@ -243,7 +243,7 @@ jobs:
           echo "build_ms=$(( (build_end_ns - build_start_ns) / 1000000 ))" >> "$GITHUB_OUTPUT"
 
           staged="abicheck-build-$PROFILE_ID"
-          library="$staged/$(python3 -c "import json; print(json.load(open('$staged/build-output.json'))['targets']['math']['path'])")"
+          library="$staged/$(python3 -c "import json; print(json.load(open('$staged/lab-build-output.json'))['targets']['math']['path'])")"
           dump_start_ns=$(date +%s%N)
           ABICHECK_AST_FRONTEND=clang abicheck dump "$library" \
             --header "$staged/headers/include/abicheck_lab/math.h" \
@@ -260,7 +260,7 @@ jobs:
           {
             "run_id": "${{ github.run_id }}",
             "sha": "${{ github.sha }}",
-            "scanner_sha": "99839901d702137d2954ed18ba25f8ef468ba9ed",
+            "scanner_sha": "49e8d4a131c29dd286acf2baf221b9ca4558470b",
             "profiles": [
               {
                 "profile_id": "linux-x86_64-gcc14-cxx17-cmake-ninja",

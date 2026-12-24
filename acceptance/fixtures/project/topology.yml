@@ -1,0 +1,33 @@
+targets:
+  libcore:
+    binary_pattern: artifacts/libcore.so*
+    public_headers: [headers/libcore]
+    bundle: sdk
+    checks:
+      - {channel: main, depth: headers}
+  libgpu:
+    binary_pattern: artifacts/libgpu.so*
+    public_headers: [headers/libgpu]
+    bundle: sdk
+    checks:
+      - {channel: none, depth: headers, required: false}
+bundles:
+  sdk:
+    targets: [libcore, libgpu]
+    checks:
+      - {channel: main, depth: binary, profiles: [gcc]}
+profiles:
+  gcc:
+    os: linux
+    compile:
+      binding: gcc14
+      compiler_family: gcc
+      compiler_version: ">=14,<15"
+      standard: gnu++17
+      abi_macros: {LAB_ABI: "2"}
+  clang: {os: linux}
+baseline:
+  channels:
+    main: {source: actions-cache, key_prefix: lab-main}
+aggregate:
+  gate: {missing_required: fail, unexpected_target: fail}

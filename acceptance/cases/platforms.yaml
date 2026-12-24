@@ -1,0 +1,136 @@
+group: platforms
+description: PE/COFF built with MinGW on Linux, and native DLLs and dylibs on their own hosts.
+cases:
+  - id: dll-export-and-layout
+    title: A DLL that loses an export or changes a public struct is BREAKING
+    usecases: [UC-PLAT-windows-pe]
+    requires: [x86_64-w64-mingw32-gcc, castxml]
+    steps:
+      - run: [x86_64-w64-mingw32-gcc, -g, -shared, "{fx}/shape.c", -o, v1.dll]
+      - run: [x86_64-w64-mingw32-gcc, -g, -shared, -DNO_SCALE, "{fx}/shape.c", -o, removed.dll]
+      - run: [x86_64-w64-mingw32-gcc, -g, -shared, -DWIDER, "{fx}/shape.c", -o, wider.dll]
+      - run: [abicheck, compare, v1.dll, removed.dll, -o, json=removed.json]
+        exit: 4
+        files:
+          "{work}/removed.json": {findings: [{kind: func_removed, symbol: shape_scale}]}
+      - run: [abicheck, compare, v1.dll, wider.dll, -H, "old={fx}/shape_v1.h", -H, "new={fx}/shape_v2.h", -o, json=layout.json]
+        exit: 4
+        files:
+          "{work}/layout.json":
+            findings:
+              - {kind: type_size_changed, symbol: shape, old_value: "64", new_value: "96"}
+              - {kind: type_field_offset_changed, symbol: shape}
+      # MinGW debug info is not read from a DLL: without headers the change stays unseen, and says so.
+      - run: [abicheck, compare, v1.dll, wider.dll, -o, json=blind.json]
+        exit: 1
+        files:
+          "{work}/blind.json": {json: {verdict: UNCONFIRMED}}
+
+  - id: dll-ordinal-retargeted
+    title: Swapped .def ordinals break only a program that imports by number
+    usecases: [UC-PLAT-windows-pe, UC-WF-appcompat]
+    requires: [x86_64-w64-mingw32-gcc, x86_64-w64-mingw32-dlltool, castxml]
+    steps:
+      - write: {v1/.keep: "", v2/.keep: ""}
+      - run: [x86_64-w64-mingw32-gcc, -g, -shared, "{fx}/shape.c", "{fx}/ord_v1.def", -o, v1/shape.dll]
+      - run: [x86_64-w64-mingw32-gcc, -g, -shared, "{fx}/shape.c", "{fx}/ord_v2.def", -o, v2/shape.dll]
+      - run: [x86_64-w64-mingw32-dlltool, -d, "{fx}/ord_import.def", -l, libbyordinal.a]
+      - run: [x86_64-w64-mingw32-gcc, "{fx}/app.c", libbyordinal.a, -o, by_ordinal.exe]
+      - run: [x86_64-w64-mingw32-gcc, "{fx}/app.c", v1/shape.dll, -o, by_name.exe]
+      - run: [abicheck, compare, v1/shape.dll, v2/shape.dll, -H, "{fx}/shape_v1.h", --used-by, by_ordinal.exe, --used-by, by_name.exe, -o, json=r.json]
+        files:
+          "{work}/r.json":
+            findings: [{kind: pe_ordinal_retargeted, symbol: "ordinal:1", old_value: shape_area, new_value: shape_scale}]
+            json: {verdict: NO_CHANGE, used_by.0.verdict: BREAKING, used_by.1.verdict: {in: [NO_CHANGE, COMPATIBLE]}}
+
+  - id: dll-hardening
+    title: A DLL linked without ASLR and DEP is a risk
+    usecases: [UC-PLAT-windows-pe]
+    requires: [x86_64-w64-mingw32-gcc, castxml]
+    steps:
+      - run: [x86_64-w64-mingw32-gcc, -g, -shared, "-Wl,--nxcompat,--dynamicbase", "{fx}/shape.c", -o, hard.dll]
+      - run: [x86_64-w64-mingw32-gcc, -g, -shared, "-Wl,--disable-nxcompat,--disable-dynamicbase", "{fx}/shape.c", -o, soft.dll]
+      - run: [abicheck, compare, hard.dll, soft.dll, -H, "{fx}/shape_v1.h", -o, json=r.json]
+        files:
+          "{work}/r.json":
+            json: {verdict: COMPATIBLE_WITH_RISK}
+            findings: [{kind: pe_hardening_weakened, description: {contains: NX_COMPAT}}]
+
+  - id: windows-native-dll
+    title: On Windows, a DLL that loses an export is BREAKING and the same build is not
+    usecases: [UC-PLAT-windows-pe]
+    platforms: [windows]
+    requires: [gcc]
+    steps:
+      - run: [gcc, -g, -shared, "{fx}/shape.c", -o, v1.dll]
+      - run: [gcc, -g, -shared, -DNO_SCALE, "{fx}/shape.c", -o, v2.dll]
+      - run: [abicheck, compare, v1.dll, v2.dll, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings: [{kind: func_removed, symbol: shape_scale}]
+      - run: [abicheck, compare, v1.dll, v1.dll, -o, json=same.json]
+        files:
+          "{work}/same.json": {json: {verdict: NO_CHANGE}}
+
+  - id: windows-native-app
+    title: On Windows, the program importing the removed export is the one reported broken
+    usecases: [UC-PLAT-windows-pe, UC-WF-appcompat]
+    platforms: [windows]
+    requires: [gcc]
+    steps:
+      - write: {v1/.keep: "", v2/.keep: ""}
+      - run: [gcc, -g, -shared, "{fx}/shape.c", -o, v1/shape.dll]
+      - run: [gcc, -g, -shared, -DNO_SCALE, "{fx}/shape.c", -o, v2/shape.dll]
+      - run: [gcc, "{fx}/app.c", v1/shape.dll, -o, area.exe]
+      - run: [gcc, -DUSE_SCALE, "{fx}/app.c", v1/shape.dll, -o, scale.exe]
+      - run: [abicheck, compare, v1/shape.dll, v2/shape.dll, --used-by, area.exe, --used-by, scale.exe, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json:
+              used_by.0.missing_symbols: []
+              used_by.1.missing_symbols: [shape_scale]
+              used_by.1.verdict: BREAKING
+
+  - id: macos-native-dylib
+    title: On macOS, a dylib that loses an export or changes a public struct is BREAKING
+    usecases: [UC-PLAT-macos-macho]
+    platforms: [macos]
+    requires: [clang]
+    steps:
+      - run: [clang, -g, -dynamiclib, -install_name, "@rpath/libshape.dylib", "{fx}/shape.c", -o, v1.dylib]
+      - run: [clang, -g, -dynamiclib, -install_name, "@rpath/libshape.dylib", -DNO_SCALE, "{fx}/shape.c", -o, removed.dylib]
+      - run: [clang, -g, -dynamiclib, -install_name, "@rpath/libshape.dylib", -DWIDER, "{fx}/shape.c", -o, wider.dylib]
+      - run: [abicheck, compare, v1.dylib, removed.dylib, -o, json=removed.json]
+        exit: 4
+        files:
+          "{work}/removed.json": {findings: [{kind: func_removed, symbol: {contains: shape_scale}}]}
+      - run: [abicheck, compare, v1.dylib, v1.dylib, -o, json=same.json]
+        files:
+          "{work}/same.json": {json: {verdict: NO_CHANGE}}
+      # Debug info is never read from Mach-O, so layout needs the headers.
+      - run: [abicheck, compare, v1.dylib, wider.dylib, -H, "old={fx}/shape_v1.h", -H, "new={fx}/shape_v2.h", -o, json=layout.json]
+        exit: 4
+        files:
+          "{work}/layout.json": {findings: [{kind: type_size_changed, symbol: shape}]}
+
+  - id: macos-install-name-and-compat-version
+    title: On macOS, a changed install name is reported and a lowered compatibility version is BREAKING
+    usecases: [UC-PLAT-macos-macho]
+    platforms: [macos]
+    requires: [clang]
+    steps:
+      - run: [clang, -g, -dynamiclib, -install_name, "@rpath/libshape.2.dylib", -compatibility_version, "2.0", -current_version, "2.0", "{fx}/shape.c", -o, v1.dylib]
+      - run: [clang, -g, -dynamiclib, -install_name, "@rpath/libshape.3.dylib", -compatibility_version, "2.0", -current_version, "2.0", "{fx}/shape.c", -o, renamed.dylib]
+      # dyld refuses a library whose compatibility version is below the one the client recorded.
+      - run: [clang, -g, -dynamiclib, -install_name, "@rpath/libshape.2.dylib", -compatibility_version, "1.0", -current_version, "2.0", "{fx}/shape.c", -o, lowered.dylib]
+      - run: [abicheck, compare, v1.dylib, renamed.dylib, -H, "{fx}/shape_v1.h", -o, json=renamed.json]
+        files:
+          "{work}/renamed.json":
+            findings: [{kind: soname_changed, symbol: LC_ID_DYLIB, new_value: "@rpath/libshape.3.dylib"}]
+      - run: [abicheck, compare, v1.dylib, lowered.dylib, -H, "{fx}/shape_v1.h", -o, json=lowered.json]
+        exit: 4
+        files:
+          "{work}/lowered.json": {findings: [{kind: compat_version_changed, symbol: compat_version}]}

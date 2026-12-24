@@ -1490,3 +1490,66 @@ plus that one fix, so `generation` stays 2.
 basename (`libcore.so`), and `compare DIR DIR` pairs by file name, so no
 member paired. #1893 stages each member under its target id. Fact
 extraction is unchanged, so `generation` stays 2.
+
+## 2026-11-08: pin bump to `6b3fc3f8` — fork-PR comments (abicheck#1945)
+
+Both pins move `99839901` → `6b3fc3f8`, baseline generation 2 → 3 (the range
+carries clang-layout and ADR-062 D19 storage fact changes, so every
+accepted-main cache key is re-namespaced `-g3-`).
+
+What the lab now exercises from abicheck#1945:
+
+- `abi-scan.yml`'s gate step sets `pr-comment-via: auto`. A same-repository
+  PR still posts the sticky comment directly; a fork's or Dependabot's
+  read-only run uploads `abicheck-pr-report` instead of hitting a 403.
+- `abi-report-pr.yml` is the trusted `workflow_run` publisher: one call to
+  upstream `report-pr.yml` with `expect-workflow: abi-scan.yml` and the
+  gate's `fail-on-breaking`/`fail-on-api-break` mirrored for rendering.
+  `tests/test_fork_pr_reporting.py` keeps producer and publisher in step.
+
+Not yet proven end to end: `workflow_run` only fires from the default
+branch, so the publisher's first real run is the first fork PR after merge.
+
+## 2026-12-23: whole-surface acceptance suite — defects found at `49e8d4a1`
+
+Each defect with a case keeps the correct expectation and is marked `gap:` in
+`acceptance/cases/`; the case fails once upstream fixes it, so the marker
+cannot go stale.
+
+| Defect | Evidence |
+|---|---|
+| `actions/report` cannot be loaded: its `source-run-id` and `source-run-attempt` descriptions contain `${{ github.event… }}`, which GitHub evaluates and rejects | `Unrecognized named-value: 'github'` at `actions/report/action.yml` lines 119 and 131. `report-pr.yml` uses the same Action |
+| `actions/aggregate` fails with its default `manifest-path`: `run.sh` enters `reports-dir` before it resolves the relative path | `action-surface.yml`, `baseline-lifecycle`, passes an absolute path |
+| The snapshot cache ignores the `.pyi` next to a binary, so a changed stub is reported as `NO_CHANGE`, exit 0 | `python/python-stub-change-with-warm-cache` (first seen 2026-11-01) |
+| For an extension built with `-g`, a `.pyi` stub does not demote internal native changes | `python/python-stub-scopes-out-native-churn` |
+| A trailing `# comment` in a `consumers.required_symbols` `@FILE` becomes part of the symbol name | `consumers/plugin-host-file-trailing-comment` |
+| `--used-by` on a file that is not a binary exits 1, not the documented 64 | `consumers/unreadable-consumer-is-a-usage-error` |
+| `sysroot: /` walks the whole filesystem, including `/proc`, and does not finish | Seen locally; `action-surface.yml` uses a small sysroot |
+| `mode: deps-compare` fails the step even with `fail-on-breaking: false` | `action-surface.yml`, `dependencies` |
+| With headers and DWARF, one renamed field is reported twice, as `Config` and `lab::Config` | `reports/one-rename-is-one-finding` |
+| The HTML headline counts 24 exported symbols for a library with 14 | `reports/html-counts-real-exports` |
+| `suppression.strict` and `require_justification` refusals exit 1; a malformed suppression file exits 64 | `policy/refused-suppressions-exit-64` |
+| With `acknowledgments.breaks: accept` the run exits 0 but the finding keeps `gate_contribution: 4` | `policy/accepted-break-contributes-nothing` |
+| `--contract all` with headers reports no change for a private struct that grew and that an exported function uses; without headers the same pair exits 4 | `contract/contract-all-reports-a-private-layout-change` |
+| Release JUnit and SARIF omit `bundle_*` findings: exit 4, but JUnit says `failures="0"` | `release/release-cross-library-break-reaches-junit-and-sarif` |
+| `bundle_provider_changed` disappears once headers are given | `release/release-symbol-moved-to-a-sibling-with-headers` |
+| `bundle_intra_dep_signature_unverified` says neither side has DWARF for libraries built with `-g` | `release/release-dwarf-proves-an-unchanged-import` |
+| An unmatched library's exports are left out of the old surface, yet coverage is called complete | `release/release-old-surface-counts-an-unmatched-library` |
+| A corrupt stored baseline exits 1, not the documented 64 | `release/release-unreadable-stored-baseline` |
+| `project history` prints a Python traceback for snapshots that are not comparable | `project/project-history-incomparable-snapshots` |
+| `deps --root R --search-path /p` looks in `R/p` but exits 64 unless `/p` also exists on the host | `deps/deps-search-path-inside-a-root` |
+| At `--depth source`, a class with a user-declared constructor or destructor that two source files include is reported as `odr_type_variant`, a false source break (exit 2) | `evidence/evidence-same-class-is-not-an-odr-variant` |
+| `compare --no-baseline` on a live library ignores `scope.dependencies`; the same audit of a snapshot honours it | `evidence/evidence-audit-honours-dependency-ownership` |
+| `sources.exclude`, `sources.public_headers` and `build.system` are validated and have no effect | `evidence/evidence-sources-exclude`, `evidence/evidence-sources-public-headers`, `evidence/evidence-build-system` |
+| `project capture-baselines` and the client matrix fail with `No module named abicheck` when it is installed with `pip install --user`: the child interpreter runs with `-I` | `acceptance.yml`, `linux`, installs it system-wide |
+| `gcc -gctf` debug information is rejected as "no .ctf section": only the illumos format number is accepted | `evidence/evidence-ctf` |
+
+Documentation that disagrees with the tool, seen while writing the cases:
+
+- `dump-compare-flags.md` says `--define` was removed and recommends
+  `--set compile.defines=…`; `--define` works and that `--set` exits 64.
+- `limitations.md` says two static archives cannot be compared; they can.
+- `config-keys-reference.md` lists `--set python.abi3_floor` and
+  `--set scope.private_headers`; `compare` refuses both.
+- `security-hardening.md` calls an executable stack a risk; it is reported as
+  compatible.

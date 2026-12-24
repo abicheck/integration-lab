@@ -27,7 +27,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Only for a PR that moves the scanner pin; see resolve-baseline/action.yml.
+  pin:
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.pin.outputs.changed }}
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: pin
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          base=$(git show "$BASE_SHA:ci/abicheck-version.yaml" | grep '^legacy_sha:')
+          head=$(grep '^legacy_sha:' ci/abicheck-version.yaml)
+          if [ "$base" = "$head" ]; then echo changed=false; else echo changed=true; fi >> "$GITHUB_OUTPUT"
+
+  recapture:
+    needs: pin
+    if: needs.pin.outputs.changed == 'true'
+    uses: ./.github/workflows/capture-baselines.yml
+    permissions:
+      contents: read
+    with:
+      source-ref: ${{ github.event.pull_request.base.sha }}
+
   scan:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     # Exposed so the `aggregate` job can build a real expected-target
     # manifest instead of `--discovered-only`: `math` is only actually
@@ -166,7 +198,7 @@ jobs:
         id: abicheck_pip
         if: steps.bazel_queries.outcome == 'success'
         continue-on-error: true
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@99839901d702137d2954ed18ba25f8ef468ba9ed"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       - name: Build combined Bazel evidence pack (targets + compile units)
         id: bazel_pack
@@ -233,7 +265,7 @@ jobs:
         id: scan
         if: steps.relevance.outputs.relevant == 'true'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -262,6 +294,11 @@ jobs:
           add-job-summary: true
           # The single sticky PR comment (native compare-mode renderer).
           pr-comment: true
+          # abicheck#1945: a same-repo PR posts directly (unchanged); a fork's
+          # or Dependabot's read-only run uploads `abicheck-pr-report`
+          # instead, and abi-report-pr.yml (workflow_run) verifies and posts
+          # it. Exactly one path per run, so never a double comment.
+          pr-comment-via: auto
 
       # Publish evidence unconditionally: a red gate is exactly when this
       # report is most useful for debugging, and this must never be
@@ -415,7 +452,7 @@ jobs:
         id: l2_castxml
         if: always() && steps.relevance.outputs.relevant == 'true'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -449,7 +486,7 @@ jobs:
         id: l2_clang
         if: always() && steps.relevance.outputs.relevant == 'true'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -630,7 +667,7 @@ jobs:
         id: l4_clang_replay
         if: always() && steps.l4_replay_bazel_pack.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -815,6 +852,10 @@ jobs:
   # strings collection step) -- there is no Bazel evidence pack or
   # source-replay machinery here, on purpose.
   scan_strings:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       # Phase 3 shared preamble -- see .github/actions/skip-check and
@@ -860,7 +901,7 @@ jobs:
         id: compare
         if: steps.build.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/strings.base.abicheck.json
@@ -921,6 +962,10 @@ jobs:
   # this validates the target-shape mechanism itself, not an additional
   # required check on :math's own ABI.
   scan_math_shared:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
@@ -961,7 +1006,7 @@ jobs:
         id: compare
         if: steps.build.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math_shared.base.abicheck.json
@@ -1162,7 +1207,7 @@ jobs:
       - name: Install abicheck (for aggregate)
         id: install_abicheck
         continue-on-error: ${{ steps.manifest.outputs.count == '0' }}
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@99839901d702137d2954ed18ba25f8ef468ba9ed"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       - name: Aggregate per-target reports (fail-closed against the declared run-plan)
         id: aggregate_run
@@ -1397,6 +1442,10 @@ jobs:
   # to the HEAD-rebuilt fallback with an explicit caveat in the job summary,
   # not a hard failure.
   consumer_scoped:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       # Phase 3 shared preamble -- see .github/actions/skip-check and
@@ -1482,7 +1531,7 @@ jobs:
         id: compare
         if: steps.build_base_consumer.outputs.available == 'true' || steps.build_head_consumer_fallback.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: >-
@@ -1559,6 +1608,10 @@ jobs:
   # compiler-*family*/standard axis this matrix covers) isn't yet folded
   # into abicheck's own extraction-context fingerprint.
   toolchain_matrix:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -1647,7 +1700,7 @@ jobs:
         id: compare
         if: steps.build.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -1706,6 +1759,10 @@ jobs:
   # whichever stage first failed instead of ever failing the job --
   # matching the review's own "skip gracefully" design for this profile.
   l4_clang_plugin:
+    # A skipped or failed recapture must not skip this job: a skipped
+    # check reads as passed. resolve-baseline fails it instead.
+    needs: recapture
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     # CodeRabbit: every step here is continue-on-error, so a hung apt-get/
     # cmake/bazel step (network stall, an infinite compile) would never
@@ -1806,7 +1863,7 @@ jobs:
           git init -q "$RUNNER_TEMP/abicheck-src"
           cd "$RUNNER_TEMP/abicheck-src"
           git remote add origin https://github.com/abicheck/abicheck.git
-          git fetch --depth 1 origin 99839901d702137d2954ed18ba25f8ef468ba9ed
+          git fetch --depth 1 origin 49e8d4a131c29dd286acf2baf221b9ca4558470b
           git sparse-checkout set --no-cone contrib/abicheck-clang-plugin
           git checkout FETCH_HEAD
 
@@ -1874,7 +1931,7 @@ jobs:
         id: install_abicheck
         if: steps.verify_facts.outcome == 'success'
         continue-on-error: true
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@99839901d702137d2954ed18ba25f8ef468ba9ed"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       # The coverage contract below cross-checks the report's own L3_build
       # counts against Bazel's structural answer, and refuses (fails closed)
@@ -1972,7 +2029,7 @@ jobs:
         id: l4_clang_plugin_compare
         if: steps.install_abicheck.outcome == 'success'
         continue-on-error: true
-        uses: abicheck/abicheck@99839901d702137d2954ed18ba25f8ef468ba9ed # abicheck/main @ 99839901
+        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main @ 6b3fc3f8
         with:
           mode: compare
           old-library: ${{ runner.temp }}/math.base.abicheck.json
@@ -1988,6 +2045,9 @@ jobs:
           output-file: abicheck-l4-clang-plugin.json
           fail-on-breaking: true
           fail-on-api-break: true
+          # The Action defaults pr-comment to true; without this the L4 leg
+          # overwrote the gate's sticky comment with its own verdict.
+          pr-comment: false
 
       # A plugin-shaped pack is not sufficient proof of an L4 check. Gate
       # successful report production on the report's own evidence so an
@@ -2235,7 +2295,7 @@ jobs:
         id: install_abicheck
         if: steps.install_clang.outcome == 'success'
         continue-on-error: true
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@99839901d702137d2954ed18ba25f8ef468ba9ed"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
 
       - name: Reuse the facts pack in this clean job
         id: reuse

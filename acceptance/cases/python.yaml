@@ -1,0 +1,217 @@
+group: python
+description: Extension modules and wheels, judged by what they import, promise and expose to Python.
+cases:
+  - id: abi3-floor
+    title: An abi3 module using a symbol newer than its floor is found, and can fail the run
+    usecases: [UC-WF-stable-abi-subset]
+    requires: [gcc-14, python3]
+    steps:
+      # PyType_GetName joined the stable ABI in 3.11.
+      - run: [python3, "{fx}/build_ext.py", ext.abi3.so, -DABI3, -DUSE_NEWER]
+      - run: [python3, "{fx}/build_ext.py", plain.abi3.so, -DABI3]
+      - write: {floor.yml: "python:\n  abi3_floor: \"3.9\"\n"}
+      - run: [abicheck, compare, ext.abi3.so, ext.abi3.so, --abi3-floor, "3.9", -o, json=flag.json]
+        files: &below_floor
+          "{work}/flag.json":
+            findings: [{kind: python_stable_abi_violation, severity: risk, description: {contains: "PyType_GetName (added 3.11)"}}]
+      - run: [abicheck, compare, ext.abi3.so, ext.abi3.so, --config, floor.yml, -o, json=flag.json]
+        files: *below_floor
+      - run: [abicheck, compare, ext.abi3.so, ext.abi3.so, --config, floor.yml, --severity-preset, strict]
+        exit: 2
+      # The flag overrides the config, and 3.11 has the symbol.
+      - run: [abicheck, compare, ext.abi3.so, ext.abi3.so, --config, floor.yml, --abi3-floor, "3.11", -o, json=ok.json]
+        files:
+          "{work}/ok.json": {json: {verdict: NO_CHANGE, changes: []}}
+      # The audit cannot be done on something that is not an extension module.
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/png.c", -o, libpng.so]
+      - run: [abicheck, compare, libpng.so, libpng.so, --abi3-floor, "3.9"]
+        exit: 7
+
+  - id: abi3-promise-broken-by-upgrade
+    title: A new build that leaves the stable ABI, or stops being abi3 or a GIL build, is a deployment risk
+    usecases: [UC-WF-stable-abi-subset]
+    requires: [gcc-14, python3]
+    steps:
+      - run: [python3, "{fx}/build_ext.py", v1/ext.abi3.so, -DABI3]
+      - run: [python3, "{fx}/build_ext.py", v2/ext.abi3.so, -DABI3, -DUSE_UNSTABLE]
+      - run: [python3, "{fx}/build_ext.py", v2/ext.cpython-313-x86_64-linux-gnu.so]
+      - run: [python3, "{fx}/build_ext.py", v3/ext.cpython-313-x86_64-linux-gnu.so, -g0]
+      - run: [python3, "{fx}/build_ext.py", v3/ext.cpython-313t-x86_64-linux-gnu.so, -g0, -DPy_GIL_DISABLED=1, "-Wl,--build-id=0x02"]
+      - run: [abicheck, compare, v1/ext.abi3.so, v2/ext.abi3.so, -o, json=unstable.json]
+        files:
+          "{work}/unstable.json":
+            findings: [{kind: python_stable_abi_violation, severity: risk, description: {contains: PyUnicode_AsUTF8}}]
+      - run: [abicheck, compare, v1/ext.abi3.so, v2/ext.cpython-313-x86_64-linux-gnu.so, -o, json=dropped.json]
+        files:
+          "{work}/dropped.json": {findings: [{kind: python_abi3_dropped, severity: risk}]}
+      # Built without debug info, which would add CPython's own struct changes.
+      # The build id keeps the two files different: headers older than 3.13
+      # ignore Py_GIL_DISABLED, and identical inputs are never UNCONFIRMED.
+      - run: [abicheck, compare, v3/ext.cpython-313-x86_64-linux-gnu.so, v3/ext.cpython-313t-x86_64-linux-gnu.so, -o, json=gil.json]
+        exit: 1
+        files:
+          "{work}/gil.json":
+            json: {verdict: UNCONFIRMED}
+            findings: [{kind: python_gil_abi_changed, severity: risk}]
+
+  - id: abi3-wheel-audit
+    title: A cp39-abi3 wheel is audited against its own tag, and a cp313 wheel against a planned floor
+    usecases: [UC-WF-stable-abi-subset, UC-WORKFLOW-single-release-audit]
+    requires: [gcc-14, python3]
+    steps:
+      - run: [python3, "{fx}/build_ext.py", ext.abi3.so, -DABI3, -DUSE_NEWER]
+      - run: [python3, "{fx}/build_ext.py", ext.cpython-313-x86_64-linux-gnu.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab_ext-1.0-cp39-abi3-manylinux_2_17_x86_64.whl, lab/ext.abi3.so=ext.abi3.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab_ext-1.0-cp313-cp313-manylinux_2_17_x86_64.whl, lab/ext.cpython-313-x86_64-linux-gnu.so=ext.cpython-313-x86_64-linux-gnu.so]
+      - run: [abicheck, compare, --no-baseline, lab_ext-1.0-cp39-abi3-manylinux_2_17_x86_64.whl, -o, json=tag.json]
+        files:
+          "{work}/tag.json":
+            json:
+              verdict: null
+              members.0.member: lab/ext.abi3.so
+              members.0.report.findings.0.kind: python_stable_abi_violation
+              members.0.report.findings.0.description: {contains: "abi3 floor 3.9: PyType_GetName (added 3.11)"}
+      - write: {policy.yml: "base_policy: strict_abi\noverrides: {python_stable_abi_violation: break}\n"}
+      - run: [abicheck, compare, --no-baseline, lab_ext-1.0-cp39-abi3-manylinux_2_17_x86_64.whl, --policy, policy.yml, --severity-preset, strict]
+        exit: 3
+      - run: [abicheck, compare, --no-baseline, lab_ext-1.0-cp313-cp313-manylinux_2_17_x86_64.whl, --abi3-floor, "3.12", -o, json=planned.json]
+        files:
+          "{work}/planned.json": {json: {members.0.report.findings.0.description: {contains: "'cpython-313' is version-specific"}}}
+
+  - id: python-signature-break
+    title: A renamed keyword, a dropped method and a def turned async break importers, seen from the .pyi stub
+    usecases: [UC-ARCH-python-api]
+    requires: [gcc-14, python3]
+    steps:
+      - run: [python3, "{fx}/build_ext.py", v1/ext.abi3.so, -DABI3]
+      - run: [python3, "{fx}/build_ext.py", v2/ext.abi3.so, -DABI3, -O1]
+      # Without a stub the binaries have nothing to say about signatures.
+      - run: [abicheck, compare, v1/ext.abi3.so, v2/ext.abi3.so, -o, json=blind.json]
+        files:
+          "{work}/blind.json": {findings_absent: [{kind: {matches: ^python_api_}}]}
+      - run: [cp, "{fx}/ext_v1.pyi", v1/ext.pyi]
+      - run: [cp, "{fx}/ext_v2.pyi", v2/ext.pyi]
+      - run: [abicheck, compare, v1/ext.abi3.so, v2/ext.abi3.so, -o, json=r.json]
+        env: {XDG_CACHE_HOME: "{work}/fresh-cache"}
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK}
+            findings:
+              - {kind: python_api_parameter_renamed, symbol: "python:ext.transform"}
+              - {kind: python_api_default_removed, symbol: "python:ext.transform"}
+              - {kind: python_api_method_removed, symbol: "python:ext.Reader.close"}
+              - {kind: python_api_callable_kind_changed, symbol: "python:ext.Reader.read"}
+
+  - id: python-stub-change-with-warm-cache
+    title: A changed .pyi stub is read again even when the binary beside it is byte-identical
+    usecases: []
+    requires: [gcc-14, python3]
+    gap: "The whole-snapshot cache is keyed on the binary and ignores its sibling .pyi, so the second dump returns the first build's Python API and a real signature break compares as NO_CHANGE (exit 0)."
+    steps:
+      - run: [python3, "{fx}/build_ext.py", v1/ext.abi3.so, -DABI3]
+      - write: {v2/.keep: ""}
+      - run: [cp, v1/ext.abi3.so, v2/ext.abi3.so]
+      - run: [cp, "{fx}/ext_v1.pyi", v1/ext.pyi]
+      - run: [cp, "{fx}/ext_v2.pyi", v2/ext.pyi]
+      - run: [abicheck, dump, v1/ext.abi3.so, -o, v1.json]
+      - run: [abicheck, dump, v2/ext.abi3.so, -o, v2.json]
+      - run: [abicheck, compare, v1.json, v2.json, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json": {findings: [{kind: python_api_parameter_renamed}]}
+
+  - id: python-stub-scopes-out-native-churn
+    title: With a .pyi stub, a removed internal helper and a resized internal struct do not break importers
+    usecases: []
+    requires: [gcc-14, python3]
+    gap: "docs/use/python-extensions.md says a recovered .pyi demotes native churn of a -g extension to out_of_surface (reason off-python-surface). With -g and no headers it does not: the DWARF surface is taken for a public C-header surface, so internal changes report BREAKING (exit 4). The same pair without -g is demoted."
+    steps:
+      - run: [python3, "{fx}/build_ext.py", v1/ext.abi3.so, -DABI3, -DHELPER=1]
+      - run: [python3, "{fx}/build_ext.py", v2/ext.abi3.so, -DABI3, -DHELPER=2]
+      - run: [cp, "{fx}/ext_v1.pyi", v1/ext.pyi]
+      - run: [cp, "{fx}/ext_v1.pyi", v2/ext.pyi]
+      - run: [abicheck, compare, v1/ext.abi3.so, v2/ext.abi3.so, -o, json=r.json]
+        files:
+          "{work}/r.json":
+            json: {surface_scope.out_of_surface_changes: {matches: "internal_helper.*off-python-surface"}}
+            findings_absent: [{severity: breaking}]
+
+  - id: vendored-library-hash
+    title: A vendored library is paired across rebuilds despite its content hash, and its break is still found
+    usecases: [UC-WF-wheel-vendored]
+    requires: [gcc-14, python3]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,libpng16-0a1b2c3d.so.16", "{fx}/png.c", -o, v1.so]
+      - run: [gcc-14, -g, -O1, -shared, -fPIC, "-Wl,-soname,libpng16-9f8e7d6c.so.16", "{fx}/png.c", -o, rebuilt.so]
+      - run: [gcc-14, -g, -shared, -fPIC, -DV2, "-Wl,-soname,libpng16-9f8e7d6c.so.16", "{fx}/png.c", -o, broken.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-1.0-cp313-cp313-manylinux_2_17_x86_64.whl, lab.libs/libpng16-0a1b2c3d.so.16=v1.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-1.1-cp313-cp313-manylinux_2_17_x86_64.whl, lab.libs/libpng16-9f8e7d6c.so.16=rebuilt.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-1.2-cp313-cp313-manylinux_2_17_x86_64.whl, lab.libs/libpng16-9f8e7d6c.so.16=broken.so]
+      - run: [abicheck, compare, lab-1.0-cp313-cp313-manylinux_2_17_x86_64.whl, lab-1.1-cp313-cp313-manylinux_2_17_x86_64.whl, -o, json=same.json]
+        files:
+          "{work}/same.json": {json: {verdict: NO_CHANGE, libraries: {len: 1}, unmatched_old: [], unmatched_new: []}}
+      - run: [abicheck, compare, lab-1.0-cp313-cp313-manylinux_2_17_x86_64.whl, lab-1.2-cp313-cp313-manylinux_2_17_x86_64.whl, -o, json=members/]
+        exit: 4
+        files:
+          "{work}/members/libpng16-0a1b2c3d.so.json":
+            findings: [{kind: func_removed, symbol: png_close}]
+            findings_absent: [{kind: soname_changed}]
+
+  - id: wheel-tag-claims
+    title: A wheel whose binary needs more than its platform tag promises is BREAKING
+    usecases: [UC-TC-wheel-deployment-claims, UC-TC-glibc-floor]
+    requires: [gcc-14, python3]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, '-DNODE="GLIBC_2.2.5"', "{fx}/need_glibc.c", -o, old.so]
+      - run: [gcc-14, -g, -shared, -fPIC, '-DNODE="GLIBC_2.14"', "{fx}/need_glibc.c", -o, new.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-1.0-cp313-cp313-manylinux_2_12_x86_64.whl, lab/libcopy.so=old.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-2.0-cp313-cp313-manylinux_2_12_x86_64.whl, lab/libcopy.so=new.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-2.0-cp313-cp313-manylinux_2_17_x86_64.whl, lab/libcopy.so=new.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-2.0-cp313-cp313-manylinux_2_17_aarch64.whl, lab/libcopy.so=new.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-2.0-cp313-cp313-musllinux_1_2_x86_64.whl, lab/libcopy.so=new.so]
+      - run: [abicheck, compare, lab-1.0-cp313-cp313-manylinux_2_12_x86_64.whl, lab-2.0-cp313-cp313-manylinux_2_17_x86_64.whl, -o, json=honest/]
+        files:
+          "{work}/honest/libcopy.json": {json: {verdict: COMPATIBLE}}
+      - run: [abicheck, compare, lab-1.0-cp313-cp313-manylinux_2_12_x86_64.whl, lab-2.0-cp313-cp313-manylinux_2_12_x86_64.whl, -o, json=glibc/]
+        exit: 4
+        files:
+          "{work}/glibc/libcopy.json": {findings: [{kind: platform_baseline_floor_raised, old_value: GLIBC_2.12, new_value: GLIBC_2.14}]}
+      - run: [abicheck, compare, lab-1.0-cp313-cp313-manylinux_2_12_x86_64.whl, lab-2.0-cp313-cp313-manylinux_2_17_aarch64.whl, -o, json=arch/]
+        exit: 4
+        files:
+          "{work}/arch/libcopy.json": {findings: [{kind: wheel_tag_architecture_mismatch, old_value: aarch64, new_value: EM_X86_64}]}
+      - run: [abicheck, compare, lab-1.0-cp313-cp313-manylinux_2_12_x86_64.whl, lab-2.0-cp313-cp313-musllinux_1_2_x86_64.whl, -o, json=musl/]
+        exit: 4
+        files:
+          "{work}/musl/libcopy.json": {findings: [{kind: musllinux_glibc_dependency_detected}]}
+
+  - id: numpy-capi-target
+    title: Compiling for a newer NumPy C API is checked against the numpy requirement the wheel declares
+    usecases: [UC-TC-numpy-capi-envelope]
+    note: Needs numpy >= 2.1 in python3 for its headers.
+    requires: [gcc-14, python3]
+    steps:
+      - run: [python3, "{fx}/build_ext.py", plain/ext.so]
+      - run: [python3, "{fx}/build_ext.py", v1/ext.so, -DUSE_NUMPY, -DNPY_TARGET_VERSION=NPY_1_25_API_VERSION]
+      - run: [python3, "{fx}/build_ext.py", v2/ext.so, -DUSE_NUMPY, -DNPY_TARGET_VERSION=NPY_2_1_API_VERSION]
+      - run: [abicheck, compare, plain/ext.so, v1/ext.so, -o, json=added.json]
+        files:
+          "{work}/added.json": {findings: [{kind: numpy_capi_consumption_added, severity: risk}]}
+      - run: [python3, "{fx}/make_wheel.py", ., lab-1.0-cp313-cp313-linux_x86_64.whl, --requires, "numpy>=1.25", lab/ext.so=v1/ext.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-2.0-cp313-cp313-linux_x86_64.whl, --requires, "numpy>=1.25", lab/ext.so=v2/ext.so]
+      - run: [python3, "{fx}/make_wheel.py", ., lab-2.1-cp313-cp313-linux_x86_64.whl, --requires, "numpy>=2.1", lab/ext.so=v2/ext.so]
+      - run: [abicheck, compare, lab-1.0-cp313-cp313-linux_x86_64.whl, lab-2.0-cp313-cp313-linux_x86_64.whl, -o, json=stale/]
+        exit: 4
+        files:
+          "{work}/stale/ext.json":
+            findings:
+              - {kind: numpy_target_floor_raised, old_value: "1.25", new_value: "2.1"}
+              - {kind: numpy_metadata_understates_required_version, old_value: ">=1.25", new_value: "2.1"}
+              - {kind: numpy_abi_major_incompatible, severity: breaking}
+      - run: [abicheck, compare, lab-1.0-cp313-cp313-linux_x86_64.whl, lab-2.1-cp313-cp313-linux_x86_64.whl, -o, json=fixed/]
+        files:
+          "{work}/fixed/ext.json":
+            json: {verdict: COMPATIBLE_WITH_RISK}
+            findings: [{kind: numpy_target_floor_raised}]
+            findings_absent: [{kind: numpy_metadata_understates_required_version}, {kind: numpy_abi_major_incompatible}]

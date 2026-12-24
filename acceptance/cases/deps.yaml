@@ -1,0 +1,128 @@
+group: deps
+description: Dependency stacks. Loader resolution inside a synthetic sysroot, stack comparison of two roots, dependency walks in dump and compare.
+cases:
+  - id: deps-tree-resolves-a-sysroot
+    title: deps tree follows DT_NEEDED inside a root and fails when a library or an imported symbol is missing
+    usecases: [UC-WF-stack-deps]
+    requires: [gcc-14]
+    steps:
+      - run: &roots [bash, -ec, 'for v in base added dropped unused missing; do bash "$0" $v $v; done; bash "$0" opt base opt/lab', "{fx}/sysroot.sh"]
+      - run: [abicheck, deps, tree, base/usr/bin/app, --root, base, -o, json=ok.json, -o, markdown=ok.md, -o, html=ok.html]
+        files:
+          "{work}/ok.json": {json: {verdict.loadability: pass, baseline_graph.node_count: 3, baseline_graph.nodes.2.soname: libleaf.so.1, baseline_graph.nodes.2.depth: 2, bindings_summary.resolved_ok: 3}}
+          "{work}/ok.md": {contains: ["└── `libleaf.so.1` (default)"]}
+          "{work}/ok.html": {contains: ["<html", libleaf.so.1]}
+      - run: [abicheck, deps, tree, missing/usr/bin/app, --root, missing, -o, json=missing.json, -o, markdown=-]
+        exit: 1
+        stdout: {contains: ["`libmid.so.1` needs `libleaf.so.1` — **NOT FOUND**"]}
+        files: {"{work}/missing.json": {json: {verdict.loadability: fail, unresolved_libraries.0.soname: libleaf.so.1, missing_symbols: {len: 2}}}}
+      # Every library resolves here; one imported function does not.
+      - run: [abicheck, deps, tree, dropped/usr/bin/app, --root, dropped, -o, json=dropped.json]
+        exit: 1
+        files: {"{work}/dropped.json": {json: {unresolved_libraries: {exists: false}, missing_symbols: {len: 1}, missing_symbols.0.symbol: leaf_b}}}
+
+  - id: deps-tree-search-order
+    title: A library outside the default directories resolves only through --search-path or LD_LIBRARY_PATH, and the report says which
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/sysroot.sh", opt, base, opt/lab]
+      - run: [abicheck, deps, tree, opt/usr/bin/app, --root, opt, -o, json=none.json]
+        exit: 1
+        files: {"{work}/none.json": {json: {unresolved_libraries.0.soname: libmid.so.1}}}
+      - run: [abicheck, deps, tree, opt/usr/bin/app, --search-path, opt/opt/lab, -o, json=search.json]
+        files: {"{work}/search.json": {json: {verdict.loadability: pass, baseline_graph.nodes.1.resolution_reason: search_path}}}
+      - run: [abicheck, deps, tree, opt/usr/bin/app, --root, opt, --ld-library-path, /opt/lab, -o, json=ld.json]
+        files: {"{work}/ld.json": {json: {verdict.loadability: pass, baseline_graph.nodes.1.resolution_reason: ld_library_path}}}
+      - run: [abicheck, deps, tree, opt/usr/bin/app, --root, opt, --ld-library-path, /opt/lab, --dry-run]
+        stdout: {contains: ["LD_LIBRARY_PATH: /opt/lab", "sysroot: opt"], absent: [libleaf]}
+      - run: [abicheck, deps, tree, opt/usr/bin/app, --root, opt, --dry-run, -o, json=dry.json]
+        exit: 64
+        files: {"{work}/dry.json": {exists: false}}
+
+  - id: deps-compare-two-roots
+    title: An unused removal deep in the stack warns, a used one or a vanished library fails, an addition passes
+    usecases: [UC-WF-stack-deps]
+    requires: [gcc-14]
+    steps:
+      - run: *roots
+      - run: [abicheck, deps, compare, usr/bin/app, --root, old=base, --root, new=added, -o, json=added.json]
+        files: {"{work}/added.json": {json: {verdict.loadability: pass, verdict.abi_risk: pass}}}
+      - run: [abicheck, deps, compare, usr/bin/app, --root, old=base, --root, new=unused, -o, json=unused.json, -o, markdown=unused.md, -o, html=unused.html]
+        exit: 1
+        files:
+          "{work}/unused.json": {json: {verdict.loadability: pass, verdict.abi_risk: warn}}
+          "{work}/unused.md": {contains: ["`func_removed`: Public function removed: leaf_c"]}
+          "{work}/unused.html": {contains: ["<html", libleaf.so.1, BREAKING]}
+      - run: [abicheck, deps, compare, usr/bin/app, --root, old=base, --root, new=dropped, -o, json=dropped.json, -o, markdown=-]
+        exit: 4
+        stdout: {contains: ["`libmid.so.1` needs `leaf_b`", "Public function removed: leaf_b"]}
+        files: {"{work}/dropped.json": {json: {verdict.loadability: fail, missing_symbols.0.symbol: leaf_b}}}
+      - run: [abicheck, deps, compare, usr/bin/app, --root, old=base, --root, new=missing, -o, json=missing.json]
+        exit: 4
+        files: {"{work}/missing.json": {json: {unresolved_libraries.0.soname: libleaf.so.1}}}
+
+  - id: deps-compare-search-order
+    title: The simulated loader path and extra directories decide whether both stacks load
+    requires: [gcc-14]
+    steps:
+      # The library directory exists at the same path inside the new root and on the host.
+      - run: [bash, -ec, 'mkdir lab; bash "$0" base base; bash "$0" opt base "$PWD/lab"', "{fx}/sysroot.sh"]
+      - run: [abicheck, deps, compare, usr/bin/app, --root, old=base, --root, new=opt, -o, json=none.json]
+        exit: 4
+        files: {"{work}/none.json": {json: {unresolved_libraries.0.soname: libmid.so.1}}}
+      - run: [abicheck, deps, compare, usr/bin/app, --root, old=base, --root, new=opt, --ld-library-path, "{work}/lab", -o, json=ld.json]
+        files: {"{work}/ld.json": {json: {verdict.loadability: pass, candidate_graph.nodes.1.resolution_reason: ld_library_path}}}
+      - run: [abicheck, deps, compare, usr/bin/app, --root, old=base, --root, new=opt, --search-path, "{work}/lab", -o, json=search.json]
+        files: {"{work}/search.json": {json: {verdict.loadability: pass, candidate_graph.nodes.1.resolution_reason: search_path}}}
+      - run: [abicheck, deps, compare, usr/bin/app, --root, old=base, --root, new=opt, --dry-run]
+        stdout: {contains: ["old resolved path: base/usr/bin/app", "new resolved path: opt/usr/bin/app"]}
+
+  - id: deps-search-path-inside-a-root
+    title: --search-path names a directory that exists only inside the root
+    requires: [gcc-14]
+    gap: >-
+      --search-path is searched under --root, but the CLI first requires the same
+      path to exist on the host and exits 64 ("Path '/opt/lab-only-in-root' does not
+      exist"). --ld-library-path accepts the same value.
+    steps:
+      - run: [bash, "{fx}/sysroot.sh", opt, base, opt/lab-only-in-root]
+      - run: [abicheck, deps, tree, opt/usr/bin/app, --root, opt, --search-path, /opt/lab-only-in-root, -o, json=r.json]
+        files: {"{work}/r.json": {json: {verdict.loadability: pass, baseline_graph.nodes.1.resolution_reason: search_path}}}
+
+  - id: deps-compare-follow-deps
+    title: compare --follow-deps adds each side's dependency walk; search and loader paths decide what satisfies it
+    usecases: [UC-WF-stack-deps]
+    requires: [gcc-14]
+    steps:
+      - run: *roots
+      - write:
+          deps.yml: "deps: {follow: true, search_paths: [base/usr/lib]}\n"
+          loader.yml: "deps: {follow: true, ld_library_path: \"{work}/dropped/usr/lib\"}\n"
+      - run: [abicheck, compare, base/usr/lib/libmid.so.1, dropped/usr/lib/libmid.so.1, --follow-deps, --search-path, base/usr/lib, -o, json=search.json]
+        files: {"{work}/search.json": &found {json: {new_dependency_info.unresolved: [], new_dependency_info.nodes.1.resolution_reason: search_path, new_dependency_info.bindings_summary.resolved_ok: 2}}}
+      - run: [abicheck, compare, base/usr/lib/libmid.so.1, dropped/usr/lib/libmid.so.1, --follow-deps, --ld-library-path, "{work}/dropped/usr/lib", -o, json=loader.json]
+        files: {"{work}/loader.json": &short {json: {new_dependency_info.nodes.1.resolution_reason: ld_library_path, new_dependency_info.missing_symbols.0.symbol: leaf_b}}}
+      # The same three settings from a config file, then switched off by the flag.
+      - run: [abicheck, compare, base/usr/lib/libmid.so.1, dropped/usr/lib/libmid.so.1, --config, deps.yml, -o, json=cfg-search.json]
+        files: {"{work}/cfg-search.json": *found}
+      - run: [abicheck, compare, base/usr/lib/libmid.so.1, dropped/usr/lib/libmid.so.1, --config, loader.yml, -o, json=cfg-loader.json]
+        files: {"{work}/cfg-loader.json": *short}
+      - run: [abicheck, compare, base/usr/lib/libmid.so.1, dropped/usr/lib/libmid.so.1, --config, deps.yml, --no-follow-deps, -o, json=off.json]
+        files: {"{work}/off.json": {json: {new_dependency_info: {exists: false}, old_dependency_info: {exists: false}}}}
+
+  - id: deps-dump-follow-deps
+    title: Snapshots keep the dependency walk, so an import nobody provides any more is a break even with the libraries gone
+    requires: [gcc-14]
+    steps:
+      - run: [bash, "{fx}/sysroot.sh", base, base]
+      - run: [bash, "{fx}/sysroot.sh", dropped, dropped]
+      - run: [abicheck, dump, base/usr/lib/libmid.so.1, --follow-deps, --search-path, base/usr/lib, -o, old.json]
+      - run: [abicheck, dump, dropped/usr/lib/libmid.so.1, --follow-deps, --ld-library-path, "{work}/dropped/usr/lib", -o, new.json]
+      - run: [abicheck, dump, base/usr/lib/libmid.so.1, --no-follow-deps, -o, plain.json]
+      - run: [bash, -ec, "mkdir gone; mv base dropped gone"]
+      - run: [abicheck, compare, old.json, new.json, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {verdict: BREAKING}, findings: [{kind: imported_symbol_unprovided, symbol: leaf_b}]}}
+      # Without a walk on the old side there is nothing to compare the closure with.
+      - run: [abicheck, compare, plain.json, new.json, -o, json=plain-report.json]
+        files: {"{work}/plain-report.json": {json: {verdict: NO_CHANGE}}}
