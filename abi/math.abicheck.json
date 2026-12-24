@@ -1,5 +1,5 @@
 {
-  "schema_version": 69,
+  "schema_version": 72,
   "section_availability": {
     "binary": {
       "diagnostics": [],
@@ -42,7 +42,7 @@
     "binary": 1,
     "build": 1,
     "debug": 1,
-    "declarations": 1,
+    "declarations": 6,
     "graph": 1,
     "layout": 1,
     "provenance": 1,
@@ -51,6 +51,17 @@
   },
   "sections": {
     "binary": {
+      "extensions": {
+        "abicheck.binary_sha256": "ebbc167617c9ad2df1cbc811c706dafb373382493d89b89b6802b3f62109ab70",
+        "abicheck.elf_object_alias_groups": [],
+        "abicheck.elf_rtti_access": {},
+        "abicheck.elf_sycl_images": [],
+        "abicheck.elf_tls_alias_groups": [],
+        "abicheck.elf_versioned_object_alias_groups": [],
+        "abicheck.elf_vtt_entries": {},
+        "abicheck.elf_weak_object_alias_groups": [],
+        "abicheck.export_read": {}
+      },
       "payload": {
         "build_mode": {
           "compiler_family": "gcc",
@@ -987,7 +998,7 @@
                 "compiler_version": "18.1.3",
                 "name": "abicheck-clang-canonical",
                 "producer": "abicheck-cc-clang-extractor",
-                "producer_version": "0.14",
+                "producer_version": "0.32",
                 "version": 1
               },
               "fact_set_inconsistent": false,
@@ -1205,26 +1216,6 @@
                   "role": "alias"
                 },
                 "confidence": "reduced",
-                "dst": "__int128",
-                "edge": "TYPE_HAS_FIELD_TYPE",
-                "provenance": "clang-ast-inline",
-                "src": "__int128_t"
-              },
-              {
-                "attrs": {
-                  "role": "alias"
-                },
-                "confidence": "reduced",
-                "dst": "unsigned __int128",
-                "edge": "TYPE_HAS_FIELD_TYPE",
-                "provenance": "clang-ast-inline",
-                "src": "__uint128_t"
-              },
-              {
-                "attrs": {
-                  "role": "alias"
-                },
-                "confidence": "reduced",
                 "dst": "__NSConstantString_tag",
                 "edge": "TYPE_HAS_FIELD_TYPE",
                 "provenance": "clang-ast-inline",
@@ -1270,7 +1261,7 @@
                 "TARGET_HAS_LINK_UNIT": 1,
                 "TARGET_HAS_PUBLIC_HEADER": 1,
                 "TARGET_HAS_SOURCE": 11,
-                "TYPE_HAS_FIELD_TYPE": 4
+                "TYPE_HAS_FIELD_TYPE": 2
               },
               "include_edges": {
                 "collected": true,
@@ -1284,7 +1275,7 @@
                 "header": 2,
                 "link_unit": 1,
                 "object_file": 1,
-                "record_type": 9,
+                "record_type": 5,
                 "source": 11,
                 "source_decl": 4,
                 "target": 32
@@ -1298,11 +1289,317 @@
               "targets": 32,
               "type_edges": {
                 "collected": true,
-                "count": 4
+                "count": 2
               }
             },
             "degraded_passes": {},
             "edges": [
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "build_option://-fPIC",
+                "edge": "COMPILE_UNIT_USES_OPTION",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence",
+                "resolved": {},
+                "src": "cu://src/math.cc#cfg:88541b70e091"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "build_option://-fno-omit-frame-pointer",
+                "edge": "COMPILE_UNIT_USES_OPTION",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence",
+                "resolved": {},
+                "src": "cu://src/math.cc#cfg:88541b70e091"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "build_option://-std=c++17",
+                "edge": "COMPILE_UNIT_USES_OPTION",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence",
+                "resolved": {},
+                "src": "cu://src/math.cc#cfg:88541b70e091"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "header://include/abicheck_lab/math.h",
+                "edge": "COMPILE_UNIT_INCLUDES_FILE",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "include_graph"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "include_graph",
+                "resolved": {},
+                "src": "cu://src/math.cc#cfg:88541b70e091"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
+                "edge": "COMPILE_UNIT_EMITS_OBJECT",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence",
+                "resolved": {},
+                "src": "cu://src/math.cc#cfg:88541b70e091"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "source://src/math.cc",
+                "edge": "COMPILE_UNIT_BUILDS_SOURCE",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence",
+                "resolved": {},
+                "src": "cu://src/math.cc#cfg:88541b70e091"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "source://src/math.cc",
+                "edge": "COMPILE_UNIT_INCLUDES_FILE",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "include_graph"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "include_graph",
+                "resolved": {},
+                "src": "cu://src/math.cc#cfg:88541b70e091"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZN12abicheck_lab11api_versionEv",
+                "edge": "SOURCE_DECL_MAPS_TO_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "decl://_ZN12abicheck_lab11api_versionEv"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii",
+                "edge": "SOURCE_DECL_MAPS_TO_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "decl://_ZNK12abicheck_lab10Calculator3addEii"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                "edge": "SOURCE_DECL_MAPS_TO_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "decl://_ZNK12abicheck_lab10Calculator8multiplyEii"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "decl://_ZN12abicheck_lab10CalculatorC1Ev",
+                "edge": "SOURCE_DECLARES",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "header://include/abicheck_lab/math.h"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "decl://_ZN12abicheck_lab11api_versionEv",
+                "edge": "SOURCE_DECLARES",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "header://include/abicheck_lab/math.h"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "decl://_ZNK12abicheck_lab10Calculator3addEii",
+                "edge": "SOURCE_DECLARES",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "header://include/abicheck_lab/math.h"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "decl://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                "edge": "SOURCE_DECLARES",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "header://include/abicheck_lab/math.h"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "type://abicheck_lab::Calculator",
+                "edge": "SOURCE_DECLARES",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "header://include/abicheck_lab/math.h"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
+                "edge": "LINK_UNIT_HAS_INPUT",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence",
+                "resolved": {},
+                "src": "bazel-out/k8-fastbuild/bin/libmath.so"
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "dst": "bazel-out/k8-fastbuild/bin/libmath.so",
+                "edge": "TARGET_HAS_LINK_UNIT",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence",
+                "resolved": {},
+                "src": "target:////:math"
+              },
               {
                 "attrs": {},
                 "confidence": "high",
@@ -1361,25 +1658,7 @@
                 "attrs": {},
                 "confidence": "high",
                 "conflicts": [],
-                "dst": "target://@bazel_tools//tools/cpp:link_extra_libs",
-                "edge": "TARGET_DEPENDS_ON",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "build_evidence",
-                "resolved": {},
-                "src": "target://@bazel_tools//tools/cpp:link_extra_lib"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "external/bazel_tools/tools/def_parser/no_op.bat",
+                "dst": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper.sh",
                 "edge": "TARGET_HAS_SOURCE",
                 "facts": [
                   {
@@ -1391,43 +1670,7 @@
                 "occurrences": [],
                 "provenance": "build_evidence",
                 "resolved": {},
-                "src": "target://@bazel_tools//tools/def_parser:def_parser"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "external/bazel_tools/tools/cpp/build_interface_so",
-                "edge": "TARGET_HAS_SOURCE",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "build_evidence",
-                "resolved": {},
-                "src": "target://@bazel_tools//tools/cpp:interface_library_builder"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "external/bazel_tools/tools/cpp/link_dynamic_library.sh",
-                "edge": "TARGET_HAS_SOURCE",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "build_evidence",
-                "resolved": {},
-                "src": "target://@bazel_tools//tools/cpp:link_dynamic_library"
+                "src": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:cc_wrapper"
               },
               {
                 "attrs": {},
@@ -1505,24 +1748,6 @@
                 "attrs": {},
                 "confidence": "high",
                 "conflicts": [],
-                "dst": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper.sh",
-                "edge": "TARGET_HAS_SOURCE",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "build_evidence",
-                "resolved": {},
-                "src": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:cc_wrapper"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
                 "dst": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper.sh",
                 "edge": "TARGET_HAS_SOURCE",
                 "facts": [
@@ -1559,8 +1784,8 @@
                 "attrs": {},
                 "confidence": "high",
                 "conflicts": [],
-                "dst": "source://src/math.cc",
-                "edge": "COMPILE_UNIT_BUILDS_SOURCE",
+                "dst": "external/bazel_tools/tools/cpp/build_interface_so",
+                "edge": "TARGET_HAS_SOURCE",
                 "facts": [
                   {
                     "attrs": {},
@@ -1571,14 +1796,14 @@
                 "occurrences": [],
                 "provenance": "build_evidence",
                 "resolved": {},
-                "src": "cu://src/math.cc#cfg:88541b70e091"
+                "src": "target://@bazel_tools//tools/cpp:interface_library_builder"
               },
               {
                 "attrs": {},
                 "confidence": "high",
                 "conflicts": [],
-                "dst": "build_option://-fno-omit-frame-pointer",
-                "edge": "COMPILE_UNIT_USES_OPTION",
+                "dst": "external/bazel_tools/tools/cpp/link_dynamic_library.sh",
+                "edge": "TARGET_HAS_SOURCE",
                 "facts": [
                   {
                     "attrs": {},
@@ -1589,14 +1814,14 @@
                 "occurrences": [],
                 "provenance": "build_evidence",
                 "resolved": {},
-                "src": "cu://src/math.cc#cfg:88541b70e091"
+                "src": "target://@bazel_tools//tools/cpp:link_dynamic_library"
               },
               {
                 "attrs": {},
                 "confidence": "high",
                 "conflicts": [],
-                "dst": "build_option://-std=c++17",
-                "edge": "COMPILE_UNIT_USES_OPTION",
+                "dst": "target://@bazel_tools//tools/cpp:link_extra_libs",
+                "edge": "TARGET_DEPENDS_ON",
                 "facts": [
                   {
                     "attrs": {},
@@ -1607,14 +1832,14 @@
                 "occurrences": [],
                 "provenance": "build_evidence",
                 "resolved": {},
-                "src": "cu://src/math.cc#cfg:88541b70e091"
+                "src": "target://@bazel_tools//tools/cpp:link_extra_lib"
               },
               {
                 "attrs": {},
                 "confidence": "high",
                 "conflicts": [],
-                "dst": "build_option://-fPIC",
-                "edge": "COMPILE_UNIT_USES_OPTION",
+                "dst": "external/bazel_tools/tools/def_parser/no_op.bat",
+                "edge": "TARGET_HAS_SOURCE",
                 "facts": [
                   {
                     "attrs": {},
@@ -1625,291 +1850,7 @@
                 "occurrences": [],
                 "provenance": "build_evidence",
                 "resolved": {},
-                "src": "cu://src/math.cc#cfg:88541b70e091"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
-                "edge": "COMPILE_UNIT_EMITS_OBJECT",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "build_evidence",
-                "resolved": {},
-                "src": "cu://src/math.cc#cfg:88541b70e091"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "bazel-out/k8-fastbuild/bin/libmath.so",
-                "edge": "TARGET_HAS_LINK_UNIT",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "build_evidence",
-                "resolved": {},
-                "src": "target:////:math"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
-                "edge": "LINK_UNIT_HAS_INPUT",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "build_evidence",
-                "resolved": {},
-                "src": "bazel-out/k8-fastbuild/bin/libmath.so"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "decl://_ZN12abicheck_lab10CalculatorC1Ev",
-                "edge": "SOURCE_DECLARES",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "header://include/abicheck_lab/math.h"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "decl://_ZNK12abicheck_lab10Calculator3addEii",
-                "edge": "SOURCE_DECLARES",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "header://include/abicheck_lab/math.h"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii",
-                "edge": "SOURCE_DECL_MAPS_TO_SYMBOL",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "decl://_ZNK12abicheck_lab10Calculator3addEii"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "decl://_ZNK12abicheck_lab10Calculator8multiplyEii",
-                "edge": "SOURCE_DECLARES",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "header://include/abicheck_lab/math.h"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii",
-                "edge": "SOURCE_DECL_MAPS_TO_SYMBOL",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "decl://_ZNK12abicheck_lab10Calculator8multiplyEii"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "decl://_ZN12abicheck_lab11api_versionEv",
-                "edge": "SOURCE_DECLARES",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "header://include/abicheck_lab/math.h"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "binary_symbol://_ZN12abicheck_lab11api_versionEv",
-                "edge": "SOURCE_DECL_MAPS_TO_SYMBOL",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "decl://_ZN12abicheck_lab11api_versionEv"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "type://abicheck_lab::Calculator",
-                "edge": "SOURCE_DECLARES",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "header://include/abicheck_lab/math.h"
-              },
-              {
-                "attrs": {},
-                "confidence": "reduced",
-                "conflicts": [],
-                "dst": "debug_type://sha256:8ec4118107a2b9391abdd184af9e114fdd87d50dc3307121460c9de7c2535241",
-                "edge": "SOURCE_TYPE_MAPS_TO_DEBUG_TYPE",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "reduced",
-                    "producer": "source_abi"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "source_abi",
-                "resolved": {},
-                "src": "type://abicheck_lab::Calculator"
-              },
-              {
-                "attrs": {
-                  "resolution": "unresolved",
-                  "role": "alias"
-                },
-                "confidence": "reduced",
-                "conflicts": [],
-                "dst": "type://__int128",
-                "edge": "TYPE_HAS_FIELD_TYPE",
-                "facts": [
-                  {
-                    "attrs": {
-                      "role": "alias"
-                    },
-                    "confidence": "reduced",
-                    "producer": "clang-ast-inline"
-                  },
-                  {
-                    "attrs": {
-                      "resolution": "unresolved",
-                      "role": "alias"
-                    },
-                    "confidence": "reduced",
-                    "producer": "type_graph"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "clang-ast-inline",
-                "resolved": {
-                  "resolution": "unresolved",
-                  "role": "alias"
-                },
-                "src": "type://__int128_t"
-              },
-              {
-                "attrs": {
-                  "resolution": "unresolved",
-                  "role": "alias"
-                },
-                "confidence": "reduced",
-                "conflicts": [],
-                "dst": "type://unsigned __int128",
-                "edge": "TYPE_HAS_FIELD_TYPE",
-                "facts": [
-                  {
-                    "attrs": {
-                      "role": "alias"
-                    },
-                    "confidence": "reduced",
-                    "producer": "clang-ast-inline"
-                  },
-                  {
-                    "attrs": {
-                      "resolution": "unresolved",
-                      "role": "alias"
-                    },
-                    "confidence": "reduced",
-                    "producer": "type_graph"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "clang-ast-inline",
-                "resolved": {
-                  "resolution": "unresolved",
-                  "role": "alias"
-                },
-                "src": "type://__uint128_t"
+                "src": "target://@bazel_tools//tools/def_parser:def_parser"
               },
               {
                 "attrs": {
@@ -1981,39 +1922,21 @@
               },
               {
                 "attrs": {},
-                "confidence": "high",
+                "confidence": "reduced",
                 "conflicts": [],
-                "dst": "source://src/math.cc",
-                "edge": "COMPILE_UNIT_INCLUDES_FILE",
+                "dst": "debug_type://sha256:8ec4118107a2b9391abdd184af9e114fdd87d50dc3307121460c9de7c2535241",
+                "edge": "SOURCE_TYPE_MAPS_TO_DEBUG_TYPE",
                 "facts": [
                   {
                     "attrs": {},
-                    "confidence": "high",
-                    "producer": "include_graph"
+                    "confidence": "reduced",
+                    "producer": "source_abi"
                   }
                 ],
                 "occurrences": [],
-                "provenance": "include_graph",
+                "provenance": "source_abi",
                 "resolved": {},
-                "src": "cu://src/math.cc#cfg:88541b70e091"
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "dst": "header://include/abicheck_lab/math.h",
-                "edge": "COMPILE_UNIT_INCLUDES_FILE",
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "include_graph"
-                  }
-                ],
-                "occurrences": [],
-                "provenance": "include_graph",
-                "resolved": {},
-                "src": "cu://src/math.cc#cfg:88541b70e091"
+                "src": "type://abicheck_lab::Calculator"
               }
             ],
             "external_graph_refs": [],
@@ -2153,1282 +2076,6 @@
             "narrowed_scope": {},
             "nodes": [
               {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "shared_library",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "shared_library",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target:////:math",
-                "kind": "target",
-                "label": "math",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "shared_library",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "source://src/math.cc",
-                "kind": "source",
-                "label": "src/math.cc",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "static_library",
-                  "visibility": "public"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "static_library",
-                      "visibility": "public"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target:////:math_api",
-                "kind": "target",
-                "label": "math_api",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "static_library",
-                  "visibility": "public"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "header://include/abicheck_lab/math.h",
-                "kind": "header",
-                "label": "include/abicheck_lab/math.h",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@platforms//host:host",
-                "kind": "target",
-                "label": "host",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "static_library",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "static_library",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:malloc",
-                "kind": "target",
-                "label": "malloc",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "static_library",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "static_library",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "static_library",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:link_extra_lib",
-                "kind": "target",
-                "label": "link_extra_lib",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "static_library",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools:host_platform",
-                "kind": "target",
-                "label": "host_platform",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools:host_platform#cfg:2",
-                "kind": "target",
-                "label": "host_platform",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/def_parser:def_parser",
-                "kind": "target",
-                "label": "def_parser",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/bazel_tools/tools/def_parser/no_op.bat",
-                "kind": "source",
-                "label": "external/bazel_tools/tools/def_parser/no_op.bat",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:toolchain_type",
-                "kind": "target",
-                "label": "toolchain_type",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:current_cc_toolchain",
-                "kind": "target",
-                "label": "current_cc_toolchain",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:cc-compiler-k8",
-                "kind": "target",
-                "label": "cc-compiler-k8",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:empty",
-                "kind": "target",
-                "label": "empty",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@platforms//os:linux",
-                "kind": "target",
-                "label": "linux",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:interface_library_builder",
-                "kind": "target",
-                "label": "interface_library_builder",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/bazel_tools/tools/cpp/build_interface_so",
-                "kind": "source",
-                "label": "external/bazel_tools/tools/cpp/build_interface_so",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:local",
-                "kind": "target",
-                "label": "local",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:link_dynamic_library",
-                "kind": "target",
-                "label": "link_dynamic_library",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/bazel_tools/tools/cpp/link_dynamic_library.sh",
-                "kind": "source",
-                "label": "external/bazel_tools/tools/cpp/link_dynamic_library.sh",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/build_defs/build_info:cc_build_info",
-                "kind": "target",
-                "label": "cc_build_info",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools:host_platform#cfg:3",
-                "kind": "target",
-                "label": "host_platform",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@platforms//cpu:x86_64",
-                "kind": "target",
-                "label": "x86_64",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:compiler_deps",
-                "kind": "target",
-                "label": "compiler_deps",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/builtin_include_directory_paths",
-                "kind": "source",
-                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/builtin_include_directory_paths",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper",
-                "kind": "source",
-                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper",
-                "kind": "source",
-                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/validate_static_library",
-                "kind": "source",
-                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/validate_static_library",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:link_extra_libs",
-                "kind": "target",
-                "label": "link_extra_libs",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//src/conditions:host_windows",
-                "kind": "target",
-                "label": "host_windows",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:cc_wrapper",
-                "kind": "target",
-                "label": "cc_wrapper",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper.sh",
-                "kind": "source",
-                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper.sh",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@platforms//os:os",
-                "kind": "target",
-                "label": "os",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:deps_scanner_wrapper",
-                "kind": "target",
-                "label": "deps_scanner_wrapper",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper.sh",
-                "kind": "source",
-                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper.sh",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "static_library",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "static_library",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:empty_lib",
-                "kind": "target",
-                "label": "empty_lib",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "static_library",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@platforms//cpu:cpu",
-                "kind": "target",
-                "label": "cpu",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//src/conditions:host_windows_x64_constraint",
-                "kind": "target",
-                "label": "host_windows_x64_constraint",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:validate_static_library",
-                "kind": "target",
-                "label": "validate_static_library",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/validate_static_library.sh",
-                "kind": "source",
-                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/validate_static_library.sh",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//src/conditions:host_windows_arm64_constraint",
-                "kind": "target",
-                "label": "host_windows_arm64_constraint",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@bazel_tools//tools/cpp:host_xcodes",
-                "kind": "target",
-                "label": "host_xcodes",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "build_system": "bazel",
-                      "kind": "unknown",
-                      "visibility": "unknown"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "target://@@bazel_tools~xcode_configure_extension~local_config_xcode//:host_xcodes",
-                "kind": "target",
-                "label": "host_xcodes",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "build_system": "bazel",
-                  "kind": "unknown",
-                  "visibility": "unknown"
-                }
-              },
-              {
-                "attrs": {
-                  "language": "CXX",
-                  "standard": "c++17",
-                  "target_id": "target:////:math"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "language": "CXX",
-                      "standard": "c++17",
-                      "target_id": "target:////:math"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "cu://src/math.cc#cfg:88541b70e091",
-                "kind": "compile_unit",
-                "label": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "language": "CXX",
-                  "standard": "c++17",
-                  "target_id": "target:////:math"
-                }
-              },
-              {
-                "attrs": {
-                  "abi_relevant": true
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "abi_relevant": true
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "build_option://-fno-omit-frame-pointer",
-                "kind": "build_option",
-                "label": "-fno-omit-frame-pointer",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "abi_relevant": true
-                }
-              },
-              {
-                "attrs": {
-                  "abi_relevant": true
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "abi_relevant": true
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "build_option://-std=c++17",
-                "kind": "build_option",
-                "label": "-std=c++17",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "abi_relevant": true
-                }
-              },
-              {
-                "attrs": {
-                  "abi_relevant": true
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "abi_relevant": true
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "build_option://-fPIC",
-                "kind": "build_option",
-                "label": "-fPIC",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "abi_relevant": true
-                }
-              },
-              {
-                "attrs": {},
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {},
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
-                "kind": "object_file",
-                "label": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
-                "provenance": "build_evidence",
-                "resolved": {}
-              },
-              {
-                "attrs": {
-                  "kind": "shared_library",
-                  "soname": "libmath.so",
-                  "target_id": "target:////:math"
-                },
-                "confidence": "high",
-                "conflicts": [],
-                "facts": [
-                  {
-                    "attrs": {
-                      "kind": "shared_library",
-                      "soname": "libmath.so",
-                      "target_id": "target:////:math"
-                    },
-                    "confidence": "high",
-                    "producer": "build_evidence"
-                  }
-                ],
-                "id": "bazel-out/k8-fastbuild/bin/libmath.so",
-                "kind": "link_unit",
-                "label": "bazel-out/k8-fastbuild/bin/libmath.so",
-                "provenance": "build_evidence",
-                "resolved": {
-                  "kind": "shared_library",
-                  "soname": "libmath.so",
-                  "target_id": "target:////:math"
-                }
-              },
-              {
                 "attrs": {},
                 "confidence": "high",
                 "conflicts": [],
@@ -3532,6 +2179,121 @@
               },
               {
                 "attrs": {
+                  "abi_relevant": true
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "abi_relevant": true
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "build_option://-fPIC",
+                "kind": "build_option",
+                "label": "-fPIC",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "abi_relevant": true
+                }
+              },
+              {
+                "attrs": {
+                  "abi_relevant": true
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "abi_relevant": true
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "build_option://-fno-omit-frame-pointer",
+                "kind": "build_option",
+                "label": "-fno-omit-frame-pointer",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "abi_relevant": true
+                }
+              },
+              {
+                "attrs": {
+                  "abi_relevant": true
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "abi_relevant": true
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "build_option://-std=c++17",
+                "kind": "build_option",
+                "label": "-std=c++17",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "abi_relevant": true
+                }
+              },
+              {
+                "attrs": {
+                  "language": "CXX",
+                  "standard": "c++17",
+                  "target_id": "target:////:math"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "language": "CXX",
+                      "standard": "c++17",
+                      "target_id": "target:////:math"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "cu://src/math.cc#cfg:88541b70e091",
+                "kind": "compile_unit",
+                "label": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "language": "CXX",
+                  "standard": "c++17",
+                  "target_id": "target:////:math"
+                }
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "id": "debug_type://sha256:8ec4118107a2b9391abdd184af9e114fdd87d50dc3307121460c9de7c2535241",
+                "kind": "debug_type",
+                "label": "sha256:8ec4118107a2b9391abdd184af9e114fdd87d50dc3307121460c9de7c2535241",
+                "provenance": "source_abi",
+                "resolved": {}
+              },
+              {
+                "attrs": {
                   "consumer_compiled_body": false,
                   "decl_kind": "function",
                   "visibility": "public_header"
@@ -3561,25 +2323,31 @@
               },
               {
                 "attrs": {
-                  "origin": "PUBLIC_HEADER"
+                  "consumer_compiled_body": false,
+                  "decl_kind": "function",
+                  "visibility": "public_header"
                 },
                 "confidence": "high",
                 "conflicts": [],
                 "facts": [
                   {
                     "attrs": {
-                      "origin": "PUBLIC_HEADER"
+                      "consumer_compiled_body": false,
+                      "decl_kind": "function",
+                      "visibility": "public_header"
                     },
                     "confidence": "high",
                     "producer": "source_abi"
                   }
                 ],
-                "id": "header://include/abicheck_lab/math.h",
-                "kind": "header",
-                "label": "include/abicheck_lab/math.h",
+                "id": "decl://_ZN12abicheck_lab11api_versionEv",
+                "kind": "source_decl",
+                "label": "abicheck_lab::api_version",
                 "provenance": "source_abi",
                 "resolved": {
-                  "origin": "PUBLIC_HEADER"
+                  "consumer_compiled_body": false,
+                  "decl_kind": "function",
+                  "visibility": "public_header"
                 }
               },
               {
@@ -3642,143 +2410,1204 @@
               },
               {
                 "attrs": {
-                  "consumer_compiled_body": false,
-                  "decl_kind": "function",
-                  "visibility": "public_header"
+                  "origin": "PUBLIC_HEADER"
                 },
                 "confidence": "high",
                 "conflicts": [],
                 "facts": [
                   {
                     "attrs": {
-                      "consumer_compiled_body": false,
-                      "decl_kind": "function",
-                      "visibility": "public_header"
+                      "origin": "PUBLIC_HEADER"
                     },
                     "confidence": "high",
                     "producer": "source_abi"
                   }
                 ],
-                "id": "decl://_ZN12abicheck_lab11api_versionEv",
-                "kind": "source_decl",
-                "label": "abicheck_lab::api_version",
+                "id": "header://include/abicheck_lab/math.h",
+                "kind": "header",
+                "label": "include/abicheck_lab/math.h",
                 "provenance": "source_abi",
                 "resolved": {
-                  "consumer_compiled_body": false,
-                  "decl_kind": "function",
-                  "visibility": "public_header"
+                  "origin": "PUBLIC_HEADER"
+                }
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "header://include/abicheck_lab/math.h",
+                "kind": "header",
+                "label": "include/abicheck_lab/math.h",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {
+                  "kind": "shared_library",
+                  "soname": "libmath.so",
+                  "target_id": "target:////:math"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "kind": "shared_library",
+                      "soname": "libmath.so",
+                      "target_id": "target:////:math"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "bazel-out/k8-fastbuild/bin/libmath.so",
+                "kind": "link_unit",
+                "label": "bazel-out/k8-fastbuild/bin/libmath.so",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "kind": "shared_library",
+                  "soname": "libmath.so",
+                  "target_id": "target:////:math"
+                }
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
+                "kind": "object_file",
+                "label": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/bazel_tools/tools/cpp/build_interface_so",
+                "kind": "source",
+                "label": "external/bazel_tools/tools/cpp/build_interface_so",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/bazel_tools/tools/cpp/link_dynamic_library.sh",
+                "kind": "source",
+                "label": "external/bazel_tools/tools/cpp/link_dynamic_library.sh",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/bazel_tools/tools/def_parser/no_op.bat",
+                "kind": "source",
+                "label": "external/bazel_tools/tools/def_parser/no_op.bat",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/builtin_include_directory_paths",
+                "kind": "source",
+                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/builtin_include_directory_paths",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper",
+                "kind": "source",
+                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper.sh",
+                "kind": "source",
+                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/cc_wrapper.sh",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper",
+                "kind": "source",
+                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper.sh",
+                "kind": "source",
+                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/deps_scanner_wrapper.sh",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/validate_static_library",
+                "kind": "source",
+                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/validate_static_library",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "external/rules_cc~~cc_configure_extension~local_config_cc/validate_static_library.sh",
+                "kind": "source",
+                "label": "external/rules_cc~~cc_configure_extension~local_config_cc/validate_static_library.sh",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {},
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "source://src/math.cc",
+                "kind": "source",
+                "label": "src/math.cc",
+                "provenance": "build_evidence",
+                "resolved": {}
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "shared_library",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "shared_library",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target:////:math",
+                "kind": "target",
+                "label": "math",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "shared_library",
+                  "visibility": "unknown"
                 }
               },
               {
                 "attrs": {
-                  "decl_kind": "record",
-                  "visibility": "public_header"
+                  "build_system": "bazel",
+                  "kind": "static_library",
+                  "visibility": "public"
                 },
                 "confidence": "high",
                 "conflicts": [],
                 "facts": [
                   {
                     "attrs": {
-                      "decl_kind": "record",
-                      "visibility": "public_header"
+                      "build_system": "bazel",
+                      "kind": "static_library",
+                      "visibility": "public"
                     },
                     "confidence": "high",
-                    "producer": "source_abi"
+                    "producer": "build_evidence"
                   }
                 ],
-                "id": "type://abicheck_lab::Calculator",
-                "kind": "record_type",
-                "label": "abicheck_lab::Calculator",
-                "provenance": "source_abi",
+                "id": "target:////:math_api",
+                "kind": "target",
+                "label": "math_api",
+                "provenance": "build_evidence",
                 "resolved": {
-                  "decl_kind": "record",
-                  "visibility": "public_header"
+                  "build_system": "bazel",
+                  "kind": "static_library",
+                  "visibility": "public"
                 }
               },
               {
-                "attrs": {},
-                "confidence": "reduced",
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
                 "conflicts": [],
                 "facts": [
                   {
-                    "attrs": {},
-                    "confidence": "reduced",
-                    "producer": "source_abi"
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
                   }
                 ],
-                "id": "debug_type://sha256:8ec4118107a2b9391abdd184af9e114fdd87d50dc3307121460c9de7c2535241",
-                "kind": "debug_type",
-                "label": "sha256:8ec4118107a2b9391abdd184af9e114fdd87d50dc3307121460c9de7c2535241",
-                "provenance": "source_abi",
-                "resolved": {}
+                "id": "target://@@bazel_tools~xcode_configure_extension~local_config_xcode//:host_xcodes",
+                "kind": "target",
+                "label": "host_xcodes",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
               },
               {
-                "attrs": {},
-                "confidence": "reduced",
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
                 "conflicts": [],
                 "facts": [
                   {
-                    "attrs": {},
-                    "confidence": "reduced",
-                    "producer": "clang-ast-inline"
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
                   }
                 ],
-                "id": "type://__int128_t",
-                "kind": "record_type",
-                "label": "__int128_t",
-                "provenance": "clang-ast-inline",
-                "resolved": {}
+                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:cc-compiler-k8",
+                "kind": "target",
+                "label": "cc-compiler-k8",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
               },
               {
-                "attrs": {},
-                "confidence": "reduced",
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
                 "conflicts": [],
                 "facts": [
                   {
-                    "attrs": {},
-                    "confidence": "reduced",
-                    "producer": "clang-ast-inline"
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
                   }
                 ],
-                "id": "type://__int128",
-                "kind": "record_type",
-                "label": "__int128",
-                "provenance": "clang-ast-inline",
-                "resolved": {}
+                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:cc_wrapper",
+                "kind": "target",
+                "label": "cc_wrapper",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
               },
               {
-                "attrs": {},
-                "confidence": "reduced",
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
                 "conflicts": [],
                 "facts": [
                   {
-                    "attrs": {},
-                    "confidence": "reduced",
-                    "producer": "clang-ast-inline"
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
                   }
                 ],
-                "id": "type://__uint128_t",
-                "kind": "record_type",
-                "label": "__uint128_t",
-                "provenance": "clang-ast-inline",
-                "resolved": {}
+                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:compiler_deps",
+                "kind": "target",
+                "label": "compiler_deps",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
               },
               {
-                "attrs": {},
-                "confidence": "reduced",
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
                 "conflicts": [],
                 "facts": [
                   {
-                    "attrs": {},
-                    "confidence": "reduced",
-                    "producer": "clang-ast-inline"
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
                   }
                 ],
-                "id": "type://unsigned __int128",
-                "kind": "record_type",
-                "label": "unsigned __int128",
-                "provenance": "clang-ast-inline",
-                "resolved": {}
+                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:deps_scanner_wrapper",
+                "kind": "target",
+                "label": "deps_scanner_wrapper",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:empty",
+                "kind": "target",
+                "label": "empty",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:local",
+                "kind": "target",
+                "label": "local",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@@rules_cc~~cc_configure_extension~local_config_cc//:validate_static_library",
+                "kind": "target",
+                "label": "validate_static_library",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//src/conditions:host_windows",
+                "kind": "target",
+                "label": "host_windows",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//src/conditions:host_windows_arm64_constraint",
+                "kind": "target",
+                "label": "host_windows_arm64_constraint",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//src/conditions:host_windows_x64_constraint",
+                "kind": "target",
+                "label": "host_windows_x64_constraint",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/build_defs/build_info:cc_build_info",
+                "kind": "target",
+                "label": "cc_build_info",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:current_cc_toolchain",
+                "kind": "target",
+                "label": "current_cc_toolchain",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "static_library",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "static_library",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:empty_lib",
+                "kind": "target",
+                "label": "empty_lib",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "static_library",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:host_xcodes",
+                "kind": "target",
+                "label": "host_xcodes",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:interface_library_builder",
+                "kind": "target",
+                "label": "interface_library_builder",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:link_dynamic_library",
+                "kind": "target",
+                "label": "link_dynamic_library",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "static_library",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "static_library",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:link_extra_lib",
+                "kind": "target",
+                "label": "link_extra_lib",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "static_library",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:link_extra_libs",
+                "kind": "target",
+                "label": "link_extra_libs",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "static_library",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "static_library",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:malloc",
+                "kind": "target",
+                "label": "malloc",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "static_library",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/cpp:toolchain_type",
+                "kind": "target",
+                "label": "toolchain_type",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools/def_parser:def_parser",
+                "kind": "target",
+                "label": "def_parser",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools:host_platform",
+                "kind": "target",
+                "label": "host_platform",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools:host_platform#cfg:2",
+                "kind": "target",
+                "label": "host_platform",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@bazel_tools//tools:host_platform#cfg:3",
+                "kind": "target",
+                "label": "host_platform",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@platforms//cpu:cpu",
+                "kind": "target",
+                "label": "cpu",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@platforms//cpu:x86_64",
+                "kind": "target",
+                "label": "x86_64",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@platforms//host:host",
+                "kind": "target",
+                "label": "host",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@platforms//os:linux",
+                "kind": "target",
+                "label": "linux",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
+              },
+              {
+                "attrs": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "build_system": "bazel",
+                      "kind": "unknown",
+                      "visibility": "unknown"
+                    },
+                    "confidence": "high",
+                    "producer": "build_evidence"
+                  }
+                ],
+                "id": "target://@platforms//os:os",
+                "kind": "target",
+                "label": "os",
+                "provenance": "build_evidence",
+                "resolved": {
+                  "build_system": "bazel",
+                  "kind": "unknown",
+                  "visibility": "unknown"
+                }
               },
               {
                 "attrs": {},
@@ -3847,6 +3676,32 @@
                 "label": "__va_list_tag",
                 "provenance": "clang-ast-inline",
                 "resolved": {}
+              },
+              {
+                "attrs": {
+                  "decl_kind": "record",
+                  "visibility": "public_header"
+                },
+                "confidence": "high",
+                "conflicts": [],
+                "facts": [
+                  {
+                    "attrs": {
+                      "decl_kind": "record",
+                      "visibility": "public_header"
+                    },
+                    "confidence": "high",
+                    "producer": "source_abi"
+                  }
+                ],
+                "id": "type://abicheck_lab::Calculator",
+                "kind": "record_type",
+                "label": "abicheck_lab::Calculator",
+                "provenance": "source_abi",
+                "resolved": {
+                  "decl_kind": "record",
+                  "visibility": "public_header"
+                }
               }
             ],
             "schema_version": 3
@@ -3875,6 +3730,15 @@
       "section_schema_version": 1
     },
     "debug": {
+      "extensions": {
+        "abicheck.cxx_concept_header_scan": false,
+        "abicheck.cxx_template_defaults": {},
+        "abicheck.public_macro_constants": {
+          "@environment": "482fbe4691d38521f00c2762430f6195a68ab34a0c9bd1bd628d67bd559368b5",
+          "@header": "math.h",
+          "@producer": "castxml"
+        }
+      },
       "payload": {
         "ast_compile_args": [
           "-std=c++17",
@@ -3901,28 +3765,28 @@
         "ast_sysroot": null,
         "ast_toolchain": {
           "abi_dialect": "gnu",
-          "castxml_bundled_clang_version": "20.1",
-          "castxml_version": "0.7.0",
+          "castxml_bundled_clang_version": "21.1",
+          "castxml_version": "0.8.0",
           "compiler_mtime_ns": "1784923527000000000",
-          "compiler_realpath": "/home/runner/work/_actions/abicheck/abicheck/99839901d702137d2954ed18ba25f8ef468ba9ed/.pixi/envs/scanner/bin/x86_64-conda-linux-gnu-g++",
+          "compiler_realpath": "/home/runner/work/_actions/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/.pixi/envs/scanner/bin/x86_64-conda-linux-gnu-g++",
           "compiler_selected": "/home/runner/work/_temp/abicheck-conda-forge-bin/g++",
           "compiler_sha256": "89e094803d827f36b7f535d62e68e2ad7f6d81bafe4857f1a9b8213e130ed34e",
           "compiler_size": "1964712",
           "compiler_target_triple": "x86_64-conda-linux-gnu",
           "compiler_version": "g++ (conda-forge gcc 14.3.0-20) 14.3.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
           "language_standard_explicit": "1",
-          "mtime_ns": "1772089430000000000",
+          "mtime_ns": "1798077252194122090",
           "producer": "castxml",
-          "realpath": "/home/runner/work/_actions/abicheck/abicheck/99839901d702137d2954ed18ba25f8ef468ba9ed/.pixi/envs/scanner/bin/castxml",
+          "realpath": "/home/runner/work/_actions/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/.pixi/envs/scanner/bin/castxml",
           "resolved_lang_mode": "c++",
           "selected": "/home/runner/work/_temp/abicheck-conda-forge-bin/castxml",
-          "sha256": "6d233e87fea856e8f76cdb69d687a73025771f35cd9f83a3f978d607c5153a0d",
-          "size": "271544",
+          "sha256": "b5d84cf8f0b9bce33553d4bd87f96c4955ef05c4ac2c804c04c33cafe356a29c",
+          "size": "398",
           "target_endianness": "little",
           "target_pointer_width": "64",
-          "target_triple": "x86_64-conda-linux-gnu",
+          "target_triple": "x86_64-unknown-linux-gnu",
           "target_triple_effective": "x86_64-conda-linux-gnu",
-          "version": "castxml version 0.7.0\nCastXML project maintained and supported by Kitware (kitware.com).\nclang version 20.1.8 (https://github.com/conda-forge/clangdev-feedstock 4bb8e6c8a8e30a94c55be92d093c63f0d8fa92ae)\nTarget: x86_64-conda-linux-gnu\nThread model: posix\nInstalledDir:"
+          "version": "castxml version 0.8.0\nCastXML project maintained and supported by Kitware (kitware.com).\nclang version 21.1.8\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir:"
         },
         "ast_toolchain_supported": true,
         "ast_toolchain_unsupported_reasons": [],
@@ -3971,6 +3835,9 @@
       "section_schema_version": 1
     },
     "declarations": {
+      "extensions": {
+        "abicheck.std_reexports": {}
+      },
       "payload": {
         "constant_entity_ids": {},
         "constants": {},
@@ -3983,6 +3850,12 @@
               "producer": "castxml",
               "status": "present",
               "value": true
+            },
+            "constexpr_function_fact": {
+              "diagnostics": [],
+              "producer": "castxml",
+              "status": "present",
+              "value": false
             },
             "contract_attributes": [],
             "contract_attributes_fact": {
@@ -4083,10 +3956,20 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZN12abicheck_lab11api_versionEv",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "free"
+            },
             "name": "api_version",
             "origin": "public_header",
             "params": [],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "int",
             "return_type_abi_fact": {
@@ -4095,6 +3978,7 @@
               "value": {
                 "align": 4,
                 "encoding": "signed",
+                "indirection": "none",
                 "lanes": 0,
                 "size": 4
               }
@@ -4224,6 +4108,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "__abicheck_ctor__abicheck_lab::Calculator()",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "constructor"
+            },
             "name": "Calculator",
             "origin": "public_header",
             "params": [],
@@ -4252,6 +4141,12 @@
               "producer": "castxml",
               "status": "present",
               "value": true
+            },
+            "constexpr_function_fact": {
+              "diagnostics": [],
+              "producer": "castxml",
+              "status": "present",
+              "value": false
             },
             "contract_attributes": [],
             "contract_attributes_fact": {
@@ -4352,6 +4247,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZNK12abicheck_lab10Calculator3addEii",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "instance"
+            },
             "name": "add",
             "origin": "public_header",
             "params": [
@@ -4366,8 +4266,8 @@
                 "is_va_list": false,
                 "is_va_list_fact": {
                   "diagnostics": [],
-                  "status": "unsupported",
-                  "value": null
+                  "status": "present",
+                  "value": false
                 },
                 "kind": "value",
                 "kind_fact": {
@@ -4384,6 +4284,7 @@
                   "value": {
                     "align": 4,
                     "encoding": "signed",
+                    "indirection": "none",
                     "lanes": 0,
                     "size": 4
                   }
@@ -4405,8 +4306,8 @@
                 "is_va_list": false,
                 "is_va_list_fact": {
                   "diagnostics": [],
-                  "status": "unsupported",
-                  "value": null
+                  "status": "present",
+                  "value": false
                 },
                 "kind": "value",
                 "kind_fact": {
@@ -4423,6 +4324,7 @@
                   "value": {
                     "align": 4,
                     "encoding": "signed",
+                    "indirection": "none",
                     "lanes": 0,
                     "size": 4
                   }
@@ -4435,6 +4337,11 @@
               }
             ],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "int",
             "return_type_abi_fact": {
@@ -4443,6 +4350,7 @@
               "value": {
                 "align": 4,
                 "encoding": "signed",
+                "indirection": "none",
                 "lanes": 0,
                 "size": 4
               }
@@ -4469,6 +4377,12 @@
               "producer": "castxml",
               "status": "present",
               "value": true
+            },
+            "constexpr_function_fact": {
+              "diagnostics": [],
+              "producer": "castxml",
+              "status": "present",
+              "value": false
             },
             "contract_attributes": [],
             "contract_attributes_fact": {
@@ -4569,6 +4483,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZNK12abicheck_lab10Calculator8multiplyEii",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "instance"
+            },
             "name": "multiply",
             "origin": "public_header",
             "params": [
@@ -4583,8 +4502,8 @@
                 "is_va_list": false,
                 "is_va_list_fact": {
                   "diagnostics": [],
-                  "status": "unsupported",
-                  "value": null
+                  "status": "present",
+                  "value": false
                 },
                 "kind": "value",
                 "kind_fact": {
@@ -4601,6 +4520,7 @@
                   "value": {
                     "align": 4,
                     "encoding": "signed",
+                    "indirection": "none",
                     "lanes": 0,
                     "size": 4
                   }
@@ -4622,8 +4542,8 @@
                 "is_va_list": false,
                 "is_va_list_fact": {
                   "diagnostics": [],
-                  "status": "unsupported",
-                  "value": null
+                  "status": "present",
+                  "value": false
                 },
                 "kind": "value",
                 "kind_fact": {
@@ -4640,6 +4560,7 @@
                   "value": {
                     "align": 4,
                     "encoding": "signed",
+                    "indirection": "none",
                     "lanes": 0,
                     "size": 4
                   }
@@ -4652,6 +4573,11 @@
               }
             ],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "int",
             "return_type_abi_fact": {
@@ -4660,6 +4586,7 @@
               "value": {
                 "align": 4,
                 "encoding": "signed",
+                "indirection": "none",
                 "lanes": 0,
                 "size": 4
               }
@@ -4789,6 +4716,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "__abicheck_ctor__abicheck_lab::Calculator(const Calculator&)",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "constructor"
+            },
             "name": "Calculator",
             "origin": "public_header",
             "params": [
@@ -4803,8 +4735,8 @@
                 "is_va_list": false,
                 "is_va_list_fact": {
                   "diagnostics": [],
-                  "status": "unsupported",
-                  "value": null
+                  "status": "present",
+                  "value": false
                 },
                 "kind": "reference",
                 "kind_fact": {
@@ -4950,6 +4882,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZN12abicheck_lab10CalculatoraSERKS0_",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "instance"
+            },
             "name": "operator=",
             "origin": "public_header",
             "params": [
@@ -4964,8 +4901,8 @@
                 "is_va_list": false,
                 "is_va_list_fact": {
                   "diagnostics": [],
-                  "status": "unsupported",
-                  "value": null
+                  "status": "present",
+                  "value": false
                 },
                 "kind": "reference",
                 "kind_fact": {
@@ -4986,6 +4923,11 @@
               }
             ],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "Calculator&",
             "return_type_identities_fact": {
@@ -5115,6 +5057,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "__abicheck_ctor__abicheck_lab::Calculator(Calculator&&)",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "constructor"
+            },
             "name": "Calculator",
             "origin": "public_header",
             "params": [
@@ -5129,8 +5076,8 @@
                 "is_va_list": false,
                 "is_va_list_fact": {
                   "diagnostics": [],
-                  "status": "unsupported",
-                  "value": null
+                  "status": "present",
+                  "value": false
                 },
                 "kind": "rvalue_ref",
                 "kind_fact": {
@@ -5276,6 +5223,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZN12abicheck_lab10CalculatoraSEOS0_",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "instance"
+            },
             "name": "operator=",
             "origin": "public_header",
             "params": [
@@ -5290,8 +5242,8 @@
                 "is_va_list": false,
                 "is_va_list_fact": {
                   "diagnostics": [],
-                  "status": "unsupported",
-                  "value": null
+                  "status": "present",
+                  "value": false
                 },
                 "kind": "rvalue_ref",
                 "kind_fact": {
@@ -5312,6 +5264,11 @@
               }
             ],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "Calculator&",
             "return_type_identities_fact": {
@@ -5441,6 +5398,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "~abicheck_lab::Calculator",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "destructor"
+            },
             "name": "~Calculator",
             "origin": "public_header",
             "params": [],
@@ -5477,7 +5439,7 @@
         "variables": []
       },
       "section_kind": "declarations",
-      "section_schema_version": 1
+      "section_schema_version": 6
     },
     "graph": {
       "payload": {
@@ -5487,18 +5449,18 @@
               5,
               6
             ],
+            [],
             [
-              17,
-              18,
+              36,
+              37,
               5,
               6
             ],
-            [],
             [
-              50,
-              18,
-              51,
-              52
+              42,
+              37,
+              43,
+              44
             ]
           ],
           "coverage": {
@@ -5507,21 +5469,19 @@
           "degraded_passes": {},
           "edges": {
             "dst": [
+              0,
               7,
+              9,
               10,
               12,
               14,
-              16,
-              19,
-              21,
-              22,
-              23,
-              25,
-              28,
+              30,
+              32,
               34,
               38,
-              42,
-              46
+              39,
+              24,
+              28
             ],
             "facts": [
               3,
@@ -5536,43 +5496,37 @@
               3,
               3,
               4,
-              4,
-              4,
               4
             ],
             "kind": [
-              48,
-              48,
-              48,
-              48,
-              48,
-              48,
-              48,
-              48,
-              48,
-              48,
-              48,
-              49,
-              49,
-              49,
-              49
+              40,
+              40,
+              40,
+              40,
+              40,
+              40,
+              40,
+              40,
+              40,
+              40,
+              40,
+              41,
+              41
             ],
             "src": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              30,
-              36,
-              40,
-              44
+              16,
+              16,
+              16,
+              16,
+              16,
+              16,
+              16,
+              16,
+              16,
+              16,
+              16,
+              19,
+              26
             ]
           },
           "encoding": "graph-table/1",
@@ -5606,23 +5560,23 @@
               0
             ],
             [
+              22,
+              23,
+              1
+            ],
+            [
+              3,
+              4,
+              2
+            ],
+            [
               3,
               4,
               1
             ],
             [
-              32,
-              33,
-              2
-            ],
-            [
-              3,
-              4,
-              2
-            ],
-            [
-              32,
-              33,
+              22,
+              23,
               3
             ]
           ],
@@ -5638,18 +5592,14 @@
               0,
               0,
               0,
-              1,
               0,
-              1,
               0,
               1,
+              1,
+              1,
+              1,
               0,
               0,
-              2,
-              2,
-              2,
-              2,
-              2,
               2,
               2,
               2
@@ -5657,120 +5607,100 @@
             "id": [
               0,
               7,
+              9,
               10,
               12,
               14,
               16,
               19,
-              21,
-              22,
-              23,
-              25,
+              24,
+              26,
               28,
               30,
+              32,
               34,
-              36,
               38,
-              40,
-              42,
-              44,
-              46
+              39
             ],
             "kind": [
               1,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              26,
-              26,
-              26,
-              26,
-              26,
-              26,
-              26,
-              26,
-              26,
-              26
+              1,
+              1,
+              1,
+              1,
+              1,
+              17,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              1,
+              1,
+              1
             ],
             "label": [
               2,
-              9,
+              8,
+              8,
               11,
               13,
               15,
-              11,
-              20,
-              11,
-              20,
-              24,
+              18,
+              21,
+              25,
               27,
               29,
               31,
+              33,
               35,
-              37,
-              39,
-              41,
-              43,
-              45,
-              47
+              2,
+              2
             ]
           },
           "schema_version": 3,
           "strings": [
-            "header:///home/runner/work/integration-lab/integration-lab/include/abicheck_lab/math.h",
-            "header",
-            "/home/runner/work/integration-lab/integration-lab/include/abicheck_lab/math.h",
+            "decl://_ZN12abicheck_lab10CalculatorC1Ev",
+            "source_decl",
+            "Calculator",
             "header_ast_l2",
             "high",
             "visibility",
             "public_header",
+            "decl://_ZN12abicheck_lab10CalculatoraSEOS0_",
+            "operator=",
+            "decl://_ZN12abicheck_lab10CalculatoraSERKS0_",
             "decl://_ZN12abicheck_lab11api_versionEv",
-            "source_decl",
             "api_version",
-            "decl://_ZN12abicheck_lab10CalculatorC1Ev",
-            "Calculator",
             "decl://_ZNK12abicheck_lab10Calculator3addEii",
             "add",
             "decl://_ZNK12abicheck_lab10Calculator8multiplyEii",
             "multiply",
-            "unresolved://decl/60:__abicheck_ctor__abicheck_lab::Calculator(const Calculator&)",
-            "identity",
-            "unresolved",
-            "decl://_ZN12abicheck_lab10CalculatoraSERKS0_",
-            "operator=",
-            "unresolved://decl/55:__abicheck_ctor__abicheck_lab::Calculator(Calculator&&)",
-            "decl://_ZN12abicheck_lab10CalculatoraSEOS0_",
-            "unresolved://decl/25:~abicheck_lab::Calculator",
-            "~Calculator",
-            "type://abicheck_lab::Calculator",
+            "header:///home/runner/work/integration-lab/integration-lab/include/abicheck_lab/math.h",
+            "header",
+            "/home/runner/work/integration-lab/integration-lab/include/abicheck_lab/math.h",
+            "type://__NSConstantString",
             "record_type",
-            "abicheck_lab::Calculator",
-            "type://abicheck_lab::Calculator::Calculator",
-            "abicheck_lab::Calculator::Calculator",
-            "type://__int128_t",
-            "__int128_t",
+            "__NSConstantString",
             "type_graph",
             "reduced",
-            "type://__int128",
-            "__int128",
-            "type://__uint128_t",
-            "__uint128_t",
-            "type://unsigned __int128",
-            "unsigned __int128",
-            "type://__NSConstantString",
-            "__NSConstantString",
             "type://__NSConstantString_tag",
             "__NSConstantString_tag",
             "type://__builtin_va_list",
             "__builtin_va_list",
             "type://__va_list_tag",
             "__va_list_tag",
+            "type://abicheck_lab::Calculator",
+            "abicheck_lab::Calculator",
+            "type://abicheck_lab::Calculator::Calculator",
+            "abicheck_lab::Calculator::Calculator",
+            "unresolved://decl/25:~abicheck_lab::Calculator",
+            "~Calculator",
+            "identity",
+            "unresolved",
+            "unresolved://decl/55:__abicheck_ctor__abicheck_lab::Calculator(Calculator&&)",
+            "unresolved://decl/60:__abicheck_ctor__abicheck_lab::Calculator(const Calculator&)",
             "SOURCE_DECLARES",
             "TYPE_HAS_FIELD_TYPE",
             "resolution",
@@ -5791,7 +5721,7 @@
           "profile_fields": {
             "abi_dialect": "gnu",
             "compiler_family": "gnu",
-            "compiler_version": "[\"castxml\", \"castxml version 0.7.0\\nCastXML project maintained and supported by Kitware (kitware.com).\\nclang version 20.1.8 (https://github.com/conda-forge/clangdev-feedstock 4bb8e6c8a8e30a94c55be92d093c63f0d8fa92ae)\\nTarget: x86_64-conda-linux-gnu\\nThread model: posix\\nInstalledDir:\", \"g++ (conda-forge gcc 14.3.0-20) 14.3.0\\nCopyright (C) 2024 Free Software Foundation, Inc.\\nThis is free software; see the source for copying conditions.  There is NO\\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\"]",
+            "compiler_version": "[\"castxml\", \"castxml version 0.8.0\\nCastXML project maintained and supported by Kitware (kitware.com).\\nclang version 21.1.8\\nTarget: x86_64-unknown-linux-gnu\\nThread model: posix\\nInstalledDir:\", \"g++ (conda-forge gcc 14.3.0-20) 14.3.0\\nCopyright (C) 2024 Free Software Foundation, Inc.\\nThis is free software; see the source for copying conditions.  There is NO\\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\"]",
             "endianness": "little",
             "frontend_context_kind": "",
             "header_sequence": "[\"<single-header>\"]",
@@ -5802,7 +5732,7 @@
             "pointer_width": "64",
             "target_triple": "x86_64-conda-linux-gnu"
           },
-          "profile_fingerprint": "sha256:b315727901831785203f6f84da37740b50308fde133c1575b90ed99e9fee3a31",
+          "profile_fingerprint": "sha256:06e89e821a8b55d402ac1edba57f32e1cf8ff9f730425bae4f1e902af30c0136",
           "scope_fields": {
             "headers": "[\"<single-header>\"]",
             "public_header_dirs": "[\"<single-header-dir>\"]",
@@ -5855,7 +5785,7 @@
         "live_preprocessor_hidden": {},
         "public_header_identifiers_fact": {
           "diagnostics": [],
-          "producer": "public_header_text",
+          "producer": "public_header_text_v2",
           "status": "present",
           "value": [
             "Calculator",
@@ -5887,28 +5817,28 @@
           "ast_fallback_reason": null,
           "ast_toolchain": {
             "abi_dialect": "gnu",
-            "castxml_bundled_clang_version": "20.1",
-            "castxml_version": "0.7.0",
+            "castxml_bundled_clang_version": "21.1",
+            "castxml_version": "0.8.0",
             "compiler_mtime_ns": "1784923527000000000",
-            "compiler_realpath": "/home/runner/work/_actions/abicheck/abicheck/99839901d702137d2954ed18ba25f8ef468ba9ed/.pixi/envs/scanner/bin/x86_64-conda-linux-gnu-g++",
+            "compiler_realpath": "/home/runner/work/_actions/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/.pixi/envs/scanner/bin/x86_64-conda-linux-gnu-g++",
             "compiler_selected": "/home/runner/work/_temp/abicheck-conda-forge-bin/g++",
             "compiler_sha256": "89e094803d827f36b7f535d62e68e2ad7f6d81bafe4857f1a9b8213e130ed34e",
             "compiler_size": "1964712",
             "compiler_target_triple": "x86_64-conda-linux-gnu",
             "compiler_version": "g++ (conda-forge gcc 14.3.0-20) 14.3.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
             "language_standard_explicit": "1",
-            "mtime_ns": "1772089430000000000",
+            "mtime_ns": "1798077252194122090",
             "producer": "castxml",
-            "realpath": "/home/runner/work/_actions/abicheck/abicheck/99839901d702137d2954ed18ba25f8ef468ba9ed/.pixi/envs/scanner/bin/castxml",
+            "realpath": "/home/runner/work/_actions/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/.pixi/envs/scanner/bin/castxml",
             "resolved_lang_mode": "c++",
             "selected": "/home/runner/work/_temp/abicheck-conda-forge-bin/castxml",
-            "sha256": "6d233e87fea856e8f76cdb69d687a73025771f35cd9f83a3f978d607c5153a0d",
-            "size": "271544",
+            "sha256": "b5d84cf8f0b9bce33553d4bd87f96c4955ef05c4ac2c804c04c33cafe356a29c",
+            "size": "398",
             "target_endianness": "little",
             "target_pointer_width": "64",
-            "target_triple": "x86_64-conda-linux-gnu",
+            "target_triple": "x86_64-unknown-linux-gnu",
             "target_triple_effective": "x86_64-conda-linux-gnu",
-            "version": "castxml version 0.7.0\nCastXML project maintained and supported by Kitware (kitware.com).\nclang version 20.1.8 (https://github.com/conda-forge/clangdev-feedstock 4bb8e6c8a8e30a94c55be92d093c63f0d8fa92ae)\nTarget: x86_64-conda-linux-gnu\nThread model: posix\nInstalledDir:"
+            "version": "castxml version 0.8.0\nCastXML project maintained and supported by Kitware (kitware.com).\nclang version 21.1.8\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir:"
           },
           "degraded": false,
           "effective_depth": "source",
@@ -5917,9 +5847,9 @@
           "source_scope": "target"
         },
         "fact_generations": {
-          "extractor": 34,
-          "resolver": 3,
-          "source": 12
+          "extractor": 150,
+          "resolver": 10,
+          "source": 26
         },
         "git_tag": null,
         "language_profile": null,
@@ -6291,6 +6221,11 @@
         "types": [
           {
             "alignment_bits": 8,
+            "base_access_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": {}
+            },
             "base_offsets": {},
             "bases": [],
             "bases_fact": {
@@ -6298,11 +6233,11 @@
               "status": "present",
               "value": []
             },
-            "data_size_bits": null,
+            "data_size_bits": 0,
             "data_size_bits_fact": {
               "diagnostics": [],
-              "status": "not_collected",
-              "value": null
+              "status": "present",
+              "value": 0
             },
             "deprecated": null,
             "deprecated_fact": {
@@ -6337,11 +6272,11 @@
               "value": false
             },
             "is_opaque": false,
-            "is_standard_layout": null,
+            "is_standard_layout": true,
             "is_standard_layout_fact": {
               "diagnostics": [],
-              "status": "not_collected",
-              "value": null
+              "status": "present",
+              "value": true
             },
             "is_template_pattern": false,
             "is_trivially_copyable": true,

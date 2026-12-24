@@ -1,5 +1,5 @@
 {
-  "schema_version": 69,
+  "schema_version": 72,
   "section_availability": {
     "binary": {
       "diagnostics": [],
@@ -42,7 +42,7 @@
     "binary": 1,
     "build": 1,
     "debug": 1,
-    "declarations": 1,
+    "declarations": 6,
     "graph": 1,
     "layout": 1,
     "provenance": 1,
@@ -51,6 +51,17 @@
   },
   "sections": {
     "binary": {
+      "extensions": {
+        "abicheck.binary_sha256": "312537abc5dbbaac3ab5ff220b123cf86f5eaf0bc5a6d4934dbf0cfd10b746b5",
+        "abicheck.elf_object_alias_groups": [],
+        "abicheck.elf_rtti_access": {},
+        "abicheck.elf_sycl_images": [],
+        "abicheck.elf_tls_alias_groups": [],
+        "abicheck.elf_versioned_object_alias_groups": [],
+        "abicheck.elf_vtt_entries": {},
+        "abicheck.elf_weak_object_alias_groups": [],
+        "abicheck.export_read": {}
+      },
       "payload": {
         "build_mode": {
           "compiler_family": "gcc",
@@ -253,6 +264,47 @@
       "section_schema_version": 1
     },
     "debug": {
+      "extensions": {
+        "abicheck.class_template_defined": {},
+        "abicheck.class_template_min_args": {},
+        "abicheck.cxx_concept_constraints": {
+          "static_assert:observed": "1"
+        },
+        "abicheck.cxx_concept_header_scan": false,
+        "abicheck.cxx_deduction_guides": {},
+        "abicheck.cxx_template_defaults": {},
+        "abicheck.enum_using_bindings": {
+          "": {
+            "__NSConstantString": "",
+            "__builtin_ms_va_list": "",
+            "__builtin_va_list": "",
+            "__int128_t": "",
+            "__uint128_t": ""
+          },
+          "__NSConstantString": null,
+          "__builtin_ms_va_list": null,
+          "__builtin_va_list": null,
+          "__int128_t": null,
+          "__uint128_t": null,
+          "abicheck_lab": {
+            "Calculator": "",
+            "api_version": ""
+          },
+          "abicheck_lab::Calculator": {
+            "": "record",
+            "Calculator": "",
+            "add": "",
+            "multiply": ""
+          }
+        },
+        "abicheck.lambda_call_kinds": {},
+        "abicheck.lambda_call_static": {},
+        "abicheck.public_macro_constants": {
+          "@environment": "2f2d8edc9931cf2ee65594acd8fcd93aea944bf5848e68eb21eae5920a2119ea",
+          "@header": "math.h",
+          "@producer": "clang"
+        }
+      },
       "payload": {
         "ast_compile_args": [],
         "ast_cplusplus_macro": "201703L",
@@ -335,6 +387,20 @@
       "section_schema_version": 1
     },
     "declarations": {
+      "extensions": {
+        "abicheck.cxx_friend_templates": {
+          "abicheck_lab::Calculator": []
+        },
+        "abicheck.cxx_inline_reach": {
+          "reached": {},
+          "symbols": {},
+          "unresolved": []
+        },
+        "abicheck.record_call_traits": {
+          "abicheck_lab::Calculator": true
+        },
+        "abicheck.std_reexports": {}
+      },
       "payload": {
         "constant_entity_ids": {},
         "constants": {},
@@ -347,6 +413,12 @@
               "producer": "clang",
               "status": "present",
               "value": false
+            },
+            "constexpr_function_fact": {
+              "diagnostics": [],
+              "producer": "clang",
+              "status": "present",
+              "value": true
             },
             "contract_attributes": [],
             "contract_attributes_fact": {
@@ -414,6 +486,7 @@
             "is_explicit": false,
             "is_explicit_fact": {
               "diagnostics": [],
+              "producer": "clang-json-source-range",
               "status": "present",
               "value": false
             },
@@ -448,10 +521,20 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZN12abicheck_lab10CalculatorC1Ev",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "constructor"
+            },
             "name": "Calculator",
             "origin": "public_header",
             "params": [],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "void",
             "source_header": "include/abicheck_lab/math.h",
@@ -471,6 +554,12 @@
               "producer": "clang",
               "status": "present",
               "value": true
+            },
+            "constexpr_function_fact": {
+              "diagnostics": [],
+              "producer": "clang",
+              "status": "present",
+              "value": false
             },
             "contract_attributes": [],
             "contract_attributes_fact": {
@@ -571,6 +660,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZNK12abicheck_lab10Calculator3addEii",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "instance"
+            },
             "name": "add",
             "origin": "public_header",
             "params": [
@@ -603,6 +697,7 @@
                   "value": {
                     "align": 4,
                     "encoding": "signed",
+                    "indirection": "none",
                     "lanes": 0,
                     "size": 4
                   }
@@ -637,6 +732,7 @@
                   "value": {
                     "align": 4,
                     "encoding": "signed",
+                    "indirection": "none",
                     "lanes": 0,
                     "size": 4
                   }
@@ -644,6 +740,11 @@
               }
             ],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "int",
             "return_type_abi_fact": {
@@ -652,6 +753,7 @@
               "value": {
                 "align": 4,
                 "encoding": "signed",
+                "indirection": "none",
                 "lanes": 0,
                 "size": 4
               }
@@ -673,6 +775,12 @@
               "producer": "clang",
               "status": "present",
               "value": true
+            },
+            "constexpr_function_fact": {
+              "diagnostics": [],
+              "producer": "clang",
+              "status": "present",
+              "value": false
             },
             "contract_attributes": [],
             "contract_attributes_fact": {
@@ -773,6 +881,11 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZNK12abicheck_lab10Calculator8multiplyEii",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "instance"
+            },
             "name": "multiply",
             "origin": "public_header",
             "params": [
@@ -805,6 +918,7 @@
                   "value": {
                     "align": 4,
                     "encoding": "signed",
+                    "indirection": "none",
                     "lanes": 0,
                     "size": 4
                   }
@@ -839,6 +953,7 @@
                   "value": {
                     "align": 4,
                     "encoding": "signed",
+                    "indirection": "none",
                     "lanes": 0,
                     "size": 4
                   }
@@ -846,6 +961,11 @@
               }
             ],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "int",
             "return_type_abi_fact": {
@@ -854,6 +974,7 @@
               "value": {
                 "align": 4,
                 "encoding": "signed",
+                "indirection": "none",
                 "lanes": 0,
                 "size": 4
               }
@@ -875,6 +996,12 @@
               "producer": "clang",
               "status": "present",
               "value": true
+            },
+            "constexpr_function_fact": {
+              "diagnostics": [],
+              "producer": "clang",
+              "status": "present",
+              "value": false
             },
             "contract_attributes": [],
             "contract_attributes_fact": {
@@ -975,10 +1102,20 @@
             "is_virtual": false,
             "is_volatile": false,
             "mangled": "_ZN12abicheck_lab11api_versionEv",
+            "member_kind_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": "free"
+            },
             "name": "api_version",
             "origin": "public_header",
             "params": [],
             "ref_qualifier": "",
+            "return_by_value_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": false
+            },
             "return_pointer_depth": 0,
             "return_type": "int",
             "return_type_abi_fact": {
@@ -987,6 +1124,7 @@
               "value": {
                 "align": 4,
                 "encoding": "signed",
+                "indirection": "none",
                 "lanes": 0,
                 "size": 4
               }
@@ -1016,7 +1154,7 @@
         "variables": []
       },
       "section_kind": "declarations",
-      "section_schema_version": 1
+      "section_schema_version": 6
     },
     "graph": {
       "payload": {
@@ -1028,10 +1166,10 @@
             ],
             [],
             [
-              41,
-              42,
-              43,
-              44
+              33,
+              34,
+              35,
+              36
             ]
           ],
           "coverage": {
@@ -1040,16 +1178,14 @@
           "degraded_passes": {},
           "edges": {
             "dst": [
+              0,
               7,
-              10,
-              12,
-              14,
-              16,
-              19,
-              25,
+              9,
+              11,
+              27,
               29,
-              33,
-              37
+              21,
+              25
             ],
             "facts": [
               2,
@@ -1059,33 +1195,27 @@
               2,
               2,
               3,
-              3,
-              3,
               3
             ],
             "kind": [
-              39,
-              39,
-              39,
-              39,
-              39,
-              39,
-              40,
-              40,
-              40,
-              40
+              31,
+              31,
+              31,
+              31,
+              31,
+              31,
+              32,
+              32
             ],
             "src": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              21,
-              27,
-              31,
-              35
+              13,
+              13,
+              13,
+              13,
+              13,
+              13,
+              16,
+              23
             ]
           },
           "encoding": "graph-table/1",
@@ -1119,8 +1249,8 @@
               0
             ],
             [
-              23,
-              24,
+              19,
+              20,
               1
             ],
             [
@@ -1129,8 +1259,8 @@
               1
             ],
             [
-              23,
-              24,
+              19,
+              20,
               2
             ]
           ],
@@ -1143,44 +1273,32 @@
               0,
               0,
               0,
+              1,
+              1,
+              1,
+              1,
               0,
-              0,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1
+              0
             ],
             "id": [
               0,
               7,
-              10,
-              12,
-              14,
+              9,
+              11,
+              13,
               16,
-              19,
               21,
+              23,
               25,
               27,
-              29,
-              31,
-              33,
-              35,
-              37
+              29
             ],
             "kind": [
               1,
-              8,
-              8,
-              8,
-              8,
-              17,
-              17,
-              17,
-              17,
+              1,
+              1,
+              1,
+              14,
               17,
               17,
               17,
@@ -1190,63 +1308,51 @@
             ],
             "label": [
               2,
-              9,
-              11,
-              13,
+              8,
+              10,
+              12,
               15,
               18,
-              20,
               22,
+              24,
               26,
               28,
-              30,
-              32,
-              34,
-              36,
-              38
+              30
             ]
           },
           "schema_version": 3,
           "strings": [
-            "header:///home/runner/work/integration-lab/integration-lab/include/abicheck_lab/math.h",
-            "header",
-            "/home/runner/work/integration-lab/integration-lab/include/abicheck_lab/math.h",
+            "decl://_ZN12abicheck_lab10CalculatorC1Ev",
+            "source_decl",
+            "Calculator",
             "header_ast_l2",
             "high",
             "visibility",
             "public_header",
-            "decl://_ZN12abicheck_lab10CalculatorC1Ev",
-            "source_decl",
-            "Calculator",
+            "decl://_ZN12abicheck_lab11api_versionEv",
+            "api_version",
             "decl://_ZNK12abicheck_lab10Calculator3addEii",
             "add",
             "decl://_ZNK12abicheck_lab10Calculator8multiplyEii",
             "multiply",
-            "decl://_ZN12abicheck_lab11api_versionEv",
-            "api_version",
-            "type://abicheck_lab::Calculator",
+            "header:///home/runner/work/integration-lab/integration-lab/include/abicheck_lab/math.h",
+            "header",
+            "/home/runner/work/integration-lab/integration-lab/include/abicheck_lab/math.h",
+            "type://__NSConstantString",
             "record_type",
-            "abicheck_lab::Calculator",
-            "type://abicheck_lab::Calculator::Calculator",
-            "abicheck_lab::Calculator::Calculator",
-            "type://__int128_t",
-            "__int128_t",
+            "__NSConstantString",
             "type_graph",
             "reduced",
-            "type://__int128",
-            "__int128",
-            "type://__uint128_t",
-            "__uint128_t",
-            "type://unsigned __int128",
-            "unsigned __int128",
-            "type://__NSConstantString",
-            "__NSConstantString",
             "type://__NSConstantString_tag",
             "__NSConstantString_tag",
             "type://__builtin_va_list",
             "__builtin_va_list",
             "type://__va_list_tag",
             "__va_list_tag",
+            "type://abicheck_lab::Calculator",
+            "abicheck_lab::Calculator",
+            "type://abicheck_lab::Calculator::Calculator",
+            "abicheck_lab::Calculator::Calculator",
             "SOURCE_DECLARES",
             "TYPE_HAS_FIELD_TYPE",
             "resolution",
@@ -1272,14 +1378,14 @@
             "endianness": "little",
             "frontend_context_kind": "",
             "header_sequence": "[\"<single-header>\"]",
-            "include_sequence": "[\"0:hdrs:[[\\\"math.h\\\", \\\"math.h\\\"]]\", \"1:hdrs:[[\\\"math.h\\\", \\\"abicheck_lab/math.h\\\"]]\"]",
+            "include_sequence": "[\"0:hdrs:<single-header>\"]",
             "language_standard": "probed:__cplusplus=201703L",
             "macro_ops": "[]",
             "pass_through_flags": "[]",
             "pointer_width": "64",
             "target_triple": "x86_64-pc-linux-gnu"
           },
-          "profile_fingerprint": "sha256:3cfad87a1443c5e2efac587ac40f67e8645030aaa1fc743249927c518da46397",
+          "profile_fingerprint": "sha256:6c0d1e975c8cf126b0b0c0ff68c9050f8bc7fca65c30b83e79e8f437ee6df62a",
           "scope_fields": {
             "headers": "[\"<single-header>\"]",
             "public_header_dirs": "[]",
@@ -1326,7 +1432,7 @@
         "header_only": false,
         "public_header_identifiers_fact": {
           "diagnostics": [],
-          "producer": "public_header_text",
+          "producer": "public_header_text_v2",
           "status": "present",
           "value": [
             "Calculator",
@@ -1386,8 +1492,8 @@
           "source_scope": null
         },
         "fact_generations": {
-          "extractor": 34,
-          "resolver": 3,
+          "extractor": 150,
+          "resolver": 10,
           "source": 0
         },
         "git_tag": null,
@@ -1406,8 +1512,8 @@
               "entity": {
                 "alignment_bits": {
                   "diagnostics": [],
-                  "status": "not_collected",
-                  "value": null
+                  "status": "present",
+                  "value": 8
                 },
                 "canonical_spelling": {
                   "diagnostics": [],
@@ -1422,8 +1528,8 @@
                 "producer": "clang",
                 "size_bits": {
                   "diagnostics": [],
-                  "status": "not_collected",
-                  "value": null
+                  "status": "present",
+                  "value": 8
                 },
                 "template_arguments": {
                   "diagnostics": [],
@@ -1594,7 +1700,12 @@
       "payload": {
         "types": [
           {
-            "alignment_bits": null,
+            "alignment_bits": 8,
+            "base_access_fact": {
+              "diagnostics": [],
+              "status": "present",
+              "value": {}
+            },
             "base_offsets": {},
             "bases": [],
             "bases_fact": {
@@ -1602,11 +1713,11 @@
               "status": "present",
               "value": []
             },
-            "data_size_bits": null,
+            "data_size_bits": 8,
             "data_size_bits_fact": {
               "diagnostics": [],
-              "status": "not_collected",
-              "value": null
+              "status": "present",
+              "value": 8
             },
             "deprecated": null,
             "deprecated_fact": {
@@ -1664,7 +1775,7 @@
               "status": "present",
               "value": "abicheck_lab::Calculator"
             },
-            "size_bits": null,
+            "size_bits": 8,
             "source_header": "include/abicheck_lab/math.h",
             "source_header_fact": {
               "diagnostics": [],
