@@ -1,0 +1,300 @@
+group: kinds
+description: >-
+  What abicheck can say about a change. Each case is one library whose two
+  headers, fixtures/kinds/<name>/v1 and v2, differ only in the listed ways.
+cases:
+  - id: kinds-virtual-functions
+    title: Changes to virtual functions that crash or stop compiling a user's subclass
+    requires: [g++-14, castxml]
+    steps:
+      - write: {cxx.yml: "compile:\n  lang: c++\n"}
+      - run: [bash, "{fx}/build.sh", cxx-virtual]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, "old={fx}/cxx-virtual/v1/api.h", -H, "new={fx}/cxx-virtual/v2/api.h", --config, cxx.yml, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings:
+              # A slot inserted before reset() moves it.
+              - {kind: type_vtable_changed, symbol: Codec, severity: breaking}
+              - {kind: vtable_slot_count_changed, symbol: _ZTV5Codec, severity: breaking}
+              - {kind: func_virtual_added, symbol: _ZN4Sink5closeEv, severity: breaking}
+              - {kind: func_virtual_became_pure, symbol: _ZN4Sink5writeEi, severity: breaking}
+              - {kind: type_became_abstract, symbol: Sink, severity: api_break}
+              - {kind: type_became_final, symbol: Closed, severity: api_break}
+              # The first virtual function adds a pointer in front of the data.
+              - {kind: vptr_introduced, symbol: Clock, severity: breaking}
+              - {kind: trivially_copyable_lost, symbol: Clock, severity: breaking}
+              - {kind: standard_layout_lost, symbol: Clock, severity: risk}
+            findings_absent: [{symbol: Closed, severity: breaking}]
+
+  - id: kinds-class-shape
+    title: Changed bases, qualifiers and a new destructor change how a class is laid out, called or passed
+    requires: [g++-14, castxml]
+    steps:
+      - write: {cxx.yml: "compile:\n  lang: c++\n"}
+      - run: [bash, "{fx}/build.sh", cxx-class]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, "old={fx}/cxx-class/v1/api.h", -H, "new={fx}/cxx-class/v2/api.h", --config, cxx.yml, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings:
+              - {kind: base_class_position_changed, symbol: Reordered, severity: breaking}
+              - {kind: base_class_offset_changed, symbol: Reordered, severity: breaking}
+              - {kind: base_class_virtual_changed, symbol: Rooted, severity: breaking}
+              - {kind: type_base_changed, symbol: Rooted, severity: breaking}
+              - {kind: func_static_changed, symbol: _ZN6Holder4makeEi, severity: breaking}
+              - {kind: func_cv_changed, symbol: _ZNK6Holder4sizeEv, severity: breaking}
+              - {kind: func_ref_qual_changed, symbol: _ZNR6Holder4takeEv, severity: breaking}
+              # The same size and fields, but no longer passed in a register.
+              - {kind: value_abi_trait_changed, symbol: _Z4pass6Pinned, severity: breaking}
+              - {kind: trivially_copyable_lost, symbol: Pinned, severity: breaking}
+            # Same is the control: nothing about it changed.
+            findings_absent: [{symbol: Same}, {kind: type_size_changed, symbol: Pinned}, {kind: type_size_changed, symbol: Reordered}]
+
+  - id: kinds-source-only-breaks
+    title: Changes that keep the binary interface and stop user code from compiling are API breaks, not ABI breaks
+    requires: [g++-14, castxml]
+    steps:
+      - write: {cxx.yml: "compile:\n  lang: c++\n  std: c++20\n"}
+      - run: [bash, "{fx}/build.sh", cxx-source, -std=c++20]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, "old={fx}/cxx-source/v1/api.h", -H, "new={fx}/cxx-source/v2/api.h", --config, cxx.yml, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK}
+            findings:
+              - {kind: ctor_explicit_added, symbol: {contains: Port}, severity: api_break}
+              - {kind: method_access_changed, symbol: _ZN4Port3rawEv, severity: api_break}
+              - {kind: param_default_value_removed, symbol: _Z4open4Modei, severity: api_break}
+              - {kind: enum_became_scoped, symbol: Mode, severity: api_break}
+              - {kind: constant_changed, symbol: limit, severity: api_break}
+              - {kind: concept_constraint_changed, symbol: Word, severity: risk}
+              - {kind: func_noexcept_removed, symbol: _Z4stopv, severity: risk}
+              - {kind: param_renamed, symbol: _Z4polli, severity: risk}
+              - {kind: func_deprecated_added, symbol: _Z6legacyi, severity: compatible}
+            findings_absent: [{severity: breaking}]
+
+  - id: kinds-names-gone-from-the-header
+    title: Names that exist only in the header are missed by users when they go, though no symbol does
+    requires: [g++-14, castxml]
+    steps:
+      - write: {cxx.yml: "compile:\n  lang: c++\n  std: c++20\n"}
+      - run: [bash, "{fx}/build.sh", cxx-gone, -std=c++20]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, "old={fx}/cxx-gone/v1/api.h", -H, "new={fx}/cxx-gone/v2/api.h", --config, cxx.yml, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK}
+            findings:
+              - {kind: inline_function_removed, symbol: _Z5twicei, severity: api_break}
+              - {kind: hidden_friend_removed, symbol: {contains: Amount}, severity: api_break}
+              - {kind: typedef_removed, symbol: amount_id, severity: api_break}
+              - {kind: public_macro_removed, symbol: AMOUNT_LEGACY, severity: api_break}
+              - {kind: public_macro_value_changed, symbol: AMOUNT_MAX, severity: api_break}
+              - {kind: using_declaration_removed, symbol: go, severity: api_break}
+              - {kind: namespace_alias_changed, symbol: impl, severity: api_break}
+              - {kind: field_lost_mutable, symbol: Amount, severity: api_break}
+              - {kind: deleted_overload_added, symbol: {contains: store}, severity: api_break}
+            findings_absent: [{kind: func_removed}]
+
+  - id: kinds-new-mandatory-template-parameter
+    title: A template that gains a parameter nobody can deduce breaks every call to it
+    requires: [g++-14, castxml]
+    gap: >-
+      A function template the library never instantiates is not compared, so
+      the report says NO_CHANGE. Both header frontends answer the same.
+    steps:
+      - write:
+          cxx.yml: "compile:\n  lang: c++\n"
+          v1/api.h: "template <class T> T twin(T v) { return v; }\nint g();\n"
+          v2/api.h: "template <class T, class U> T twin(T v) { return v; }\nint g();\n"
+          impl.cc: "int g() { return 1; }\n"
+          v1/user.cc: &user "#include \"api.h\"\nint main() { return twin(0); }\n"
+          v2/user.cc: *user
+      - run: [g++-14, -fsyntax-only, v1/user.cc]
+      # The compiler is the judge of what breaks.
+      - run: [sh, -c, "! g++-14 -fsyntax-only v2/user.cc"]
+      - run: [g++-14, -g, -shared, -fPIC, impl.cc, -o, lib.so]
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, --config, cxx.yml, -o, json=r.json]
+        exit: 2
+        files: {"{work}/r.json": {json: {verdict: API_BREAK}, findings: [{kind: mandatory_template_param_added, symbol: twin}]}}
+
+  - id: kinds-noexcept-is-not-a-language-change
+    title: Dropping noexcept does not turn a C++ function into a C one
+    requires: [g++-14, castxml]
+    gap: >-
+      When the binary exports nothing from the header, the language of each
+      header is guessed on its own: noexcept makes the old one C++, the new one
+      is read as C, and func_language_linkage_changed makes the run BREAKING.
+      `compile.lang: c++` avoids it.
+    steps:
+      - write:
+          v1/api.h: "int stop() noexcept;\n"
+          v2/api.h: "int stop();\n"
+          impl.cc: "int unrelated() { return 0; }\n"
+          cxx.yml: "compile:\n  lang: c++\n"
+      - run: [g++-14, -g, -shared, -fPIC, impl.cc, -o, lib.so]
+      # Declared, the answer is right; this step passes today.
+      - run: [sh, -c, "abicheck compare lib.so lib.so -H old=v1/api.h -H new=v2/api.h --config cxx.yml -o json=declared.json && ! grep func_language_linkage_changed declared.json"]
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, -o, json=guessed.json]
+        files: {"{work}/guessed.json": {findings_absent: [{kind: func_language_linkage_changed}]}}
+
+  - id: kinds-c-records-and-variables
+    title: C records, unions, enums, variables and macros
+    requires: [gcc-14, castxml]
+    steps:
+      - write: {c.yml: "compile:\n  lang: c\n"}
+      - run: [bash, "{fx}/build.sh", c-records]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, "old={fx}/c-records/v1/api.h", -H, "new={fx}/c-records/v2/api.h", --config, c.yml, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings:
+              - {kind: field_bitfield_changed, symbol: flags, severity: breaking}
+              - {kind: union_field_type_changed, symbol: value, severity: breaking}
+              - {kind: struct_packing_changed, symbol: packed, severity: breaking}
+              - {kind: flexible_array_member_changed, symbol: packet}
+              - {kind: type_field_type_changed, symbol: packet, severity: breaking}
+              - {kind: type_alignment_changed, symbol: packet, severity: breaking}
+              - {kind: type_became_opaque, symbol: handle, severity: breaking}
+              - {kind: enum_member_removed, symbol: "state::done", severity: breaking}
+              - {kind: var_type_changed, symbol: lab_level, severity: breaking}
+              - {kind: var_alignment_changed, symbol: lab_level, severity: breaking}
+              - {kind: symbol_size_changed, symbol: lab_level, severity: breaking}
+              - {kind: var_lost_const, symbol: lab_limit, severity: breaking}
+              - {kind: func_variadic_added, symbol: lab_log, severity: breaking}
+              - {kind: param_pointer_level_changed, symbol: lab_fill, severity: breaking}
+
+  - id: kinds-linker-contract
+    title: Version nodes, thread-local size, ifunc and loader flags, read from the ELF file without headers
+    requires: [gcc-14]
+    steps:
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/elf/v1/lib.c", "-Wl,--version-script={fx}/elf/v1/lib.map", "-Wl,-soname,liblab.so.1,-z,relro,-z,now", -o, libv1.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "{fx}/elf/v2/lib.c", "-Wl,--version-script={fx}/elf/v2/lib.map", "-Wl,-soname,liblab.so.1,-Bsymbolic,-rpath,/opt/lab,--no-as-needed", -lm, -o, libv2.so]
+      - run: [abicheck, compare, libv1.so, libv2.so, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings:
+              - {kind: symbol_version_node_removed, symbol: LAB_2, severity: breaking}
+              - {kind: symbol_moved_version_node, symbol: lab_b, severity: breaking}
+              - {kind: tls_var_size_changed, symbol: lab_errno, severity: breaking}
+              - {kind: symbol_size_changed, symbol: lab_table, severity: breaking}
+              - {kind: symbolic_binding_mode_changed, symbol: DT_SYMBOLIC, severity: risk}
+              - {kind: ifunc_introduced, symbol: lab_c, severity: compatible}
+              - {kind: runpath_changed, symbol: DT_RUNPATH, severity: compatible}
+              - {kind: needed_added, symbol: DT_NEEDED, severity: compatible}
+              - {kind: soname_bump_recommended, symbol: DT_SONAME, severity: compatible}
+            # lab_a kept its name, version and type.
+            findings_absent: [{symbol: lab_a}, {kind: soname_changed}]
+
+  - id: kinds-c-basics
+    title: Fields, types, variables and enum values removed from and added to a C header
+    requires: [gcc-14, castxml]
+    steps:
+      - write: {c.yml: "compile:\n  lang: c\n"}
+      - run: [bash, "{fx}/build.sh", c-basics]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, "old={fx}/c-basics/v1/api.h", -H, "new={fx}/c-basics/v2/api.h", --config, c.yml, -o, json=r.json]
+        exit: 4
+        files:
+          "{work}/r.json":
+            json: {verdict: BREAKING}
+            findings:
+              - {kind: type_field_removed, symbol: point, severity: breaking}
+              - {kind: union_field_removed, symbol: cell, severity: breaking}
+              - {kind: var_removed, symbol: lab_debug, severity: breaking}
+              - {kind: return_pointer_level_changed, symbol: lab_name, severity: breaking}
+              # anchor embeds point, so it shrinks too.
+              - {kind: type_size_changed, symbol: anchor, severity: breaking}
+              - {kind: type_removed, symbol: range, severity: api_break}
+              - {kind: enum_member_added, symbol: "color::blue", severity: compatible}
+              - {kind: type_added, symbol: window, severity: compatible}
+              - {kind: typedef_added, symbol: lab_id, severity: compatible}
+              - {kind: union_field_added, symbol: cell, severity: compatible}
+              - {kind: var_added, symbol: lab_trace, severity: compatible}
+            findings_absent: [{symbol: lab_fixed}]
+
+  - id: kinds-changes-backwards
+    title: The same pairs with old and new swapped; what broke source code one way is mostly compatible the other way
+    requires: [gcc-14, g++-14, castxml]
+    steps:
+      - write:
+          c.yml: "compile:\n  lang: c\n"
+          cxx.yml: "compile:\n  lang: c++\n"
+          cxx20.yml: "compile:\n  lang: c++\n  std: c++20\n"
+      - run: [bash, "{fx}/build.sh", cxx-source, -std=c++20]
+      - run: [abicheck, compare, libv2.so, libv1.so, -H, "old={fx}/cxx-source/v2/api.h", -H, "new={fx}/cxx-source/v1/api.h", --config, cxx20.yml, -o, json=source.json]
+        exit: 2
+        files:
+          "{work}/source.json":
+            json: {verdict: API_BREAK}
+            findings:
+              - {kind: param_default_value_added, symbol: _Z4open4Modei, severity: compatible}
+              - {kind: method_access_widened, symbol: _ZN4Port3rawEv, severity: compatible}
+              - {kind: func_noexcept_added, symbol: _Z4stopv, severity: compatible}
+              - {kind: func_deprecated_removed, symbol: _Z6legacyi, severity: compatible}
+              - {kind: ctor_explicit_removed, symbol: {contains: Port}, severity: risk}
+              - {kind: enum_lost_scoped, symbol: Mode, severity: risk}
+      - run: [bash, "{fx}/build.sh", cxx-gone, -std=c++20]
+      - run: [abicheck, compare, libv2.so, libv1.so, -H, "old={fx}/cxx-gone/v2/api.h", -H, "new={fx}/cxx-gone/v1/api.h", --config, cxx20.yml, -o, json=gone.json]
+        exit: 2
+        files:
+          "{work}/gone.json":
+            json: {verdict: API_BREAK}
+            findings:
+              - {kind: hidden_friend_added, symbol: {contains: Amount}, severity: compatible}
+              - {kind: field_became_mutable, symbol: Amount, severity: compatible}
+      - run: [bash, "{fx}/build.sh", cxx-virtual]
+      - run: [abicheck, compare, libv2.so, libv1.so, -H, "old={fx}/cxx-virtual/v2/api.h", -H, "new={fx}/cxx-virtual/v1/api.h", --config, cxx.yml, -o, json=virtual.json]
+        exit: 4
+        files:
+          "{work}/virtual.json":
+            json: {verdict: BREAKING}
+            findings:
+              - {kind: func_virtual_removed, symbol: _ZN4Sink5closeEv, severity: breaking}
+              - {kind: type_lost_abstract, symbol: Sink, severity: compatible}
+              - {kind: type_lost_final, symbol: Closed, severity: risk}
+              - {kind: var_removed_elf_only, symbol: _ZTV5Clock, severity: breaking}
+      - run: [bash, "{fx}/build.sh", c-records]
+      - run: [abicheck, compare, libv2.so, libv1.so, -H, "old={fx}/c-records/v2/api.h", -H, "new={fx}/c-records/v1/api.h", --config, c.yml, -o, json=records.json]
+        exit: 4
+        files:
+          "{work}/records.json":
+            json: {verdict: BREAKING}
+            findings:
+              - {kind: func_variadic_removed, symbol: lab_log, severity: breaking}
+              - {kind: var_became_const, symbol: lab_limit, severity: breaking}
+              # Callers can now see, and depend on, the layout.
+              - {kind: opaque_invariant_broken, symbol: handle, severity: breaking}
+
+  - id: kinds-build-modes
+    title: Compiler modes that differ between two compile databases are risks even when the binary is the same
+    requires: [g++-14, castxml]
+    steps:
+      - write:
+          api.h: "int api();\n"
+          api.cc: "#include \"api.h\"\nint api() { return 1; }\n"
+          old/compile_commands.json: '[{"directory": "..", "file": "api.cc", "command": "g++-14 -fPIC -fsigned-char -ftls-model=global-dynamic -c api.cc -o api.o"}]'
+          new/compile_commands.json: '[{"directory": "..", "file": "api.cc", "command": "g++-14 -fPIC -funsigned-char -ftls-model=initial-exec -fno-exceptions -fno-rtti -flto -fno-threadsafe-statics -fpack-struct=4 -fshort-wchar -fsanitize=address -D_GLIBCXX_DEBUG -c api.cc -o api.o"}]'
+      - run: [g++-14, -g, -shared, -fPIC, api.cc, -o, lib.so]
+      - run: [abicheck, compare, lib.so, lib.so, -H, api.h, --build-info, old=old, --build-info, new=new, -o, json=r.json]
+        files:
+          "{work}/r.json":
+            json: {verdict: COMPATIBLE_WITH_RISK}
+            findings:
+              - {kind: char_signedness_changed, severity: risk}
+              - {kind: tls_model_changed, severity: risk}
+              - {kind: exceptions_mode_changed, severity: risk}
+              - {kind: rtti_mode_changed, severity: risk}
+              - {kind: lto_mode_changed, severity: risk}
+              - {kind: threadsafe_statics_mode_changed, severity: risk}
+              - {kind: struct_packing_mode_changed, severity: risk}
+              - {kind: wchar_model_changed, severity: risk}
+              - {kind: sanitizer_mode_changed, severity: risk}
+              - {kind: stdlib_debug_mode_changed, severity: risk}
+      - run: [abicheck, compare, lib.so, lib.so, -H, api.h, --build-info, old=new, --build-info, new=new, -o, json=same.json]
+        files: {"{work}/same.json": {json: {verdict: NO_CHANGE}}}

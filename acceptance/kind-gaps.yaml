@@ -1,0 +1,364 @@
+# Every kind of finding no case or scenario of this lab shows, and why.
+# ci/check_surface_coverage.py fails when an entry is missing or out of date.
+gaps:
+  - reason: >
+      Seen in this lab only as a false finding, in the gap case
+      kinds/kinds-noexcept-is-not-a-language-change. A real change of
+      language linkage has no case yet.
+    ids:
+      - kind:func_language_linkage_changed
+  - reason: >
+      Reproduces only as a declared `gap:`; see kinds/kinds-new-
+      mandatory-template-parameter.
+    ids:
+      - kind:mandatory_template_param_added
+  - reason: >
+      SYCL beyond what domains/sycl-plugin-entry-points removes. The
+      device findings need a SYCL compiler, which the CI images do not
+      have.
+    ids:
+      - kind:sycl_backend_driver_req_changed
+      - kind:sycl_device_export_removed
+      - kind:sycl_device_function_abi_changed
+      - kind:sycl_device_global_size_changed
+      - kind:sycl_image_coverage_unknown
+      - kind:sycl_image_packaging_changed
+      - kind:sycl_image_target_removed
+      - kind:sycl_implementation_changed
+      - kind:sycl_kernel_argument_abi_changed
+      - kind:sycl_kernel_aspect_required
+      - kind:sycl_kernel_device_resources_increased
+      - kind:sycl_kernel_launch_size_required
+      - kind:sycl_kernel_removed
+      - kind:sycl_overload_set_removed
+      - kind:sycl_pi_entrypoint_added
+      - kind:sycl_pi_version_changed
+      - kind:sycl_plugin_added
+      - kind:sycl_plugin_search_path_changed
+      - kind:sycl_runtime_version_changed
+      - kind:sycl_spec_constant_default_changed
+      - kind:sycl_spec_constant_removed
+      - kind:sycl_spec_constant_size_changed
+      - kind:sycl_spirv_builtin_storage_class_changed
+      - kind:sycl_spirv_builtin_storage_class_unverified
+  - reason: >
+      Needs gfortran and a library that installs Fortran modules; the
+      lab has none.
+    ids:
+      - kind:fortran_module_generic_members_changed
+      - kind:fortran_module_name_added
+      - kind:fortran_module_name_removed
+      - kind:fortran_module_procedure_changed
+      - kind:fortran_module_record_components_changed
+  - reason: >
+      Needs the Module.symvers files of two kernel builds; the lab has
+      no kernel module.
+    ids:
+      - kind:kabi_crc_changed
+      - kind:kabi_export_type_changed
+      - kind:kabi_symbol_added
+      - kind:kabi_symbol_namespace_changed
+      - kind:kabi_symbol_removed
+  - reason: >
+      DLL changes that no DLL case makes yet. The cases show exports,
+      layout, ordinals and lost hardening.
+    ids:
+      - kind:pe_forwarder_changed
+      - kind:pe_hardening_improved
+      - kind:pe_import_load_mode_changed
+      - kind:pe_machine_changed
+  - reason: >
+      Dylib changes that no macOS case makes yet. The cases show
+      exports, layout, the install name and the compatibility version.
+    ids:
+      - kind:macho_cpu_type_changed
+      - kind:macho_filetype_changed
+      - kind:macho_linkage_flags_changed
+      - kind:macho_reexport_changed
+      - kind:macos_deployment_target_raised
+  - reason: >
+      Python packaging and stubs: no wheel or stub in the lab changes
+      this yet.
+    ids:
+      - kind:numpy_capi_consumption_removed
+      - kind:python_abi3_floor_raised
+      - kind:python_api_class_added
+      - kind:python_api_overload_removed
+      - kind:python_api_parameter_kind_changed
+      - kind:python_api_parameter_removed
+      - kind:python_api_stub_invalid
+      - kind:wheel_closure_dependency_violation
+      - kind:wheel_rpath_not_portable
+  - reason: >
+      Differences between targets, C++ runtimes or compilers that no
+      pair of builds in the lab has.
+    ids:
+      - kind:array_cookie_changed
+      - kind:branch_protection_improved
+      - kind:branch_protection_weakened
+      - kind:cpu_dispatch_isa_dropped
+      - kind:elf_abi_flags_changed
+      - kind:elf_class_changed
+      - kind:elf_endianness_changed
+      - kind:elf_osabi_changed
+      - kind:float_abi_changed
+      - kind:integer_model_changed
+      - kind:interpreter_changed
+      - kind:libcpp_abi_version_changed
+      - kind:long_double_abi_changed
+      - kind:os_deployment_floor_raised
+      - kind:stdlib_implementation_changed
+      - kind:struct_return_convention_changed
+      - kind:target_isa_changed
+      - kind:time64_abi_changed
+      - kind:toolchain_version_changed
+      - kind:vector_abi_changed
+      - kind:whole_program_vtables_mode_changed
+      - kind:x86_isa_baseline_raised
+  - reason: >
+      C++20 modules: no build in the lab produces them.
+    ids:
+      - kind:module_declaration_visibility_changed
+      - kind:module_export_removed
+      - kind:module_reexport_added
+      - kind:module_reexport_removed
+  - reason: >
+      A deprecated function is shown. Types, fields, enums and variables
+      have no case yet.
+    ids:
+      - kind:enum_deprecated_added
+      - kind:enum_deprecated_removed
+      - kind:field_deprecated_added
+      - kind:field_deprecated_removed
+      - kind:type_deprecated_added
+      - kind:type_deprecated_removed
+      - kind:var_deprecated_added
+      - kind:var_deprecated_removed
+  - reason: >
+      Source-graph and build-graph findings. The depth scenarios show
+      the levels themselves, not each of these relations.
+    ids:
+      - kind:build_config_layout_hazard
+      - kind:build_context_changed
+      - kind:call_graph_public_entry_reachability_changed
+      - kind:compile_context_conflict
+      - kind:declaration_coordinates_shifted
+      - kind:declaration_identity_reconciled
+      - kind:declaration_identity_unchanged
+      - kind:declaration_moved
+      - kind:declaration_renamed
+      - kind:exported_symbol_source_owner_changed
+      - kind:generated_file_dependency_unstable
+      - kind:generated_header_changed
+      - kind:generated_header_reaches_public_api
+      - kind:graph_coverage_insufficient_for_suppression
+      - kind:header_binary_context_mismatch
+      - kind:header_parse_context_drift
+      - kind:include_graph_public_header_drift
+      - kind:inline_body_references_renamed_member
+      - kind:layout_build_config_unverified
+      - kind:link_export_policy_changed
+      - kind:odr_source_conflict
+      - kind:public_api_internal_dependency_added
+      - kind:public_api_internal_type_renamed
+      - kind:public_consumer_compiled_dependency_changed
+      - kind:public_dependency_role_changed
+      - kind:public_dependency_role_unknown
+      - kind:public_reachability_changed
+      - kind:public_to_internal_dependency
+      - kind:public_virtual_dispatch_set_changed
+      - kind:source_binary_provenance_mismatch
+      - kind:source_decl_binary_symbol_mismatch
+      - kind:source_fact_coverage_incomplete
+      - kind:source_level_kind_changed
+      - kind:source_surface_dso_mismatch
+      - kind:source_to_binary_mapping_changed
+      - kind:template_body_changed
+  - reason: >
+      States about missing or conflicting evidence. The lab checks the
+      UNCONFIRMED verdict and the contract exits instead of these
+      entries.
+    ids:
+      - kind:dwarf_info_missing
+      - kind:evidence_required_missing
+      - kind:identity_collision_detected
+      - kind:layer_coverage_asymmetric
+      - kind:layout_unverifiable
+      - kind:suppression_reachability_unknown
+      - kind:suppression_would_hide_public_break
+  - reason: >
+      Relations between libraries that the release and deps cases do not
+      build.
+    ids:
+      - kind:bundle_intra_dep_resolved_to_different_version
+      - kind:bundle_intra_dep_signature_unverified
+      - kind:bundle_intra_type_changed
+      - kind:bundle_unresolved_intra_dependency
+      - kind:consumer_required_symbol_removed
+      - kind:runtime_needed_unresolved
+      - kind:runtime_symbol_provider_changed
+      - kind:runtime_weak_resolution_changed
+  - reason: >
+      ELF linkage and symbol properties without a case yet.
+    ids:
+      - kind:allocator_replacement_added
+      - kind:allocator_replacement_removed
+      - kind:bind_now_disabled
+      - kind:common_symbol_risk
+      - kind:dynamic_loading_flags_changed
+      - kind:elf_init_fini_changed
+      - kind:exported_object_alias_changed
+      - kind:exported_object_alignment_reduced
+      - kind:func_added_elf_only
+      - kind:func_deleted_elf_fallback
+      - kind:func_export_added
+      - kind:func_visibility_changed
+      - kind:func_visibility_protected_changed
+      - kind:ifunc_removed
+      - kind:imported_symbol_added
+      - kind:imported_symbol_removed
+      - kind:library_version_downgraded
+      - kind:needed_order_changed
+      - kind:needed_removed
+      - kind:protected_visibility_changed
+      - kind:rpath_changed
+      - kind:rtti_inheritance_changed
+      - kind:sanitizer_runtime_required
+      - kind:secondary_vtable_group_changed
+      - kind:soname_missing
+      - kind:static_tls_removed
+      - kind:symbol_binding_became_unique
+      - kind:symbol_binding_changed
+      - kind:symbol_binding_lost_unique
+      - kind:symbol_binding_strengthened
+      - kind:symbol_elf_visibility_changed
+      - kind:symbol_leaked_from_dependency_changed
+      - kind:symbol_renamed_batch
+      - kind:symbol_size_changed_const_object
+      - kind:symbol_size_changed_internal
+      - kind:symbol_type_changed
+      - kind:symbol_version_alias_changed
+      - kind:symbol_version_defined_removed
+      - kind:symbol_version_required_added
+      - kind:symbol_version_required_added_compat
+      - kind:symbol_version_required_removed
+      - kind:text_relocation_introduced
+      - kind:text_relocation_removed
+      - kind:tls_constant_initialization_lost
+      - kind:type_visibility_changed
+      - kind:unversioned_exported_symbol
+      - kind:var_added_elf_only
+      - kind:var_export_added
+      - kind:var_visibility_changed
+      - kind:version_script_missing
+      - kind:virtual_base_offset_changed
+      - kind:visibility_leak
+      - kind:vtable_symbol_identity_changed
+      - kind:vtable_thunk_offset_changed
+      - kind:vtable_thunk_set_changed
+      - kind:vtt_entry_target_changed
+      - kind:vtt_slot_count_changed
+  - reason: >
+      C++ templates, concepts, overloads and API idioms without a case
+      yet.
+    ids:
+      - kind:base_class_access_narrowed
+      - kind:base_member_hidden
+      - kind:class_template_friend_removed
+      - kind:concept_removed
+      - kind:concept_tightened
+      - kind:constexpr_value_changed
+      - kind:cpo_kind_changed
+      - kind:ctor_explicit_condition_changed
+      - kind:ctor_overload_ambiguity_risk
+      - kind:deduction_guide_set_changed
+      - kind:default_argument_changed
+      - kind:default_template_arg_changed
+      - kind:experimental_graduated
+      - kind:experimental_removed_without_replacement
+      - kind:func_became_final
+      - kind:func_constexpr_removed
+      - kind:func_contract_attribute_added
+      - kind:func_contract_attribute_removed
+      - kind:func_exception_spec_changed
+      - kind:func_lost_final
+      - kind:func_override_specifier_added
+      - kind:func_override_specifier_removed
+      - kind:func_pure_virtual_added
+      - kind:func_return_covariant_narrowed
+      - kind:func_virtual_noexcept_added
+      - kind:handle_type_changed
+      - kind:instantiation_missing_from_binary
+      - kind:internal_template_leaks_via_public_api
+      - kind:overload_added
+      - kind:overload_ambiguity_introduced
+      - kind:overload_set_rerouted
+      - kind:polymorphic_type_non_virtual_dtor
+      - kind:public_api_exposes_stl_by_value
+      - kind:removed_const_overload
+      - kind:serialization_tag_changed
+      - kind:static_assert_changed
+      - kind:std_reexport_removed
+      - kind:template_param_default_changed
+      - kind:template_param_type_changed
+      - kind:template_return_type_changed
+      - kind:uninstantiated_template_removed
+      - kind:unspecified_return_now_named
+      - kind:variable_template_pattern_changed
+      - kind:virtual_method_added
+  - reason: >
+      Changes to a declaration without a case yet.
+    ids:
+      - kind:abi_equivalent_type_changed
+      - kind:abi_surface_explosion
+      - kind:aggregate_designator_order_changed
+      - kind:anon_field_changed
+      - kind:constant_added
+      - kind:constant_removed
+      - kind:enum_last_member_value_changed
+      - kind:enum_underlying_signedness_changed
+      - kind:enum_underlying_size_changed
+      - kind:field_access_changed
+      - kind:field_access_widened
+      - kind:field_became_const
+      - kind:field_became_volatile
+      - kind:field_default_initializer_changed
+      - kind:field_default_initializer_removed
+      - kind:field_lost_const
+      - kind:field_lost_volatile
+      - kind:field_pointee_qualifier_changed
+      - kind:func_became_inline
+      - kind:func_deleted
+      - kind:func_deleted_dwarf
+      - kind:func_likely_renamed
+      - kind:func_lost_inline
+      - kind:func_return_pointee_qualifier_added
+      - kind:func_return_pointee_qualifier_changed
+      - kind:func_return_pointee_qualifier_removed
+      - kind:header_only_function_params_changed
+      - kind:inline_namespace_moved
+      - kind:internal_symbol_required_by_public_api
+      - kind:param_became_va_list
+      - kind:param_lost_va_list
+      - kind:param_pointee_qualifier_added
+      - kind:param_pointee_qualifier_changed
+      - kind:param_restrict_added
+      - kind:param_restrict_changed
+      - kind:public_surface_shrank
+      - kind:public_typedef_removed
+      - kind:public_typedef_target_changed
+      - kind:struct_alignment_changed
+      - kind:struct_field_removed
+      - kind:tag_type_renamed
+      - kind:tail_padding_reuse_changed
+      - kind:type_field_added
+      - kind:type_field_added_compatible
+      - kind:type_kind_changed
+      - kind:typedef_version_sentinel
+      - kind:undocumented_export_ratio_increased
+      - kind:unnamed_type_in_public_abi
+      - kind:unresolved_export_ratio_increased
+      - kind:used_reserved_field
+      - kind:var_access_changed
+      - kind:var_access_widened
+      - kind:var_value_changed

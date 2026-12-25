@@ -21,7 +21,7 @@ reason. Current numbers: [surface-coverage.md](../surface-coverage.md).
 | Phase | Result | Where |
 |---|---|---|
 | 0. Repair | Current pin, green canary, corrected scenario oracles | `ci/abicheck-version.yaml`, `scenarios/` |
-| 1. Ledger | The surface is read from abicheck, coverage from what runs, gaps are declared | `ci/check_surface_coverage.py`, `acceptance/surface-gaps.yaml` |
+| 1. Ledger | The surface is read from abicheck, coverage from what runs, gaps are declared | `ci/check_surface_coverage.py`, `acceptance/surface-gaps.yaml`, `acceptance/kind-gaps.yaml` |
 | 2. Cases | Real commands on real binaries, on three systems | `acceptance/`, `acceptance.yml` |
 | 3. Actions | Root Action inputs, composite Actions, reusable workflows | `action-surface.yml` |
 | 4. Pull requests | Comments that show only the PR's own change | `abi-main.yml`, `pr-delta.yml` |
@@ -33,7 +33,8 @@ parts of abicheck are used at all.
 
 ## Keeping it complete
 
-A pin change that adds an option, format, key, input, Action or use case fails
+A pin change that adds an option, format, key, input, Action, use case or
+finding kind fails
 `acceptance.yml`'s `surface-coverage` job until someone adds a case or a
 reasoned gap. A gap that starts to work fails it too.
 

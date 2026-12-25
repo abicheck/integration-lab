@@ -1,0 +1,2 @@
+LAB_1 { global: lab_a; lab_table; lab_errno; local: *; };
+LAB_2 { global: lab_b; lab_c; } LAB_1;
