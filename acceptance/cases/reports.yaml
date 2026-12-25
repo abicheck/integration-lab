@@ -91,7 +91,7 @@ cases:
               - {kind: enum_member_value_changed, symbol: "lab::Color::GREEN", old_value: "1", new_value: "5", severity: breaking}
               - {kind: type_vtable_changed, symbol: {matches: "(^|::)Shape$"}, severity: breaking}
               - {kind: vtable_slot_count_changed, symbol: _ZTVN3lab5ShapeE, severity: breaking}
-              - {kind: field_renamed, symbol: "lab::Config", old_value: verbosity, new_value: log_level, severity: api_break}
+              - {kind: field_renamed, symbol: {matches: "(^|::)Config$"}, old_value: verbosity, new_value: log_level, severity: api_break}
               - {kind: func_added, symbol: _ZN3lab5freshEv, severity: compatible}
             findings_absent:
               - {symbol: {matches: "BLUE|RED|paint|apply"}}
@@ -99,9 +99,6 @@ cases:
   - id: one-rename-is-one-finding
     title: One renamed field of a namespaced struct is counted once
     requires: [g++-14]
-    gap: >-
-      A field renamed in a C++ struct inside a namespace is reported twice when both headers and DWARF are
-      present, as `field_renamed` on `Config` and again on `lab::Config`, so source_breaks reads 2.
     steps:
       - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v1.cpp", -o, libold.so]
       - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v2.cpp", -o, libnew.so]
@@ -114,9 +111,6 @@ cases:
   - id: html-counts-real-exports
     title: The HTML report's exported-symbol total is the library's own
     requires: [g++-14]
-    gap: >-
-      The HTML headline divides by "24 exported symbols" for a library whose dynamic table defines 14 (implicit
-      class members that are never emitted are counted), which also inflates binary_compatibility_pct.
     steps:
       - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v1.cpp", -o, libold.so]
       - run: [g++-14, -g, -shared, -fPIC, "{fx}/taxonomy_v2.cpp", -o, libnew.so]

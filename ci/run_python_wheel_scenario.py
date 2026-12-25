@@ -558,7 +558,6 @@ def run(manifest: Path, output: Path) -> List[str]:
         run_command(
             ["abicheck", "compare", str(old), str(new), "-o", f"json={report_path}"],
             verdict_report=report_path,
-            isolated_cache=True,
         )
         report = json.loads(report_path.read_text(encoding="utf-8"))
         case_errors = assert_report(report, case["expect"])

@@ -38,10 +38,6 @@ cases:
 
   - id: contract-all-reports-a-private-layout-change
     title: With --contract all, growth of a struct only a private header defines is reported
-    gap: >-
-      With public headers supplied, growth of struct lab_cache (used by the exported lab_cache_size, defined only in a
-      private header) vanishes: --contract all exits 0 NO_CHANGE and the surface_scope ledger does not list it, although
-      all means every finding whatever the surface. Without headers the same pair is BREAKING, exit 4.
     requires: [gcc-14, castxml]
     steps:
       - run: *full

@@ -270,9 +270,6 @@ cases:
   - id: refused-suppressions-exit-64
     title: A suppression file refused by project policy is an invalid invocation, like any other bad suppression file
     requires: [gcc-14]
-    gap: >-
-      suppression.strict (expired rule) and suppression.require_justification (no reason) stop the run before any
-      comparison but exit 1, the code of a completed run with an error-level finding; a malformed suppression file exits 64.
     steps:
       - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
       - write: {expired.yml: "version: 1\nsuppressions:\n  - {symbol: lab_legacy, reason: temporary, expires: 2020-01-01}\n"}
@@ -347,9 +344,6 @@ cases:
   - id: accepted-break-contributes-nothing
     title: A break accepted by acknowledgment reports a gate contribution of 0
     requires: [gcc-14]
-    gap: >-
-      With acknowledgments.breaks accept the accepted finding still says gate_contribution 4 and run_outcome.gate says
-      abi_breaking, although the run exits 0 and the audit counts the finding as non_gating.
     steps:
       - run: [gcc-14, -g, -shared, -fPIC, "{fx}/base.c", -o, base.so]
       - run: [gcc-14, -g, -shared, -fPIC, "{fx}/removed.c", -o, removed.so]
