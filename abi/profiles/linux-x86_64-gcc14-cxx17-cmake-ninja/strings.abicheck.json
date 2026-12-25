@@ -303,7 +303,7 @@
                   "include_provenance_known": true,
                   "input_files": [],
                   "language": "CXX",
-                  "output": "",
+                  "output": "CMakeFiles/strings.dir~/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o",
                   "raw_ref": "",
                   "source": "~/work/integration-lab/integration-lab/strings_lib/src/strings.cc",
                   "standard": "c++17",
@@ -318,7 +318,171 @@
               "diagnostics": [],
               "generated_files": [],
               "generators": [],
-              "link_units": [],
+              "library_targets": [
+                "output://libstrings.so"
+              ],
+              "link_units": [
+                {
+                  "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
+                  "id": "link://libcore.so",
+                  "inputs": [
+                    "CMakeFiles/core.dir~/work/integration-lab/integration-lab/src/core.cc.o"
+                  ],
+                  "kind": "shared_library",
+                  "linker_argv": [
+                    "/usr/bin/g++-14",
+                    "-fPIC",
+                    "-O2",
+                    "-g",
+                    "-DNDEBUG",
+                    "-Wl,--dependency-file=CMakeFiles/core.dir/link.d",
+                    "-shared",
+                    "-Wl,-soname,libcore.so",
+                    "-o",
+                    "libcore.so",
+                    "CMakeFiles/core.dir~/work/integration-lab/integration-lab/src/core.cc.o"
+                  ],
+                  "output": "libcore.so",
+                  "soname": "libcore.so",
+                  "target_id": "",
+                  "version_script": ""
+                },
+                {
+                  "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
+                  "id": "link://libmath.so",
+                  "inputs": [
+                    "CMakeFiles/math.dir~/work/integration-lab/integration-lab/src/math.cc.o"
+                  ],
+                  "kind": "shared_library",
+                  "linker_argv": [
+                    "/usr/bin/g++-14",
+                    "-fPIC",
+                    "-O2",
+                    "-g",
+                    "-DNDEBUG",
+                    "-Wl,-z,now",
+                    "-Wl,--dependency-file=CMakeFiles/math.dir/link.d",
+                    "-shared",
+                    "-Wl,-soname,libmath.so",
+                    "-o",
+                    "libmath.so",
+                    "CMakeFiles/math.dir~/work/integration-lab/integration-lab/src/math.cc.o",
+                    "-Wl,-rpath,\\$ORIGIN",
+                    "-Wl,--no-as-needed",
+                    "libcore.so",
+                    "-Wl,--as-needed"
+                  ],
+                  "output": "libmath.so",
+                  "soname": "libmath.so",
+                  "target_id": "",
+                  "version_script": ""
+                },
+                {
+                  "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
+                  "id": "link://libstrings.so",
+                  "inputs": [
+                    "CMakeFiles/strings.dir~/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o"
+                  ],
+                  "kind": "shared_library",
+                  "linker_argv": [
+                    "/usr/bin/g++-14",
+                    "-fPIC",
+                    "-O2",
+                    "-g",
+                    "-DNDEBUG",
+                    "-Wl,-z,now",
+                    "-Wl,--dependency-file=CMakeFiles/strings.dir/link.d",
+                    "-shared",
+                    "-Wl,-soname,libstrings.so",
+                    "-o",
+                    "libstrings.so",
+                    "CMakeFiles/strings.dir~/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o",
+                    "-Wl,-rpath,\\$ORIGIN",
+                    "-Wl,--no-as-needed",
+                    "libcore.so",
+                    "-Wl,--as-needed"
+                  ],
+                  "output": "libstrings.so",
+                  "soname": "libstrings.so",
+                  "target_id": "",
+                  "version_script": ""
+                },
+                {
+                  "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
+                  "id": "link://liblegacy_math.so",
+                  "inputs": [
+                    "CMakeFiles/legacy_math.dir/legacy_math.cc.o"
+                  ],
+                  "kind": "shared_library",
+                  "linker_argv": [
+                    "/usr/bin/g++-14",
+                    "-fPIC",
+                    "-O2",
+                    "-g",
+                    "-DNDEBUG",
+                    "-Wl,-soname,libmath.so.1",
+                    "-Wl,--dependency-file=CMakeFiles/legacy_math.dir/link.d",
+                    "-shared",
+                    "-o",
+                    "liblegacy_math.so",
+                    "CMakeFiles/legacy_math.dir/legacy_math.cc.o"
+                  ],
+                  "output": "liblegacy_math.so",
+                  "soname": "libmath.so.1",
+                  "target_id": "",
+                  "version_script": ""
+                },
+                {
+                  "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
+                  "id": "link://liblegacy_strings.so",
+                  "inputs": [
+                    "CMakeFiles/legacy_strings.dir/legacy_strings.cc.o"
+                  ],
+                  "kind": "shared_library",
+                  "linker_argv": [
+                    "/usr/bin/g++-14",
+                    "-fPIC",
+                    "-O2",
+                    "-g",
+                    "-DNDEBUG",
+                    "-Wl,-soname,libstrings.so.1",
+                    "-Wl,--dependency-file=CMakeFiles/legacy_strings.dir/link.d",
+                    "-shared",
+                    "-o",
+                    "liblegacy_strings.so",
+                    "CMakeFiles/legacy_strings.dir/legacy_strings.cc.o"
+                  ],
+                  "output": "liblegacy_strings.so",
+                  "soname": "libstrings.so.1",
+                  "target_id": "",
+                  "version_script": ""
+                },
+                {
+                  "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
+                  "id": "link://consumer_app",
+                  "inputs": [
+                    "CMakeFiles/consumer_app.dir~/work/integration-lab/integration-lab/consumer/app.cc.o"
+                  ],
+                  "kind": "executable",
+                  "linker_argv": [
+                    "/usr/bin/g++-14",
+                    "-O2",
+                    "-g",
+                    "-DNDEBUG",
+                    "-Wl,--dependency-file=CMakeFiles/consumer_app.dir/link.d",
+                    "CMakeFiles/consumer_app.dir~/work/integration-lab/integration-lab/consumer/app.cc.o",
+                    "-o",
+                    "consumer_app",
+                    "-Wl,-rpath,\\$ORIGIN:\\$ORIGIN/../lib:\\$ORIGIN",
+                    "libmath.so",
+                    "-Wl,-rpath-link,~/work/integration-lab/integration-lab/buildsystems/cmake/build"
+                  ],
+                  "output": "consumer_app",
+                  "soname": "",
+                  "target_id": "",
+                  "version_script": ""
+                }
+              ],
               "raw_artifacts": [],
               "schema_version": 1,
               "source_root": "",
@@ -371,6 +535,15 @@
                   ],
                   "name": "compile_commands",
                   "source_side": true,
+                  "status": "ok",
+                  "version": ""
+                },
+                {
+                  "detail": "0 target(s), 6 link unit(s), 0 toolchain(s) from ninja -t compdb",
+                  "inputs": [
+                    "buildsystems/cmake/build"
+                  ],
+                  "name": "build_tree",
                   "status": "ok",
                   "version": ""
                 },
@@ -468,7 +641,7 @@
                   "compiler_version": "18.1.3",
                   "name": "abicheck-clang-canonical",
                   "producer": "abicheck-cc-clang-extractor",
-                  "producer_version": "0.32",
+                  "producer_version": "0.33",
                   "version": 1
                 },
                 "fact_set_inconsistent": false,
@@ -503,7 +676,7 @@
                   "_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_": "_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_"
                 },
                 "source_type_to_debug_type": {
-                  "abicheck_lab::Joiner": "sha256:c022001b2c731d3d96393653bff0586b26e64a217e88fd5680b77b39039d7bee"
+                  "abicheck_lab::Joiner": "sha256:4d4a05a85ebe1742b7a6b5470680fb1f0af211388402da671b78bb4f38f9ed7b"
                 },
                 "synthesized_symbol_to_owner": {},
                 "template_instantiation_symbol_to_decl": {}
@@ -683,7 +856,7 @@
                       "origin": "PUBLIC_HEADER",
                       "path": "strings_lib/include/abicheck_lab/strings.h"
                     },
-                    "type_hash": "sha256:c022001b2c731d3d96393653bff0586b26e64a217e88fd5680b77b39039d7bee",
+                    "type_hash": "sha256:4d4a05a85ebe1742b7a6b5470680fb1f0af211388402da671b78bb4f38f9ed7b",
                     "value": "",
                     "visibility": "public_header"
                   }
@@ -792,11 +965,13 @@
                 "compile_units": 1,
                 "edge_kinds": {
                   "COMPILE_UNIT_BUILDS_SOURCE": 1,
+                  "COMPILE_UNIT_EMITS_OBJECT": 1,
                   "COMPILE_UNIT_INCLUDES_FILE": 2,
                   "COMPILE_UNIT_USES_OPTION": 2,
                   "DECL_CALLS_DECL": 1,
                   "DECL_HAS_TYPE": 2,
                   "DECL_REFERENCES_DECL": 1,
+                  "LINK_UNIT_HAS_INPUT": 6,
                   "SOURCE_DECLARES": 6,
                   "SOURCE_DECL_MAPS_TO_SYMBOL": 3,
                   "SOURCE_TYPE_MAPS_TO_DEBUG_TYPE": 1,
@@ -813,6 +988,8 @@
                   "debug_type": 1,
                   "file": 1,
                   "header": 1,
+                  "link_unit": 6,
+                  "object_file": 6,
                   "record_type": 6,
                   "source": 1,
                   "source_decl": 7
@@ -900,6 +1077,24 @@
                   ],
                   "occurrences": [],
                   "provenance": "include_graph",
+                  "resolved": {},
+                  "src": "cu://strings_lib/src/strings.cc#cfg:4785869498e2"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "dst": "object://strings_lib/src/strings.cc.o",
+                  "edge": "COMPILE_UNIT_EMITS_OBJECT",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
                   "resolved": {},
                   "src": "cu://strings_lib/src/strings.cc#cfg:4785869498e2"
                 },
@@ -1230,6 +1425,114 @@
                   "src": "header://strings_lib/include/abicheck_lab/strings.h"
                 },
                 {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "dst": "object://consumer/app.cc.o",
+                  "edge": "LINK_UNIT_HAS_INPUT",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
+                  "resolved": {},
+                  "src": "link://consumer_app"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "dst": "object://src/core.cc.o",
+                  "edge": "LINK_UNIT_HAS_INPUT",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
+                  "resolved": {},
+                  "src": "link://libcore.so"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "dst": "object://CMakeFiles/legacy_math.dir/legacy_math.cc.o",
+                  "edge": "LINK_UNIT_HAS_INPUT",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
+                  "resolved": {},
+                  "src": "link://liblegacy_math.so"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "dst": "object://CMakeFiles/legacy_strings.dir/legacy_strings.cc.o",
+                  "edge": "LINK_UNIT_HAS_INPUT",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
+                  "resolved": {},
+                  "src": "link://liblegacy_strings.so"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "dst": "object://src/math.cc.o",
+                  "edge": "LINK_UNIT_HAS_INPUT",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
+                  "resolved": {},
+                  "src": "link://libmath.so"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "dst": "object://strings_lib/src/strings.cc.o",
+                  "edge": "LINK_UNIT_HAS_INPUT",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
+                  "resolved": {},
+                  "src": "link://libstrings.so"
+                },
+                {
                   "attrs": {
                     "resolution": "unresolved",
                     "role": "alias"
@@ -1301,7 +1604,7 @@
                   "attrs": {},
                   "confidence": "reduced",
                   "conflicts": [],
-                  "dst": "debug_type://sha256:c022001b2c731d3d96393653bff0586b26e64a217e88fd5680b77b39039d7bee",
+                  "dst": "debug_type://sha256:4d4a05a85ebe1742b7a6b5470680fb1f0af211388402da671b78bb4f38f9ed7b",
                   "edge": "SOURCE_TYPE_MAPS_TO_DEBUG_TYPE",
                   "facts": [
                     {
@@ -1516,7 +1819,7 @@
                   ],
                   "id": "cu://strings_lib/src/strings.cc#cfg:4785869498e2",
                   "kind": "compile_unit",
-                  "label": "strings_lib/src/strings.cc",
+                  "label": "strings_lib/src/strings.cc.o",
                   "provenance": "build_evidence",
                   "resolved": {
                     "language": "CXX",
@@ -1535,9 +1838,9 @@
                       "producer": "source_abi"
                     }
                   ],
-                  "id": "debug_type://sha256:c022001b2c731d3d96393653bff0586b26e64a217e88fd5680b77b39039d7bee",
+                  "id": "debug_type://sha256:4d4a05a85ebe1742b7a6b5470680fb1f0af211388402da671b78bb4f38f9ed7b",
                   "kind": "debug_type",
-                  "label": "sha256:c022001b2c731d3d96393653bff0586b26e64a217e88fd5680b77b39039d7bee",
+                  "label": "sha256:4d4a05a85ebe1742b7a6b5470680fb1f0af211388402da671b78bb4f38f9ed7b",
                   "provenance": "source_abi",
                   "resolved": {}
                 },
@@ -1761,6 +2064,282 @@
                   }
                 },
                 {
+                  "attrs": {
+                    "kind": "executable",
+                    "soname": "",
+                    "target_id": ""
+                  },
+                  "confidence": "high",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {
+                        "kind": "executable",
+                        "soname": "",
+                        "target_id": ""
+                      },
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "link://consumer_app",
+                  "kind": "link_unit",
+                  "label": "consumer_app",
+                  "provenance": "build_evidence",
+                  "resolved": {
+                    "kind": "executable",
+                    "soname": "",
+                    "target_id": ""
+                  }
+                },
+                {
+                  "attrs": {
+                    "kind": "shared_library",
+                    "soname": "libcore.so",
+                    "target_id": ""
+                  },
+                  "confidence": "high",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {
+                        "kind": "shared_library",
+                        "soname": "libcore.so",
+                        "target_id": ""
+                      },
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "link://libcore.so",
+                  "kind": "link_unit",
+                  "label": "libcore.so",
+                  "provenance": "build_evidence",
+                  "resolved": {
+                    "kind": "shared_library",
+                    "soname": "libcore.so",
+                    "target_id": ""
+                  }
+                },
+                {
+                  "attrs": {
+                    "kind": "shared_library",
+                    "soname": "libmath.so.1",
+                    "target_id": ""
+                  },
+                  "confidence": "high",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {
+                        "kind": "shared_library",
+                        "soname": "libmath.so.1",
+                        "target_id": ""
+                      },
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "link://liblegacy_math.so",
+                  "kind": "link_unit",
+                  "label": "liblegacy_math.so",
+                  "provenance": "build_evidence",
+                  "resolved": {
+                    "kind": "shared_library",
+                    "soname": "libmath.so.1",
+                    "target_id": ""
+                  }
+                },
+                {
+                  "attrs": {
+                    "kind": "shared_library",
+                    "soname": "libstrings.so.1",
+                    "target_id": ""
+                  },
+                  "confidence": "high",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {
+                        "kind": "shared_library",
+                        "soname": "libstrings.so.1",
+                        "target_id": ""
+                      },
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "link://liblegacy_strings.so",
+                  "kind": "link_unit",
+                  "label": "liblegacy_strings.so",
+                  "provenance": "build_evidence",
+                  "resolved": {
+                    "kind": "shared_library",
+                    "soname": "libstrings.so.1",
+                    "target_id": ""
+                  }
+                },
+                {
+                  "attrs": {
+                    "kind": "shared_library",
+                    "soname": "libmath.so",
+                    "target_id": ""
+                  },
+                  "confidence": "high",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {
+                        "kind": "shared_library",
+                        "soname": "libmath.so",
+                        "target_id": ""
+                      },
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "link://libmath.so",
+                  "kind": "link_unit",
+                  "label": "libmath.so",
+                  "provenance": "build_evidence",
+                  "resolved": {
+                    "kind": "shared_library",
+                    "soname": "libmath.so",
+                    "target_id": ""
+                  }
+                },
+                {
+                  "attrs": {
+                    "kind": "shared_library",
+                    "soname": "libstrings.so",
+                    "target_id": ""
+                  },
+                  "confidence": "high",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {
+                        "kind": "shared_library",
+                        "soname": "libstrings.so",
+                        "target_id": ""
+                      },
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "link://libstrings.so",
+                  "kind": "link_unit",
+                  "label": "libstrings.so",
+                  "provenance": "build_evidence",
+                  "resolved": {
+                    "kind": "shared_library",
+                    "soname": "libstrings.so",
+                    "target_id": ""
+                  }
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "object://consumer/app.cc.o",
+                  "kind": "object_file",
+                  "label": "consumer/app.cc.o",
+                  "provenance": "build_evidence",
+                  "resolved": {}
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "object://src/core.cc.o",
+                  "kind": "object_file",
+                  "label": "src/core.cc.o",
+                  "provenance": "build_evidence",
+                  "resolved": {}
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "object://CMakeFiles/legacy_math.dir/legacy_math.cc.o",
+                  "kind": "object_file",
+                  "label": "CMakeFiles/legacy_math.dir/legacy_math.cc.o",
+                  "provenance": "build_evidence",
+                  "resolved": {}
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "object://CMakeFiles/legacy_strings.dir/legacy_strings.cc.o",
+                  "kind": "object_file",
+                  "label": "CMakeFiles/legacy_strings.dir/legacy_strings.cc.o",
+                  "provenance": "build_evidence",
+                  "resolved": {}
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "object://src/math.cc.o",
+                  "kind": "object_file",
+                  "label": "src/math.cc.o",
+                  "provenance": "build_evidence",
+                  "resolved": {}
+                },
+                {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "object://strings_lib/src/strings.cc.o",
+                  "kind": "object_file",
+                  "label": "strings_lib/src/strings.cc.o",
+                  "provenance": "build_evidence",
+                  "resolved": {}
+                },
+                {
                   "attrs": {},
                   "confidence": "high",
                   "conflicts": [],
@@ -1926,6 +2505,10 @@
           },
           "abicheck.cxx_concept_header_scan": false,
           "abicheck.cxx_deduction_guides": {},
+          "abicheck.cxx_source_names": {
+            "special-members abicheck_lab::Joiner": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"declared\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
+            "templates-modelled": ""
+          },
           "abicheck.cxx_template_defaults": {},
           "abicheck.enum_using_bindings": {
             "": {
@@ -2151,6 +2734,13 @@
           "abicheck.cxx_friend_templates": {
             "abicheck_lab::Joiner": []
           },
+          "abicheck.noexcept_unobserved": [
+            "_ZN12abicheck_lab6JoineraSEOS0_",
+            "_ZN12abicheck_lab6JoineraSERKS0_",
+            "__abicheck_ctor__abicheck_lab::Joiner(Joiner&&)",
+            "__abicheck_ctor__abicheck_lab::Joiner(const Joiner&)",
+            "~abicheck_lab::Joiner"
+          ],
           "abicheck.record_call_traits": {
             "abicheck_lab::Joiner": true
           },
