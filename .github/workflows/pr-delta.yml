@@ -48,7 +48,7 @@ jobs:
           make -C "$RUNNER_TEMP/release/buildsystems/make" build/libmath.so
       - name: Look up main's snapshot on its own
         id: lookup
-        uses: abicheck/abicheck/actions/fetch-main-snapshot@ad64261f34f34cbb27fca2a16e02e0c0f9451470 # abicheck/main
+        uses: abicheck/abicheck/actions/fetch-main-snapshot@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           workflow: abi-main.yml
           profile: make
@@ -56,7 +56,7 @@ jobs:
           wait-timeout: '0'
       - name: Gate against the release, comment against main
         id: compare
-        uses: abicheck/abicheck@ad64261f34f34cbb27fca2a16e02e0c0f9451470 # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           old-library: ${{ runner.temp }}/release/buildsystems/make/build/libmath.so
           new-library: buildsystems/make/build/libmath.so

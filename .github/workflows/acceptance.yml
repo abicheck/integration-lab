@@ -33,7 +33,7 @@ jobs:
       # Cases call the unversioned names.
       - run: |
           for tool in clang clang++ ld.lld; do sudo ln -sf "/usr/bin/$tool-18" "/usr/local/bin/$tool"; done
-      - run: pip install --user --break-system-packages --quiet pyyaml jsonschema pybind11 'numpy>=2.1' "abicheck @ git+https://github.com/abicheck/abicheck.git@ad64261f34f34cbb27fca2a16e02e0c0f9451470"
+      - run: pip install --user --break-system-packages --quiet pyyaml jsonschema pybind11 'numpy>=2.1' "abicheck @ git+https://github.com/abicheck/abicheck.git@415e04eb19bcd6d3ab93392a32f3c9f21883b07b"
       - name: Run every Linux case
         run: python3 ci/run_acceptance.py --jobs 4 --output acceptance-results
       - if: always()
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with:
           persist-credentials: false
-      - run: python -m pip install --quiet pyyaml "abicheck @ git+https://github.com/abicheck/abicheck.git@ad64261f34f34cbb27fca2a16e02e0c0f9451470"
+      - run: python -m pip install --quiet pyyaml "abicheck @ git+https://github.com/abicheck/abicheck.git@415e04eb19bcd6d3ab93392a32f3c9f21883b07b"
       - name: Run every Windows case
         run: python ci/run_acceptance.py --output acceptance-results
       - if: always()
@@ -71,7 +71,7 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
-      - run: python -m pip install --quiet pyyaml "abicheck @ git+https://github.com/abicheck/abicheck.git@ad64261f34f34cbb27fca2a16e02e0c0f9451470"
+      - run: python -m pip install --quiet pyyaml "abicheck @ git+https://github.com/abicheck/abicheck.git@415e04eb19bcd6d3ab93392a32f3c9f21883b07b"
       - name: Run every macOS case
         run: python ci/run_acceptance.py --output acceptance-results
       - if: always()
@@ -91,7 +91,7 @@ jobs:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with:
           repository: abicheck/abicheck
-          ref: ad64261f34f34cbb27fca2a16e02e0c0f9451470
+          ref: 415e04eb19bcd6d3ab93392a32f3c9f21883b07b
           path: abicheck-src
           persist-credentials: false
       - run: pip install --quiet pyyaml ./abicheck-src
@@ -106,7 +106,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: abicheck/abicheck/.github/workflows/protect-committed-baseline.yml@ad64261f34f34cbb27fca2a16e02e0c0f9451470
+    uses: abicheck/abicheck/.github/workflows/protect-committed-baseline.yml@415e04eb19bcd6d3ab93392a32f3c9f21883b07b
     with:
       protected-paths: abi/**
       base-sha: 7d73184f781441e953672e65976b6397c067fd95

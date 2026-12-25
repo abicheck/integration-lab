@@ -85,7 +85,7 @@ workflows execute; gaps and their reasons come from
 | `abicheck aggregate --discovered-only` | `abi-scan.yml:aggregate`, `project/project-aggregate-discovered-only-and-context` |
 | `abicheck aggregate --manifest` | `abi-scan.yml:aggregate`, `project/project-aggregate-matrix`, `project/project-plan-drives-the-aggregate-gate` |
 | `abicheck aggregate --output` | `abi-scan.yml:aggregate`, `project/project-aggregate-discovered-only-and-context`, `project/project-aggregate-matrix` and 1 more |
-| `abicheck compare` | `abi-scan.yml:scan`, `canary.yml:build_integration_canary`, `compile/compile-native-gcc` and 124 more |
+| `abicheck compare` | `abi-scan.yml:scan`, `canary.yml:build_integration_canary`, `compile/compile-native-gcc` and 127 more |
 | `abicheck compare-clients` | `clients/clients-matrix-gate`, `clients/clients-native-gcc-plugin`, `clients/clients-pack-baselines` and 1 more |
 | `abicheck compare-clients --allow-breaking` | `clients/clients-matrix-gate` |
 | `abicheck compare-clients --build-gcc-plugin` | `clients/clients-native-gcc-plugin` |
@@ -105,13 +105,13 @@ workflows execute; gaps and their reasons come from
 | `abicheck compare --contract` | `contract/contract-all-reports-a-private-layout-change`, `contract/contract-domain-decides-what-gates`, `contract/header-ownership-draws-the-public-line` and 1 more |
 | `abicheck compare --debug-info` | `evidence/evidence-detached-debug-info` |
 | `abicheck compare --define` | `evidence/evidence-compare-parse-context` |
-| `abicheck compare --depth` | `contract/use-cases-name-who-is-affected`, `evidence/evidence-compare-build-info`, `evidence/evidence-crosscheck-combined-sources` and 4 more |
+| `abicheck compare --depth` | `contract/use-cases-name-who-is-affected`, `evidence/evidence-compare-build-info`, `evidence/evidence-crosscheck-combined-sources` and 5 more |
 | `abicheck compare --diagnostic-comparison` | `contract/incomparable-operands-are-refused` |
 | `abicheck compare --dry-run` | `reports/dry-run-previews-cost-and-writes-nothing` |
 | `abicheck compare --dump-manifest` | `dump/dump-manifest` |
 | `abicheck compare --exclude-header` | `contract/excluded-header-lets-the-rest-parse` |
 | `abicheck compare --follow-deps` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --header` | `canary.yml:build_integration_canary`, `consumers/consumer-manifest`, `consumers/used-by-separates-affected-app` and 65 more |
+| `abicheck compare --header` | `canary.yml:build_integration_canary`, `consumers/consumer-manifest`, `consumers/used-by-separates-affected-app` and 68 more |
 | `abicheck compare --include` | `dump/dump-baseline-matches-live-compare`, `evidence/evidence-compare-parse-context` |
 | `abicheck compare --include-system-declarations` | `evidence/evidence-compare-parse-context` |
 | `abicheck compare --instantiation-manifest` | `release/release-instantiation-manifest` |
@@ -119,7 +119,7 @@ workflows execute; gaps and their reasons come from
 | `abicheck compare --ld-library-path` | `deps/deps-compare-follow-deps` |
 | `abicheck compare --no-baseline` | `domains/audit-one-release`, `domains/static-archive`, `evidence/evidence-audit-honours-dependency-ownership` and 4 more |
 | `abicheck compare --no-follow-deps` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --output` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 117 more |
+| `abicheck compare --output` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 120 more |
 | `abicheck compare --pack` | `contract/unresolved-contract-fails-until-allowed`, `policy/packs-share-policy-and-gate-settings` |
 | `abicheck compare --performance-profile` | `reports/low-memory-profile-changes-execution-not-results` |
 | `abicheck compare --policy` | `canary.yml:build_integration_canary`, `consumers/plugin-host-contract`, `domains/audit-one-release` and 6 more |
@@ -130,7 +130,7 @@ workflows execute; gaps and their reasons come from
 | `abicheck compare --set` | `consumers/plugin-host-contract`, `consumers/plugin-host-file-trailing-comment`, `contract/stripped-pair-is-unconfirmed` and 9 more |
 | `abicheck compare --severity-preset` | `domains/audit-one-release`, `policy/severity-presets-move-the-exit-not-the-verdict`, `python/abi3-floor` and 1 more |
 | `abicheck compare --since` | `evidence/evidence-pr-source-scope` |
-| `abicheck compare --sources` | `contract/use-cases-name-who-is-affected`, `evidence/evidence-crosscheck-combined-sources`, `evidence/evidence-depth-ladder` and 3 more |
+| `abicheck compare --sources` | `contract/use-cases-name-who-is-affected`, `evidence/evidence-crosscheck-combined-sources`, `evidence/evidence-depth-ladder` and 4 more |
 | `abicheck compare --suppress` | `policy/refused-suppressions-exit-64`, `policy/suppression-hygiene`, `policy/suppression-withholds-but-stays-visible` |
 | `abicheck compare --use-cases` | `contract/use-cases-name-who-is-affected` |
 | `abicheck compare --used-by` | `consumers/unreadable-consumer-is-a-usage-error`, `consumers/used-by-separates-affected-app`, `platforms/dll-ordinal-retargeted` and 1 more |
@@ -209,7 +209,7 @@ workflows execute; gaps and their reasons come from
 | What | Where |
 |---|---|
 | compare report as `html` | `release/release-cross-library-break-in-every-format`, `reports/every-report-format`, `reports/html-counts-real-exports` |
-| compare report as `json` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 115 more |
+| compare report as `json` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 118 more |
 | compare report as `junit` | `release/release-cross-library-break-in-every-format`, `release/release-cross-library-break-reaches-junit-and-sarif`, `reports/every-report-format` |
 | compare report as `markdown` | `release/release-cross-library-break-in-every-format`, `release/release-selection-and-incomplete-scope`, `reports/every-report-format` and 6 more |
 | compare report as `oneline` | `policy/suppression-withholds-but-stays-visible`, `release/release-cross-library-break-in-every-format`, `reports/every-report-format` |

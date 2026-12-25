@@ -31,7 +31,7 @@ jobs:
           sudo apt-get update -y && sudo apt-get install -y
           gcc-14 g++-14 clang-18 dpkg-dev mingw-w64
       - run: sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
-      - run: sudo pip install --break-system-packages --quiet pyyaml markdown-it-py "abicheck @ git+https://github.com/abicheck/abicheck.git@ad64261f34f34cbb27fca2a16e02e0c0f9451470"
+      - run: sudo pip install --break-system-packages --quiet pyyaml markdown-it-py "abicheck @ git+https://github.com/abicheck/abicheck.git@415e04eb19bcd6d3ab93392a32f3c9f21883b07b"
       - name: Build the page
         run: python3 ci/build_showcase.py --output showcase-site
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
