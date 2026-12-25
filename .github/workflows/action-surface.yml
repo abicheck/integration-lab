@@ -547,7 +547,7 @@ jobs:
           channel: release-contract
           target: widget
           profile: linux-gcc
-          expected-baseline-generation: '6'
+          expected-baseline-generation: '1'   # never the generation captured above
       - name: Check a compatible candidate
         id: good
         uses: abicheck/abicheck/actions/check-target@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
@@ -591,7 +591,7 @@ jobs:
         run: |
           python3 ci/expect.py \
             baseline.library-count "${{ steps.baseline.outputs.library-count }}" "1" \
-            stage.asset-name "${{ steps.stage.outputs.asset-name }}" "widget-linux-gcc-g5.tar.zst" \
+            stage.asset-name "${{ steps.stage.outputs.asset-name }}" "widget-linux-gcc-g6.tar.zst" \
             resolve.outcome "${{ steps.resolve.outputs.outcome }}" "resolved" \
             stale.step "${{ steps.stale.outcome }}" "failure" \
             stale.outcome "${{ steps.stale.outputs.outcome }}" "stale_generation" \
