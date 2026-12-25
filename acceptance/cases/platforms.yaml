@@ -4,7 +4,7 @@ cases:
   - id: dll-export-and-layout
     title: A DLL that loses an export or changes a public struct is BREAKING
     usecases: [UC-PLAT-windows-pe]
-    requires: [x86_64-w64-mingw32-gcc, castxml]
+    requires: [x86_64-w64-mingw32-gcc, x86_64-w64-mingw32-strip, castxml]
     steps:
       - run: [x86_64-w64-mingw32-gcc, -g, -shared, "{fx}/shape.c", -o, v1.dll]
       - run: [x86_64-w64-mingw32-gcc, -g, -shared, -DNO_SCALE, "{fx}/shape.c", -o, removed.dll]
@@ -20,7 +20,13 @@ cases:
             findings:
               - {kind: type_size_changed, symbol: shape, old_value: "64", new_value: "96"}
               - {kind: type_field_offset_changed, symbol: shape}
-      # MinGW debug info is not read from a DLL: without headers the change stays unseen, and says so.
+      # Without headers the DLL's own DWARF shows the same break.
+      - run: [abicheck, compare, v1.dll, wider.dll, -o, json=dwarf.json]
+        exit: 4
+        files:
+          "{work}/dwarf.json": {findings: [{kind: type_size_changed, symbol: shape, old_value: "64", new_value: "96"}]}
+      # With neither the change stays unseen, and says so.
+      - run: [x86_64-w64-mingw32-strip, -g, v1.dll, wider.dll]
       - run: [abicheck, compare, v1.dll, wider.dll, -o, json=blind.json]
         exit: 1
         files:

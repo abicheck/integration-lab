@@ -1512,9 +1512,8 @@ branch, so the publisher's first real run is the first fork PR after merge.
 
 ## 2026-12-23: whole-surface acceptance suite — defects found at `49e8d4a1`
 
-Each defect with a case keeps the correct expectation and is marked `gap:` in
-`acceptance/cases/`; the case fails once upstream fixes it, so the marker
-cannot go stale.
+All rows are fixed upstream; see "2026-12-24: pin bump to `ad64261f`" below.
+The cases stay as ordinary regression checks.
 
 | Defect | Evidence |
 |---|---|
@@ -1559,6 +1558,8 @@ Documentation that disagrees with the tool, seen while writing the cases:
 Found by looking at rendered output, which the text assertions of the cases do
 not do. All reproduce at `49e8d4a1` and on upstream `main` at `97144086`.
 
+All rows are fixed upstream; see "2026-12-25: pin bump to `415e04eb`" below.
+
 | Defect | Evidence |
 |---|---|
 | The HTML report's "Library Files" table inherits white text from the page header and draws it on a light background, so paths, hashes and sizes cannot be read | Showcase page, *Formats*, HTML tab: `rgb(255,255,255)` on `rgb(255,255,255)` |
@@ -1566,3 +1567,47 @@ not do. All reproduce at `49e8d4a1` and on upstream `main` at `97144086`.
 | A finding from the source graph is annotated with `file=[L5_SOURCE_GRAPH]`, a file that does not exist | `reports/annotations-point-at-real-files` |
 | The comment of a run that reached source depth says `Analysis depth: header_aware` and does not list source evidence | `reports/comment-states-the-depth-reached` |
 | A release comment counts one removed function three times when one header directory serves three libraries | Showcase page, *Releases*, first story: "Functions removed: 3" for `core_mul` alone |
+
+## 2026-12-24: pin bump to `ad64261f` — the 2026-12-23 defects are fixed
+
+Both pins move `49e8d4a1` → `ad64261f` (abicheck/abicheck#2405), baseline
+generation 4 → 5: class fingerprints, CTF and declaration identity change
+extracted facts, so accepted-main cache keys are re-namespaced `-g5-`.
+
+All 22 cases that carried a `gap:` for the 2026-12-23 table now pass and lost
+the marker. What else changed here:
+
+- `action-surface.yml` runs `actions/report`, which now loads, and
+  `actions/aggregate` with its default `manifest-path`.
+- `acceptance.yml` installs abicheck for the user, not system-wide.
+- The scenario runners no longer give every abicheck call its own cache.
+- New upstream surface is exercised: `actions/check-libraries` and
+  `build.configure_args`.
+- Two expectations follow better output: release SARIF has a fourth run for
+  the cross-library findings, and a field rename may name the struct with or
+  without its namespace.
+
+Not re-run here: `sysroot: /`, and `mode: deps-compare` with
+`fail-on-breaking: false` on a stack that loads but has an ABI break. Both are
+fixed in upstream's code and covered by its tests.
+
+Still open are the 2026-12-24 showcase defects. The three with a case keep
+their `gap:`, and the unreadable HTML table was seen again at this pin.
+
+## 2026-12-25: pin bump to `415e04eb` — the showcase defects are fixed
+
+Both pins move `ad64261f` → `415e04eb` (abicheck/abicheck#2429), baseline
+generation 5 → 6: split and compressed DWARF, DWARF in DLLs and unnamed nested
+records change extracted facts, so accepted-main cache keys are re-namespaced
+`-g6-`.
+
+All five defects of the 2026-12-24 showcase table are fixed upstream. The three
+with a case pass and lost their `gap:`; no declared gap is left. What else
+changed here:
+
+- `reports/every-report-format` expects the new finding text. Every finding now
+  says what to do about it, and the case checks `recommended_action` and
+  `remediation`.
+- `platforms/dll-export-and-layout` expected a MinGW DLL's debug information to
+  be unreadable. abicheck now reads it and finds the layout break without
+  headers. The `UNCONFIRMED` result is checked on stripped DLLs.

@@ -61,4 +61,13 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'chore: refresh ABICheck baseline'
+          # profile-baseline.yml pushes to main from the same trigger, so this
+          # push can start from a stale tip. The two touch disjoint paths
+          # (abi/*.json vs abi/profiles/), so replaying onto the new tip is
+          # safe; a real conflict still stops here.
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git fetch --quiet origin main
+            git rebase FETCH_HEAD
+          done
           git push

@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   report:
-    uses: abicheck/abicheck/.github/workflows/report-pr.yml@49e8d4a131c29dd286acf2baf221b9ca4558470b
+    uses: abicheck/abicheck/.github/workflows/report-pr.yml@415e04eb19bcd6d3ab93392a32f3c9f21883b07b
     with:
       expect-workflow: .github/workflows/abi-scan.yml
       # Mirror abi-scan.yml's gate (fail-on-breaking + fail-on-api-break).

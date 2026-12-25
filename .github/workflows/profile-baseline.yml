@@ -125,10 +125,10 @@ jobs:
           set -euo pipefail
           backend="$(python3 ci/print_profile_backend.py --profile-id "$PROFILE_ID")"
           if [ "$backend" = "cmake" ] || [ "$backend" = "make" ]; then
-            pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@49e8d4a131c29dd286acf2baf221b9ca4558470b"
+            pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@415e04eb19bcd6d3ab93392a32f3c9f21883b07b"
             curl --proto '=https' --tlsv1.2 -fsSL \
               --output "$RUNNER_TEMP/install-castxml.sh" \
-              "https://raw.githubusercontent.com/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/action/install-castxml.sh"
+              "https://raw.githubusercontent.com/abicheck/abicheck/415e04eb19bcd6d3ab93392a32f3c9f21883b07b/action/install-castxml.sh"
             bash "$RUNNER_TEMP/install-castxml.sh"
           else
             echo "profile '$PROFILE_ID' is backend '$backend' -- real scanner not needed"

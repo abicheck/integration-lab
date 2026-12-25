@@ -11,9 +11,9 @@ workflows execute; gaps and their reasons come from
 | Use cases | 54 | 55 |
 | CLI | 123 | 123 |
 | Report formats | 22 | 22 |
-| `.abicheck.yml` keys | 76 | 80 |
+| `.abicheck.yml` keys | 80 | 81 |
 | Action inputs | 70 | 85 |
-| Composite Actions | 13 | 15 |
+| Composite Actions | 15 | 16 |
 | Reusable workflows | 5 | 6 |
 
 ## Use cases
@@ -31,7 +31,7 @@ workflows execute; gaps and their reasons come from
 | Cross-source validation findings (intra-version ABI hygiene) | `domains/audit-one-release`, `evidence/evidence-crosscheck-hygiene` |
 | Inline-namespace version-stamp normalization (ICU-style) | `domains/version-stamped-names` |
 | Release recommendation (semver bump + SONAME action) | `reports/release-recommendation-follows-the-change` |
-| ABI/API change taxonomy (479 ChangeKinds, 5-tier policy) | `reports/cpp-change-taxonomy` |
+| ABI/API change taxonomy (487 ChangeKinds, 5-tier policy) | `reports/cpp-change-taxonomy` |
 | Cross-architecture comparison guardrail (ELF e_machine) | `domains/architecture-guard` |
 | Linux ELF (the CI-validated baseline) | `reports/json-report-names-the-break` |
 | macOS Mach-O (x86-64 / ARM64) | `platforms/macos-install-name-and-compat-version`, `platforms/macos-native-dylib` |
@@ -85,7 +85,7 @@ workflows execute; gaps and their reasons come from
 | `abicheck aggregate --discovered-only` | `abi-scan.yml:aggregate`, `project/project-aggregate-discovered-only-and-context` |
 | `abicheck aggregate --manifest` | `abi-scan.yml:aggregate`, `project/project-aggregate-matrix`, `project/project-plan-drives-the-aggregate-gate` |
 | `abicheck aggregate --output` | `abi-scan.yml:aggregate`, `project/project-aggregate-discovered-only-and-context`, `project/project-aggregate-matrix` and 1 more |
-| `abicheck compare` | `abi-scan.yml:scan`, `canary.yml:build_integration_canary`, `compile/compile-native-gcc` and 107 more |
+| `abicheck compare` | `abi-scan.yml:scan`, `canary.yml:build_integration_canary`, `compile/compile-native-gcc` and 127 more |
 | `abicheck compare-clients` | `clients/clients-matrix-gate`, `clients/clients-native-gcc-plugin`, `clients/clients-pack-baselines` and 1 more |
 | `abicheck compare-clients --allow-breaking` | `clients/clients-matrix-gate` |
 | `abicheck compare-clients --build-gcc-plugin` | `clients/clients-native-gcc-plugin` |
@@ -101,25 +101,25 @@ workflows execute; gaps and their reasons come from
 | `abicheck compare --bundle-facts-library-manifest` | `release/release-per-library-headers-and-toolchain` |
 | `abicheck compare --bundle-facts-out` | `release/release-stored-bundle-facts` |
 | `abicheck compare --changed-path` | `evidence/evidence-pr-source-scope`, `evidence/evidence-source-method-and-graph` |
-| `abicheck compare --config` | `consumers/consumer-manifest`, `contract/contract-domain-decides-what-gates`, `contract/excluded-header-lets-the-rest-parse` and 27 more |
-| `abicheck compare --contract` | `contract/contract-domain-decides-what-gates`, `contract/header-ownership-draws-the-public-line`, `contract/unresolved-contract-fails-until-allowed` |
+| `abicheck compare --config` | `consumers/consumer-manifest`, `contract/contract-domain-decides-what-gates`, `contract/excluded-header-lets-the-rest-parse` and 31 more |
+| `abicheck compare --contract` | `contract/contract-all-reports-a-private-layout-change`, `contract/contract-domain-decides-what-gates`, `contract/header-ownership-draws-the-public-line` and 1 more |
 | `abicheck compare --debug-info` | `evidence/evidence-detached-debug-info` |
 | `abicheck compare --define` | `evidence/evidence-compare-parse-context` |
-| `abicheck compare --depth` | `contract/use-cases-name-who-is-affected`, `evidence/evidence-compare-build-info`, `evidence/evidence-crosscheck-combined-sources` and 3 more |
+| `abicheck compare --depth` | `contract/use-cases-name-who-is-affected`, `evidence/evidence-compare-build-info`, `evidence/evidence-crosscheck-combined-sources` and 5 more |
 | `abicheck compare --diagnostic-comparison` | `contract/incomparable-operands-are-refused` |
 | `abicheck compare --dry-run` | `reports/dry-run-previews-cost-and-writes-nothing` |
 | `abicheck compare --dump-manifest` | `dump/dump-manifest` |
 | `abicheck compare --exclude-header` | `contract/excluded-header-lets-the-rest-parse` |
 | `abicheck compare --follow-deps` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --header` | `canary.yml:build_integration_canary`, `consumers/consumer-manifest`, `consumers/used-by-separates-affected-app` and 55 more |
+| `abicheck compare --header` | `canary.yml:build_integration_canary`, `consumers/consumer-manifest`, `consumers/used-by-separates-affected-app` and 68 more |
 | `abicheck compare --include` | `dump/dump-baseline-matches-live-compare`, `evidence/evidence-compare-parse-context` |
 | `abicheck compare --include-system-declarations` | `evidence/evidence-compare-parse-context` |
 | `abicheck compare --instantiation-manifest` | `release/release-instantiation-manifest` |
-| `abicheck compare --label` | `canary.yml:build_integration_canary`, `dump/dump-baseline-matches-live-compare`, `policy/acknowledgment-records-an-accepted-break` and 2 more |
+| `abicheck compare --label` | `canary.yml:build_integration_canary`, `dump/dump-baseline-matches-live-compare`, `policy/accepted-break-contributes-nothing` and 3 more |
 | `abicheck compare --ld-library-path` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --no-baseline` | `domains/audit-one-release`, `domains/static-archive`, `evidence/evidence-crosscheck-combined-sources` and 2 more |
+| `abicheck compare --no-baseline` | `domains/audit-one-release`, `domains/static-archive`, `evidence/evidence-audit-honours-dependency-ownership` and 4 more |
 | `abicheck compare --no-follow-deps` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --output` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 103 more |
+| `abicheck compare --output` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 120 more |
 | `abicheck compare --pack` | `contract/unresolved-contract-fails-until-allowed`, `policy/packs-share-policy-and-gate-settings` |
 | `abicheck compare --performance-profile` | `reports/low-memory-profile-changes-execution-not-results` |
 | `abicheck compare --policy` | `canary.yml:build_integration_canary`, `consumers/plugin-host-contract`, `domains/audit-one-release` and 6 more |
@@ -127,13 +127,13 @@ workflows execute; gaps and their reasons come from
 | `abicheck compare --search-path` | `deps/deps-compare-follow-deps` |
 | `abicheck compare --select` | `release/release-nothing-compared-never-passes`, `release/release-selection-and-incomplete-scope` |
 | `abicheck compare --select-required` | `release/release-selection-and-incomplete-scope` |
-| `abicheck compare --set` | `consumers/plugin-host-contract`, `contract/stripped-pair-is-unconfirmed`, `contract/unclassified-surface-is-reported-on-request` and 7 more |
+| `abicheck compare --set` | `consumers/plugin-host-contract`, `consumers/plugin-host-file-trailing-comment`, `contract/stripped-pair-is-unconfirmed` and 9 more |
 | `abicheck compare --severity-preset` | `domains/audit-one-release`, `policy/severity-presets-move-the-exit-not-the-verdict`, `python/abi3-floor` and 1 more |
 | `abicheck compare --since` | `evidence/evidence-pr-source-scope` |
-| `abicheck compare --sources` | `contract/use-cases-name-who-is-affected`, `evidence/evidence-crosscheck-combined-sources`, `evidence/evidence-depth-ladder` and 2 more |
-| `abicheck compare --suppress` | `policy/suppression-hygiene`, `policy/suppression-withholds-but-stays-visible` |
+| `abicheck compare --sources` | `contract/use-cases-name-who-is-affected`, `evidence/evidence-crosscheck-combined-sources`, `evidence/evidence-depth-ladder` and 4 more |
+| `abicheck compare --suppress` | `policy/refused-suppressions-exit-64`, `policy/suppression-hygiene`, `policy/suppression-withholds-but-stays-visible` |
 | `abicheck compare --use-cases` | `contract/use-cases-name-who-is-affected` |
-| `abicheck compare --used-by` | `consumers/used-by-separates-affected-app`, `platforms/dll-ordinal-retargeted`, `platforms/windows-native-app` |
+| `abicheck compare --used-by` | `consumers/unreadable-consumer-is-a-usage-error`, `consumers/used-by-separates-affected-app`, `platforms/dll-ordinal-retargeted` and 1 more |
 | `abicheck compare --variant` | `release/release-build-variants` |
 | `abicheck deps compare` | `deps/deps-compare-search-order`, `deps/deps-compare-two-roots` |
 | `abicheck deps compare --dry-run` | `deps/deps-compare-search-order` |
@@ -141,35 +141,35 @@ workflows execute; gaps and their reasons come from
 | `abicheck deps compare --output` | `deps/deps-compare-search-order`, `deps/deps-compare-two-roots` |
 | `abicheck deps compare --root` | `deps/deps-compare-search-order`, `deps/deps-compare-two-roots` |
 | `abicheck deps compare --search-path` | `deps/deps-compare-search-order` |
-| `abicheck deps tree` | `deps/deps-tree-resolves-a-sysroot`, `deps/deps-tree-search-order` |
+| `abicheck deps tree` | `deps/deps-search-path-inside-a-root`, `deps/deps-tree-resolves-a-sysroot`, `deps/deps-tree-search-order` |
 | `abicheck deps tree --dry-run` | `deps/deps-tree-search-order` |
 | `abicheck deps tree --ld-library-path` | `deps/deps-tree-search-order` |
-| `abicheck deps tree --output` | `deps/deps-tree-resolves-a-sysroot`, `deps/deps-tree-search-order` |
-| `abicheck deps tree --root` | `deps/deps-tree-resolves-a-sysroot`, `deps/deps-tree-search-order` |
-| `abicheck deps tree --search-path` | `deps/deps-tree-search-order` |
-| `abicheck dump` | `abi-scan.yml:scan`, `canary.yml:action_contract_canary`, `compile/compile-compiler` and 40 more |
+| `abicheck deps tree --output` | `deps/deps-search-path-inside-a-root`, `deps/deps-tree-resolves-a-sysroot`, `deps/deps-tree-search-order` |
+| `abicheck deps tree --root` | `deps/deps-search-path-inside-a-root`, `deps/deps-tree-resolves-a-sysroot`, `deps/deps-tree-search-order` |
+| `abicheck deps tree --search-path` | `deps/deps-search-path-inside-a-root`, `deps/deps-tree-search-order` |
+| `abicheck dump` | `abi-scan.yml:scan`, `canary.yml:action_contract_canary`, `compile/compile-compiler` and 47 more |
 | `abicheck dump --build-info` | `dump/dump-build-info-supplies-the-parse-context`, `evidence/evidence-build-emitted-facts`, `evidence/evidence-compile-db-filter` |
 | `abicheck dump --bundle-facts-out` | `project/project-capture-variants`, `release/release-build-variants`, `release/release-per-library-headers-and-toolchain` and 1 more |
 | `abicheck dump --compression` | `dump/dump-compression` |
-| `abicheck dump --config` | `compile/compile-compiler`, `compile/compile-frontend-context`, `compile/compile-frontends` and 16 more |
+| `abicheck dump --config` | `compile/compile-compiler`, `compile/compile-frontend-context`, `compile/compile-frontends` and 21 more |
 | `abicheck dump --debug-info` | `dump/dump-debug-info` |
 | `abicheck dump --define` | `dump/dump-include-and-define-shape-the-surface` |
-| `abicheck dump --depth` | `dump/dump-depth`, `dump/dump-dry-run`, `evidence/evidence-bazel-targets` and 2 more |
+| `abicheck dump --depth` | `dump/dump-depth`, `dump/dump-dry-run`, `evidence/evidence-bazel-targets` and 6 more |
 | `abicheck dump --dry-run` | `dump/dump-dry-run` |
 | `abicheck dump --dump-manifest` | `dump/dump-manifest` |
 | `abicheck dump --exclude-header` | `dump/dump-exclude-header` |
 | `abicheck dump --follow-deps` | `deps/deps-dump-follow-deps`, `dump/dump-follow-deps` |
-| `abicheck dump --header` | `canary.yml:action_contract_canary`, `compile/compile-compiler`, `compile/compile-frontend-context` and 28 more |
+| `abicheck dump --header` | `canary.yml:action_contract_canary`, `compile/compile-compiler`, `compile/compile-frontend-context` and 31 more |
 | `abicheck dump --include` | `dump/dump-baseline-matches-live-compare`, `dump/dump-compression`, `dump/dump-depth` and 5 more |
 | `abicheck dump --include-system-declarations` | `dump/dump-include-system-declarations`, `evidence/evidence-compare-parse-context` |
 | `abicheck dump --label` | `dump/dump-baseline-matches-live-compare`, `release/release-stored-bundle-facts` |
 | `abicheck dump --ld-library-path` | `deps/deps-dump-follow-deps`, `dump/dump-follow-deps` |
 | `abicheck dump --no-follow-deps` | `deps/deps-dump-follow-deps`, `dump/dump-follow-deps` |
-| `abicheck dump --output` | `canary.yml:action_contract_canary`, `compile/compile-compiler`, `compile/compile-frontend-context` and 35 more |
+| `abicheck dump --output` | `canary.yml:action_contract_canary`, `compile/compile-compiler`, `compile/compile-frontend-context` and 42 more |
 | `abicheck dump --provenance` | `dump/dump-provenance` |
 | `abicheck dump --search-path` | `deps/deps-dump-follow-deps`, `dump/dump-follow-deps` |
 | `abicheck dump --set` | `dump/dump-config-and-set` |
-| `abicheck dump --sources` | `dump/dump-depth`, `evidence/evidence-bazel-targets`, `evidence/evidence-build-query` |
+| `abicheck dump --sources` | `dump/dump-depth`, `evidence/evidence-bazel-targets`, `evidence/evidence-build-configure-args` and 4 more |
 | `abicheck dump --variant` | `project/project-capture-variants`, `release/release-build-variants` |
 | `abicheck project capture-baselines` | `clients/clients-incomplete-capture-writes-nothing`, `clients/clients-matrix-gate`, `clients/clients-native-gcc-plugin` and 2 more |
 | `abicheck project capture-baselines --build-gcc-plugin` | `clients/clients-native-gcc-plugin` |
@@ -185,7 +185,7 @@ workflows execute; gaps and their reasons come from
 | `abicheck project capture-variants --variant` | `project/project-capture-variants`, `release/release-build-variants` |
 | `abicheck project capture-variants --variant-header` | `project/project-capture-variants`, `release/release-build-variants` |
 | `abicheck project capture-variants --variant-include` | `project/project-capture-variants` |
-| `abicheck project history` | `project/project-release-history` |
+| `abicheck project history` | `project/project-history-incomparable-snapshots`, `project/project-release-history` |
 | `abicheck project history --label` | `project/project-release-history` |
 | `abicheck project history --output` | `project/project-release-history` |
 | `abicheck project history --policy` | `project/project-release-history` |
@@ -208,34 +208,34 @@ workflows execute; gaps and their reasons come from
 
 | What | Where |
 |---|---|
-| compare report as `html` | `release/release-cross-library-break-in-every-format`, `reports/every-report-format` |
-| compare report as `json` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 103 more |
-| compare report as `junit` | `release/release-cross-library-break-in-every-format`, `reports/every-report-format` |
+| compare report as `html` | `release/release-cross-library-break-in-every-format`, `reports/every-report-format`, `reports/html-counts-real-exports` |
+| compare report as `json` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 118 more |
+| compare report as `junit` | `release/release-cross-library-break-in-every-format`, `release/release-cross-library-break-reaches-junit-and-sarif`, `reports/every-report-format` |
 | compare report as `markdown` | `release/release-cross-library-break-in-every-format`, `release/release-selection-and-incomplete-scope`, `reports/every-report-format` and 6 more |
 | compare report as `oneline` | `policy/suppression-withholds-but-stays-visible`, `release/release-cross-library-break-in-every-format`, `reports/every-report-format` |
 | compare report as `review` | `release/release-cross-library-break-in-every-format`, `reports/every-report-format` |
-| compare report as `sarif` | `policy/suppression-withholds-but-stays-visible`, `release/release-cross-library-break-in-every-format`, `reports/every-report-format` |
+| compare report as `sarif` | `policy/suppression-withholds-but-stays-visible`, `release/release-cross-library-break-in-every-format`, `release/release-cross-library-break-reaches-junit-and-sarif` and 1 more |
 | compare report as `summary-json` | `reports/every-report-format` |
 | compare report as `terminal` | `consumers/used-by-separates-affected-app`, `reports/every-report-format` |
 | deps-compare report as `html` | `deps/deps-compare-two-roots` |
 | deps-compare report as `json` | `deps/deps-compare-search-order`, `deps/deps-compare-two-roots` |
 | deps-compare report as `markdown` | `deps/deps-compare-two-roots` |
 | deps-tree report as `html` | `deps/deps-tree-resolves-a-sysroot` |
-| deps-tree report as `json` | `deps/deps-tree-resolves-a-sysroot`, `deps/deps-tree-search-order` |
+| deps-tree report as `json` | `deps/deps-search-path-inside-a-root`, `deps/deps-tree-resolves-a-sysroot`, `deps/deps-tree-search-order` |
 | deps-tree report as `markdown` | `deps/deps-tree-resolves-a-sysroot` |
 | release-compare report as `html` | `release/release-cross-library-break-in-every-format` |
-| release-compare report as `json` | `release/release-additions-stay-green`, `release/release-build-variants`, `release/release-cross-library-break-in-every-format` and 14 more |
-| release-compare report as `junit` | `release/release-cross-library-break-in-every-format` |
+| release-compare report as `json` | `release/release-additions-stay-green`, `release/release-build-variants`, `release/release-cross-library-break-in-every-format` and 17 more |
+| release-compare report as `junit` | `release/release-cross-library-break-in-every-format`, `release/release-cross-library-break-reaches-junit-and-sarif` |
 | release-compare report as `markdown` | `release/release-cross-library-break-in-every-format`, `release/release-selection-and-incomplete-scope`, `reports/release-recommendation-follows-the-change` |
 | release-compare report as `oneline` | `release/release-cross-library-break-in-every-format` |
 | release-compare report as `review` | `release/release-cross-library-break-in-every-format` |
-| release-compare report as `sarif` | `release/release-cross-library-break-in-every-format` |
+| release-compare report as `sarif` | `release/release-cross-library-break-in-every-format`, `release/release-cross-library-break-reaches-junit-and-sarif` |
 
 ## `.abicheck.yml` keys
 
 | What | Where |
 |---|---|
-| `.abicheck.yml` `acknowledgments` | `policy/acknowledgment-records-an-accepted-break`, `policy/discovered-config-cannot-accept-breaks` |
+| `.abicheck.yml` `acknowledgments` | `policy/accepted-break-contributes-nothing`, `policy/acknowledgment-records-an-accepted-break`, `policy/discovered-config-cannot-accept-breaks` |
 | `.abicheck.yml` `aggregate` | `policy/discovered-config-cannot-accept-breaks`, `project-shadow.yml (.abicheck.yml)`, `project/project-plan-drives-the-aggregate-gate` and 2 more |
 | `.abicheck.yml` `assurance.require_complete` | `contract/stripped-pair-is-unconfirmed` |
 | `.abicheck.yml` `assurance.unclassified_surface` | `contract/unclassified-surface-is-reported-on-request` |
@@ -243,10 +243,11 @@ workflows execute; gaps and their reasons come from
 | `.abicheck.yml` `baseline` | `policy/discovered-config-cannot-accept-breaks`, `project-shadow.yml (.abicheck.yml)`, `project/project-plan-drives-the-aggregate-gate` and 2 more |
 | `.abicheck.yml` `build.compile_db` | `evidence/evidence-build-query` |
 | `.abicheck.yml` `build.compile_db_filter` | `evidence/evidence-compile-db-filter` |
+| `.abicheck.yml` `build.configure_args` | `evidence/evidence-build-configure-args` |
 | `.abicheck.yml` `build.query` | `evidence/evidence-build-query` |
-| `.abicheck.yml` `build.system` | gap: Accepted and ignored: abicheck parses the key and nothing uses it. See UPSTREAM_TO_ABICHECK.md, 2026-12-23. All but risk_rules, which upstream documents as inert, also have a gap case in the evidence group. |
+| `.abicheck.yml` `build.system` | `evidence/evidence-build-system` |
 | `.abicheck.yml` `build.targets` | `evidence/evidence-bazel-targets` |
-| `.abicheck.yml` `bundle.cohorts` | `release/release-soname-cohort-skew` |
+| `.abicheck.yml` `bundle.cohorts` | `release/release-cross-library-break-reaches-junit-and-sarif`, `release/release-soname-cohort-skew` |
 | `.abicheck.yml` `bundle.system_providers` | `release/release-external-provider` |
 | `.abicheck.yml` `bundle_variants` | `project/project-capture-variants`, `release/release-build-variants` |
 | `.abicheck.yml` `bundles` | `policy/discovered-config-cannot-accept-breaks`, `project-shadow.yml (.abicheck.yml)`, `project/project-plan-drives-the-aggregate-gate` and 2 more |
@@ -263,13 +264,13 @@ workflows execute; gaps and their reasons come from
 | `.abicheck.yml` `compile.std` | `compile/compile-language-and-standard`, `compile/compile-native-gcc`, `compile/compile-stock-toolchain-headers` and 2 more |
 | `.abicheck.yml` `compile.sysroot` | `compile/compile-sysroot-and-nostdinc` |
 | `.abicheck.yml` `consumers.manifests` | `consumers/consumer-manifest` |
-| `.abicheck.yml` `consumers.required_symbols` | `consumers/plugin-host-contract` |
+| `.abicheck.yml` `consumers.required_symbols` | `consumers/plugin-host-contract`, `consumers/plugin-host-file-trailing-comment` |
 | `.abicheck.yml` `contract.overlays` | `contract/post-manifest-commits-the-surface` |
 | `.abicheck.yml` `contract.unresolved` | `contract/unresolved-contract-fails-until-allowed` |
 | `.abicheck.yml` `debug.debuginfod` | `evidence/evidence-debuginfod` |
 | `.abicheck.yml` `debug.debuginfod_url` | `evidence/evidence-debuginfod` |
 | `.abicheck.yml` `debug.dwarf_only` | `evidence/evidence-debug-format` |
-| `.abicheck.yml` `debug.format` | `domains/btf-struct-layout`, `evidence/evidence-debug-format` |
+| `.abicheck.yml` `debug.format` | `domains/btf-struct-layout`, `evidence/evidence-ctf`, `evidence/evidence-debug-format` |
 | `.abicheck.yml` `debug.info` | `dump/dump-config-and-set`, `evidence/evidence-detached-debug-info`, `reports/usage-errors-exit-64` |
 | `.abicheck.yml` `debug.pdb_path` | `evidence/evidence-pdb-path` |
 | `.abicheck.yml` `deployment` | `domains/glibc-floor-contract` |
@@ -290,9 +291,9 @@ workflows execute; gaps and their reasons come from
 | `.abicheck.yml` `report.baseline_provenance` | `reports/report-carries-labels-and-provenance` |
 | `.abicheck.yml` `report.delta_baseline` | `reports/report-carries-labels-and-provenance` |
 | `.abicheck.yml` `resource_limits.max_bundle_facts_decode_nodes` | `release/release-stored-bundle-facts` |
-| `.abicheck.yml` `risk_rules` | gap: Accepted and ignored: abicheck parses the key and nothing uses it. See UPSTREAM_TO_ABICHECK.md, 2026-12-23. All but risk_rules, which upstream documents as inert, also have a gap case in the evidence group. |
+| `.abicheck.yml` `risk_rules` | gap: Accepted and ignored: abicheck parses the key, documents it as inert and nothing uses it. |
 | `.abicheck.yml` `scope.collapse_versioned_symbols` | `contract/versioned-names-collapse-on-request` |
-| `.abicheck.yml` `scope.dependencies` | `evidence/evidence-dependency-ownership` |
+| `.abicheck.yml` `scope.dependencies` | `evidence/evidence-audit-honours-dependency-ownership`, `evidence/evidence-dependency-ownership` |
 | `.abicheck.yml` `scope.dependency_evidence` | `evidence/evidence-dependency-ownership` |
 | `.abicheck.yml` `scope.exclude_headers` | `contract/excluded-header-lets-the-rest-parse` |
 | `.abicheck.yml` `scope.on_incomplete` | `release/release-selection-and-incomplete-scope` |
@@ -307,14 +308,14 @@ workflows execute; gaps and their reasons come from
 | `.abicheck.yml` `severity.potential_breaking` | `policy/severity-keys-gate-one-category-each` |
 | `.abicheck.yml` `severity.preset` | `policy/severity-keys-gate-one-category-each` |
 | `.abicheck.yml` `severity.quality_issues` | `policy/severity-keys-gate-one-category-each` |
-| `.abicheck.yml` `sources.exclude` | gap: Accepted and ignored: abicheck parses the key and nothing uses it. See UPSTREAM_TO_ABICHECK.md, 2026-12-23. All but risk_rules, which upstream documents as inert, also have a gap case in the evidence group. |
+| `.abicheck.yml` `sources.exclude` | `evidence/evidence-sources-exclude` |
 | `.abicheck.yml` `sources.graph` | `evidence/evidence-source-method-and-graph` |
 | `.abicheck.yml` `sources.method` | `evidence/evidence-source-method-and-graph` |
-| `.abicheck.yml` `sources.public_headers` | gap: Accepted and ignored: abicheck parses the key and nothing uses it. See UPSTREAM_TO_ABICHECK.md, 2026-12-23. All but risk_rules, which upstream documents as inert, also have a gap case in the evidence group. |
+| `.abicheck.yml` `sources.public_headers` | `evidence/evidence-sources-public-headers` |
 | `.abicheck.yml` `suppression.require_justification` | `policy/suppression-hygiene` |
-| `.abicheck.yml` `suppression.strict` | `policy/suppression-hygiene` |
+| `.abicheck.yml` `suppression.strict` | `policy/refused-suppressions-exit-64`, `policy/suppression-hygiene` |
 | `.abicheck.yml` `targets` | `policy/discovered-config-cannot-accept-breaks`, `project-shadow.yml (.abicheck.yml)`, `project/project-plan-drives-the-aggregate-gate` and 2 more |
-| `.abicheck.yml` `version` | `contract/unresolved-contract-fails-until-allowed`, `policy/acknowledgment-records-an-accepted-break`, `policy/packs-share-policy-and-gate-settings` and 4 more |
+| `.abicheck.yml` `version` | `contract/unresolved-contract-fails-until-allowed`, `policy/acknowledgment-records-an-accepted-break`, `policy/packs-share-policy-and-gate-settings` and 5 more |
 
 ## Action inputs
 
@@ -348,7 +349,7 @@ workflows execute; gaps and their reasons come from
 | Action input `delta-snapshot-workflow` | `pr-delta.yml:delta` |
 | Action input `delta-storage` | `pr-delta.yml:delta` |
 | Action input `delta-wait-timeout` | `pr-delta.yml:delta` |
-| Action input `dependency-source` | `action-surface.yml:build-facts`, `action-surface.yml:compare-inputs`, `action-surface.yml:consumers` and 2 more |
+| Action input `dependency-source` | `action-surface.yml:build-facts`, `action-surface.yml:compare-inputs`, `action-surface.yml:consumers` and 3 more |
 | Action input `depth` | `abi-scan.yml:l4_clang_plugin`, `abi-scan.yml:scan`, `action-surface.yml:build-facts` and 2 more |
 | Action input `dry-run` | `action-surface.yml:compare-inputs` |
 | Action input `expected-archive-digest` | gap: Needs a published GitHub release that carries a baseline archive. This repository has none; publishing one is a maintainer's decision. |
@@ -413,6 +414,7 @@ workflows execute; gaps and their reasons come from
 | `actions/aggregate` | `action-surface.yml:baseline-lifecycle` |
 | `actions/baseline` | `action-surface.yml:baseline-lifecycle`, `project-shadow.yml:restore-baseline` |
 | `actions/capture-baselines` | `action-surface.yml:client-matrix` |
+| `actions/check-libraries` | `action-surface.yml:check-libraries` |
 | `actions/check-target` | `action-surface.yml:baseline-lifecycle` |
 | `actions/collect-facts` | `action-surface.yml:build-facts` |
 | `actions/compare-clients` | `action-surface.yml:client-matrix` |
@@ -420,7 +422,7 @@ workflows execute; gaps and their reasons come from
 | `actions/fetch-main-snapshot` | `pr-delta.yml:delta` |
 | `actions/main-snapshot` | `abi-main.yml:snapshot` |
 | `actions/release-manifest` | `action-surface.yml:client-matrix` |
-| `actions/report` | gap: GitHub refuses to load this Action at the pinned commit: two input descriptions contain expressions. See UPSTREAM_TO_ABICHECK.md, 2026-12-23. |
+| `actions/report` | `action-surface.yml:compare-inputs` |
 | `actions/resolve-baseline` | `action-surface.yml:baseline-lifecycle` |
 | `actions/stage-baseline` | `action-surface.yml:baseline-lifecycle` |
 | `actions/verify-baseline-source` | `action-surface.yml:producer-lookup` |

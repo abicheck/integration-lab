@@ -98,7 +98,6 @@ cases:
     title: A host symbol file may comment an entry point on its own line
     usecases: []
     requires: [gcc-14]
-    gap: "consumers.required_symbols @FILE keeps a trailing '# comment' as part of the symbol name, though docs/use/plugin-systems.md shows exactly that form; the host is then reported BREAKING for a symbol the plugin still exports."
     steps:
       - run: [gcc-14, -g, -shared, -fPIC, "{fx}/plugin_v1.c", -o, plugin_v1.so]
       - run: [gcc-14, -g, -shared, -fPIC, "{fx}/plugin_v2_safe.c", -o, plugin_safe.so]
@@ -113,7 +112,6 @@ cases:
     title: A required consumer that is not a binary stops the run as an unrecognised input
     usecases: []
     requires: [gcc-14]
-    gap: "compare --used-by FILE (and a required consumers.manifests entry) exits 1 when FILE is not a binary; docs/reference/exit-codes.md reserves 64 for an unreadable or unrecognised input, and 1 is also the UNCONFIRMED result."
     steps:
       - run: [gcc-14, -g, -shared, -fPIC, "{fx}/store_v1.c", -o, libstore1.so]
       - run: [abicheck, compare, libstore1.so, libstore1.so, --used-by, "{fx}/store_v1.h"]

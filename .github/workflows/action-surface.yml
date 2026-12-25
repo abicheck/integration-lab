@@ -35,7 +35,7 @@ jobs:
       - run: make -C "$F"
       - name: Removed function
         id: break
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: system
           pr-comment: 'false'
@@ -53,7 +53,7 @@ jobs:
       - name: The same break fails the step by default
         id: gated
         continue-on-error: true
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -65,7 +65,7 @@ jobs:
           lang: c
       - name: Added function, with annotations
         id: addition
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -79,7 +79,7 @@ jobs:
           lang: c
       - name: Per-side include directories, compiler and sysroot
         id: sides
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -94,7 +94,7 @@ jobs:
           sysroot: ${{ env.B }}/sysroot
       - name: New side named by a library spec
         id: spec
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -106,7 +106,7 @@ jobs:
           lang: c
       - name: Compile context from a config file, format and extra arguments
         id: config
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -125,7 +125,7 @@ jobs:
           output-file: config.sarif
       - name: A suppression with its reason
         id: suppressed
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -138,7 +138,7 @@ jobs:
           lang: c
       - name: An acknowledged break is still a break
         id: acknowledged
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -152,9 +152,20 @@ jobs:
           include: ${{ env.F }}/deps
           lang: c
           fail-on-breaking: 'false'
+      # What a trusted publisher does with a stored report, without posting it.
+      - name: Render a stored report as a pull request comment
+        id: rendered
+        uses: abicheck/abicheck/actions/report@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
+        with:
+          report: acknowledged.json
+          post-on: always
+          dry-run: 'true'
+          job-summary: 'false'
+      - name: The rendered comment names the break
+        run: grep -F widget_legacy "${{ steps.rendered.outputs.body-path }}"
       - name: Another policy profile
         id: policy
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -169,7 +180,7 @@ jobs:
       - name: Strict severity fails on an addition
         id: strict
         continue-on-error: true
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -182,7 +193,7 @@ jobs:
           lang: c
       - name: Stripped directories with separate debug packages
         id: directory
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -196,7 +207,7 @@ jobs:
           lang: c
       - name: One build, no baseline
         id: audit
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -206,7 +217,7 @@ jobs:
           lang: c
       - name: Dry run
         id: preview
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -230,6 +241,8 @@ jobs:
             config.report-path "${{ steps.config.outputs.report-path }}" "config.sarif" \
             suppressed.exit-code "${{ steps.suppressed.outputs.exit-code }}" "0" \
             acknowledged.verdict "${{ steps.acknowledged.outputs.verdict }}" "BREAKING" \
+            rendered.posted "${{ steps.rendered.outputs.posted }}" "false" \
+            rendered.skipped-reason "${{ steps.rendered.outputs.skipped-reason }}" "dry-run" \
             policy.exit-code "${{ steps.policy.outputs.exit-code }}" "0|2|4" \
             strict.outcome "${{ steps.strict.outcome }}" "failure" \
             strict.verdict "${{ steps.strict.outputs.verdict }}" "SEVERITY_ERROR" \
@@ -248,7 +261,7 @@ jobs:
       - run: make -C "$F"
       - name: What one application uses
         id: app
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: system
           pr-comment: 'false'
@@ -264,7 +277,7 @@ jobs:
           fail-on-breaking: 'false'
       - name: Consumers from a manifest, one of them advisory
         id: manifest
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -280,7 +293,7 @@ jobs:
           fail-on-breaking: 'false'
       - name: Symbols a plugin host looks up
         id: plugin
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -315,7 +328,7 @@ jobs:
       - run: make -C "$F"
       - name: Dump with build and source evidence, compressed
         id: snapshot
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: system
           pr-comment: 'false'
@@ -331,7 +344,7 @@ jobs:
           output-file: v1.abicheck.json.zst
       - name: Compare at build depth and require complete evidence
         id: build
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: system
           pr-comment: 'false'
@@ -345,7 +358,7 @@ jobs:
           lang: c
       - name: Source evidence focused on a changed path
         id: changed
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: system
           pr-comment: 'false'
@@ -361,7 +374,7 @@ jobs:
           lang: c
       - name: Source evidence focused on a git range
         id: since
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: system
           pr-comment: 'false'
@@ -379,7 +392,7 @@ jobs:
       - name: A macro value at source depth, gated as an API break
         id: macro
         continue-on-error: true
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: system
           pr-comment: 'false'
@@ -421,7 +434,7 @@ jobs:
           done
       - name: Compare with the dependency graph
         id: follow
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: system
           pr-comment: 'false'
@@ -436,7 +449,7 @@ jobs:
           lang: c
       - name: Dependency tree of an application
         id: tree
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -446,7 +459,7 @@ jobs:
       - name: Dependency tree with the library missing
         id: missing
         continue-on-error: true
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -454,7 +467,7 @@ jobs:
           new-library: ${{ env.B }}/app
       - name: A compatible library upgrade under the application
         id: upgrade
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -466,7 +479,7 @@ jobs:
       - name: A removed function the application does not call
         id: stack
         continue-on-error: true
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           dependency-source: none
           pr-comment: 'false'
@@ -498,46 +511,46 @@ jobs:
       - run: make -C "$F"
       - name: Capture a baseline set
         id: baseline
-        uses: abicheck/abicheck/actions/baseline@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/baseline@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           libraries: '[{"name": "widget", "artifact": "${{ env.B }}/v1/libwidget.so", "header": "${{ env.F }}/v1.h", "include": "${{ env.F }}/deps"}]'
           output-dir: baseline-set
           project-ref: v1
           profile: linux-gcc
           depth: headers
-          baseline-generation: '4'
+          baseline-generation: '6'
       - name: Package it as a release asset
         id: stage
-        uses: abicheck/abicheck/actions/stage-baseline@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/stage-baseline@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           baseline-path: baseline-set
           profile: linux-gcc
-          generation: '4'
+          generation: '6'
           asset-name-template: 'widget-{profile}-g{generation}.tar.zst'
       - name: Resolve it by profile, version, generation and digest
         id: resolve
-        uses: abicheck/abicheck/actions/resolve-baseline@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/resolve-baseline@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           baseline-path: ${{ steps.stage.outputs.archive-path }}
           channel: release-contract
           target: widget
           profile: linux-gcc
           expected-project-ref: v1
-          expected-baseline-generation: '4'
+          expected-baseline-generation: '6'
           expected-archive-digest: ${{ steps.stage.outputs.archive-sha256 }}
       - name: A baseline of another generation is refused
         id: stale
         continue-on-error: true
-        uses: abicheck/abicheck/actions/resolve-baseline@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/resolve-baseline@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           baseline-path: ${{ steps.stage.outputs.archive-path }}
           channel: release-contract
           target: widget
           profile: linux-gcc
-          expected-baseline-generation: '5'
+          expected-baseline-generation: '1'   # never the generation captured above
       - name: Check a compatible candidate
         id: good
-        uses: abicheck/abicheck/actions/check-target@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/check-target@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           name: widget
           profile: linux-gcc
@@ -552,7 +565,7 @@ jobs:
           include: ${{ env.F }}/deps
       - name: Check a breaking candidate, gate deferred
         id: bad
-        uses: abicheck/abicheck/actions/check-target@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/check-target@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           name: widget
           profile: linux-gcc
@@ -568,10 +581,8 @@ jobs:
       - name: Aggregate both checks and one that never reported
         id: aggregate
         continue-on-error: true
-        uses: abicheck/abicheck/actions/aggregate@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/aggregate@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
-          # The default relative path does not work; UPSTREAM_TO_ABICHECK.md, 2026-12-23.
-          manifest-path: ${{ runner.temp }}/expected-checks.json
           checks: |
             [{"id": "${{ steps.good.outputs.check-id }}", "report": "${{ steps.good.outputs.report-path }}", "required": true},
              {"id": "${{ steps.bad.outputs.check-id }}", "report": "${{ steps.bad.outputs.report-path }}", "required": true},
@@ -580,7 +591,7 @@ jobs:
         run: |
           python3 ci/expect.py \
             baseline.library-count "${{ steps.baseline.outputs.library-count }}" "1" \
-            stage.asset-name "${{ steps.stage.outputs.asset-name }}" "widget-linux-gcc-g4.tar.zst" \
+            stage.asset-name "${{ steps.stage.outputs.asset-name }}" "widget-linux-gcc-g6.tar.zst" \
             resolve.outcome "${{ steps.resolve.outputs.outcome }}" "resolved" \
             stale.step "${{ steps.stale.outcome }}" "failure" \
             stale.outcome "${{ steps.stale.outputs.outcome }}" "stale_generation" \
@@ -607,7 +618,7 @@ jobs:
   # The same check as a reusable workflow, for a repository with one library.
   check-single:
     needs: baseline-lifecycle
-    uses: abicheck/abicheck/.github/workflows/check-single.yml@49e8d4a131c29dd286acf2baf221b9ca4558470b
+    uses: abicheck/abicheck/.github/workflows/check-single.yml@415e04eb19bcd6d3ab93392a32f3c9f21883b07b
     with:
       name: widget
       profile: linux-gcc
@@ -644,7 +655,7 @@ jobs:
       - run: sudo ln -sf /usr/bin/clang++-18 /usr/local/bin/clang++ && sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
       - name: Capture one baseline per client
         id: capture
-        uses: abicheck/abicheck/actions/capture-baselines@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/capture-baselines@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           sdk: ${{ env.B }}/sdk-v1
           matrix: ${{ env.F }}/clients/clients.yml
@@ -657,12 +668,12 @@ jobs:
           (echo "# release_tag=v1"; cd "$B" && sha256sum clients.zip) > release-manifest.txt
       - name: Read the checksum manifest
         id: manifest
-        uses: abicheck/abicheck/actions/release-manifest@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/release-manifest@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           manifest: release-manifest.txt
       - name: Compatible SDK for both clients
         id: good
-        uses: abicheck/abicheck/actions/compare-clients@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/compare-clients@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           sdk: ${{ env.B }}/sdk-v3
           matrix: ${{ env.F }}/clients/clients.yml
@@ -674,7 +685,7 @@ jobs:
       - name: Breaking SDK
         id: bad
         continue-on-error: true
-        uses: abicheck/abicheck/actions/compare-clients@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/compare-clients@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           sdk: ${{ env.B }}/sdk-v2
           matrix: ${{ env.F }}/clients/clients.yml
@@ -684,7 +695,7 @@ jobs:
           prepare-gcc-plugin: 'false'
       - name: The same break, approved by the caller
         id: approved
-        uses: abicheck/abicheck/actions/compare-clients@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/compare-clients@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           sdk: ${{ env.B }}/sdk-v2
           matrix: ${{ env.F }}/clients/clients.yml
@@ -708,6 +719,52 @@ jobs:
           path: client-reports-*/
           if-no-files-found: error
 
+  # The Action builds both revisions itself. The fixture does not change in a
+  # pull request, so the build picks a release per revision: `grows` gains a
+  # function and `breaks` loses one. Its other baseline, the previous release
+  # tag, needs a release, which this repository has not published.
+  check-libraries:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare two libraries with the pull request base
+        id: check
+        continue-on-error: true
+        uses: abicheck/abicheck/actions/check-libraries@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
+        with:
+          baseline: pr-base
+          build: |
+            make -C acceptance/fixtures/actions
+            if [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]; then grows=3 breaks=2; else grows=1 breaks=1; fi
+            cd acceptance/fixtures/actions/build
+            cp -r "sdk-v$grows" grows
+            cp -r "sdk-v$breaks" breaks
+          library-spec: |
+            - name: grows
+              artifact: acceptance/fixtures/actions/build/grows/lib/libwidget.so
+              header: acceptance/fixtures/actions/build/grows/include/widget.h
+            - name: breaks
+              artifact: acceptance/fixtures/actions/build/breaks/lib/libwidget.so
+              header: acceptance/fixtures/actions/build/breaks/include/widget.h
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: abicheck-pr-report
+          path: reports
+      - name: Check every output
+        run: |
+          verdict() { jq -r --arg id "$1" '.targets[] | select(.target_id == $id) | .compatibility_verdict' reports/aggregate.json; }
+          python3 ci/expect.py \
+            check.outcome "${{ steps.check.outcome }}" "failure" \
+            check.baseline-sha "${{ steps.check.outputs.baseline-sha }}" "${{ github.event.pull_request.base.sha }}" \
+            check.artifact-url "${{ steps.check.outputs.artifact-url }}" "*" \
+            grows.verdict "$(verdict grows)" "COMPATIBLE|COMPATIBLE_WITH_RISK" \
+            breaks.verdict "$(verdict breaks)" "BREAKING"
+
   # Facts recorded by the compiler wrapper during the real build.
   build-facts:
     runs-on: ubuntu-24.04
@@ -719,7 +776,7 @@ jobs:
       - run: make -C "$F"
       - name: Prepare the compiler wrapper
         id: prepare
-        uses: abicheck/abicheck/actions/collect-facts@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/collect-facts@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           phase: prepare
           producer: wrapper
@@ -731,14 +788,14 @@ jobs:
         run: make -C "$F" -B OUT=wrapped CC="abicheck-cc gcc" wrapped/v3/libwidget.so
       - name: Verify the collected pack
         id: verify
-        uses: abicheck/abicheck/actions/collect-facts@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/collect-facts@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           phase: verify
           producer: wrapper
           library: widget
       - name: Use the pack as source evidence
         id: dump
-        uses: abicheck/abicheck@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           mode: dump
           new-library: ${{ env.F }}/wrapped/v3/libwidget.so
@@ -771,14 +828,14 @@ jobs:
           persist-credentials: false
       - name: Newest eligible producer run on main
         id: source
-        uses: abicheck/abicheck/actions/verify-baseline-source@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/verify-baseline-source@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           workflow: .github/workflows/project-baseline.yml
           expect-event: push
           expect-head-branch: main
       - name: The artifact that run built for its commit
         id: artifact
-        uses: abicheck/abicheck/actions/fetch-base-artifact@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/fetch-base-artifact@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           workflow: project-baseline.yml
           artifact-name: abicheck-build-linux-x86_64-gcc14-cxx17-make-bear
@@ -787,7 +844,7 @@ jobs:
           wait-timeout: '0'
       - name: A commit no run built gives a named outcome, not a pass
         id: unknown
-        uses: abicheck/abicheck/actions/fetch-base-artifact@49e8d4a131c29dd286acf2baf221b9ca4558470b # abicheck/main
+        uses: abicheck/abicheck/actions/fetch-base-artifact@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           workflow: project-baseline.yml
           artifact-name: abicheck-build-linux-x86_64-gcc14-cxx17-make-bear

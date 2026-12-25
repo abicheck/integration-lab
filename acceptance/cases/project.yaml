@@ -168,10 +168,6 @@ cases:
   - id: project-history-incomparable-snapshots
     title: History over snapshots taken under different macros reports that, not a Python traceback
     requires: [gcc-14, castxml]
-    gap: >-
-      project history does not catch ProfileMismatchError: it exits 1 with a raw
-      Python traceback. The command documents exits 0 and 64 only; compare
-      reports the same pair as not comparable with exit 16.
     steps:
       - run: [bash, "{fx}/install.sh", r1, "1"]
       - run: [abicheck, dump, r1/lib/liblab.so.1, -H, r1/include/lab.h, -o, a.json]
