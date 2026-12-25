@@ -272,6 +272,10 @@
         },
         "abicheck.cxx_concept_header_scan": false,
         "abicheck.cxx_deduction_guides": {},
+        "abicheck.cxx_source_names": {
+          "special-members abicheck_lab::Calculator": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"declared\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
+          "templates-modelled": ""
+        },
         "abicheck.cxx_template_defaults": {},
         "abicheck.enum_using_bindings": {
           "": {

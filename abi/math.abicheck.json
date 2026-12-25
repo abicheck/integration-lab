@@ -367,6 +367,9 @@
                 "version": ""
               }
             ],
+            "library_targets": [
+              "target:////:math"
+            ],
             "link_units": [
               {
                 "directory": "",
@@ -998,7 +1001,7 @@
                 "compiler_version": "18.1.3",
                 "name": "abicheck-clang-canonical",
                 "producer": "abicheck-cc-clang-extractor",
-                "producer_version": "0.32",
+                "producer_version": "0.33",
                 "version": 1
               },
               "fact_set_inconsistent": false,
@@ -1232,7 +1235,7 @@
                 "src": "__builtin_va_list"
               }
             ],
-            "target_id": "",
+            "target_id": "target:////:math",
             "unmatched": {
               "decls_without_symbol": [
                 "abicheck_lab::Calculator::Calculator"
@@ -1249,10 +1252,13 @@
               },
               "compile_units": 1,
               "edge_kinds": {
+                "BINARY_EXPORTS_SYMBOL": 6,
+                "BUILD_OPTION_AFFECTS_SYMBOL": 18,
                 "COMPILE_UNIT_BUILDS_SOURCE": 1,
                 "COMPILE_UNIT_EMITS_OBJECT": 1,
                 "COMPILE_UNIT_INCLUDES_FILE": 2,
                 "COMPILE_UNIT_USES_OPTION": 3,
+                "LINK_UNIT_EXPORTS_SYMBOL": 6,
                 "LINK_UNIT_HAS_INPUT": 1,
                 "SOURCE_DECLARES": 5,
                 "SOURCE_DECL_MAPS_TO_SYMBOL": 3,
@@ -1294,6 +1300,330 @@
             },
             "degraded_passes": {},
             "edges": [
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZN12abicheck_lab11api_versionEv",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fPIC"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fPIC"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fPIC"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://__bss_start",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fPIC"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_edata",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fPIC"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_end",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fPIC"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZN12abicheck_lab11api_versionEv",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fno-omit-frame-pointer"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fno-omit-frame-pointer"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fno-omit-frame-pointer"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://__bss_start",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fno-omit-frame-pointer"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_edata",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fno-omit-frame-pointer"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_end",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-fno-omit-frame-pointer"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZN12abicheck_lab11api_versionEv",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-std=c++17"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-std=c++17"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-std=c++17"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://__bss_start",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-std=c++17"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_edata",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-std=c++17"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_end",
+                "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "build_evidence+source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "build_evidence+source_abi",
+                "resolved": {},
+                "src": "build_option://-std=c++17"
+              },
               {
                 "attrs": {},
                 "confidence": "high",
@@ -1566,6 +1896,114 @@
               },
               {
                 "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZN12abicheck_lab11api_versionEv",
+                "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "bazel-out/k8-fastbuild/bin/libmath.so"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii",
+                "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "bazel-out/k8-fastbuild/bin/libmath.so"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "bazel-out/k8-fastbuild/bin/libmath.so"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://__bss_start",
+                "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "bazel-out/k8-fastbuild/bin/libmath.so"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_edata",
+                "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "bazel-out/k8-fastbuild/bin/libmath.so"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_end",
+                "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "bazel-out/k8-fastbuild/bin/libmath.so"
+              },
+              {
+                "attrs": {},
                 "confidence": "high",
                 "conflicts": [],
                 "dst": "bazel-out/k8-fastbuild/bin/_objs/math/math.pic.o",
@@ -1581,6 +2019,114 @@
                 "provenance": "build_evidence",
                 "resolved": {},
                 "src": "bazel-out/k8-fastbuild/bin/libmath.so"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZN12abicheck_lab11api_versionEv",
+                "edge": "BINARY_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "target:////:math"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii",
+                "edge": "BINARY_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "target:////:math"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                "edge": "BINARY_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "target:////:math"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://__bss_start",
+                "edge": "BINARY_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "target:////:math"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_edata",
+                "edge": "BINARY_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "target:////:math"
+              },
+              {
+                "attrs": {},
+                "confidence": "reduced",
+                "conflicts": [],
+                "dst": "binary_symbol://_end",
+                "edge": "BINARY_EXPORTS_SYMBOL",
+                "facts": [
+                  {
+                    "attrs": {},
+                    "confidence": "reduced",
+                    "producer": "source_abi"
+                  }
+                ],
+                "occurrences": [],
+                "provenance": "source_abi",
+                "resolved": {},
+                "src": "target:////:math"
               },
               {
                 "attrs": {},
@@ -1968,13 +2514,49 @@
             "indexes": {
               "by_binary_symbol": {
                 "binary_symbol://_ZN12abicheck_lab11api_versionEv": [
-                  "decl://_ZN12abicheck_lab11api_versionEv"
+                  "build_option://-fPIC",
+                  "build_option://-fno-omit-frame-pointer",
+                  "build_option://-std=c++17",
+                  "decl://_ZN12abicheck_lab11api_versionEv",
+                  "link://bazel-out/k8-fastbuild/bin/libmath.so",
+                  "target:////:math"
                 ],
                 "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii": [
-                  "decl://_ZNK12abicheck_lab10Calculator3addEii"
+                  "build_option://-fPIC",
+                  "build_option://-fno-omit-frame-pointer",
+                  "build_option://-std=c++17",
+                  "decl://_ZNK12abicheck_lab10Calculator3addEii",
+                  "link://bazel-out/k8-fastbuild/bin/libmath.so",
+                  "target:////:math"
                 ],
                 "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii": [
-                  "decl://_ZNK12abicheck_lab10Calculator8multiplyEii"
+                  "build_option://-fPIC",
+                  "build_option://-fno-omit-frame-pointer",
+                  "build_option://-std=c++17",
+                  "decl://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                  "link://bazel-out/k8-fastbuild/bin/libmath.so",
+                  "target:////:math"
+                ],
+                "binary_symbol://__bss_start": [
+                  "build_option://-fPIC",
+                  "build_option://-fno-omit-frame-pointer",
+                  "build_option://-std=c++17",
+                  "link://bazel-out/k8-fastbuild/bin/libmath.so",
+                  "target:////:math"
+                ],
+                "binary_symbol://_edata": [
+                  "build_option://-fPIC",
+                  "build_option://-fno-omit-frame-pointer",
+                  "build_option://-std=c++17",
+                  "link://bazel-out/k8-fastbuild/bin/libmath.so",
+                  "target:////:math"
+                ],
+                "binary_symbol://_end": [
+                  "build_option://-fPIC",
+                  "build_option://-fno-omit-frame-pointer",
+                  "build_option://-std=c++17",
+                  "link://bazel-out/k8-fastbuild/bin/libmath.so",
+                  "target:////:math"
                 ]
               },
               "by_file": {
@@ -2036,6 +2618,12 @@
               },
               "by_target": {
                 "target:////:math": [
+                  "binary_symbol://_ZN12abicheck_lab11api_versionEv",
+                  "binary_symbol://_ZNK12abicheck_lab10Calculator3addEii",
+                  "binary_symbol://_ZNK12abicheck_lab10Calculator8multiplyEii",
+                  "binary_symbol://__bss_start",
+                  "binary_symbol://_edata",
+                  "binary_symbol://_end",
                   "link://bazel-out/k8-fastbuild/bin/libmath.so",
                   "source://src/math.cc",
                   "target:////:math_api"
@@ -3731,8 +4319,44 @@
     },
     "debug": {
       "extensions": {
+        "abicheck.class_template_defined": {},
+        "abicheck.class_template_min_args": {},
+        "abicheck.cxx_concept_constraints": {
+          "static_assert:observed": "1"
+        },
         "abicheck.cxx_concept_header_scan": false,
+        "abicheck.cxx_deduction_guides": {},
+        "abicheck.cxx_source_names": {
+          "special-members abicheck_lab::Calculator": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"declared\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
+          "templates-modelled": ""
+        },
         "abicheck.cxx_template_defaults": {},
+        "abicheck.enum_using_bindings": {
+          "": {
+            "__NSConstantString": "",
+            "__builtin_ms_va_list": "",
+            "__builtin_va_list": "",
+            "__int128_t": "",
+            "__uint128_t": ""
+          },
+          "__NSConstantString": null,
+          "__builtin_ms_va_list": null,
+          "__builtin_va_list": null,
+          "__int128_t": null,
+          "__uint128_t": null,
+          "abicheck_lab": {
+            "Calculator": "",
+            "api_version": ""
+          },
+          "abicheck_lab::Calculator": {
+            "": "record",
+            "Calculator": "",
+            "add": "",
+            "multiply": ""
+          }
+        },
+        "abicheck.lambda_call_kinds": {},
+        "abicheck.lambda_call_static": {},
         "abicheck.public_macro_constants": {
           "@environment": "482fbe4691d38521f00c2762430f6195a68ab34a0c9bd1bd628d67bd559368b5",
           "@header": "math.h",
@@ -3768,19 +4392,19 @@
           "castxml_bundled_clang_version": "21.1",
           "castxml_version": "0.8.0",
           "compiler_mtime_ns": "1784923527000000000",
-          "compiler_realpath": "/home/runner/work/_actions/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/.pixi/envs/scanner/bin/x86_64-conda-linux-gnu-g++",
+          "compiler_realpath": "/home/runner/work/_actions/abicheck/abicheck/415e04eb19bcd6d3ab93392a32f3c9f21883b07b/.pixi/envs/scanner/bin/x86_64-conda-linux-gnu-g++",
           "compiler_selected": "/home/runner/work/_temp/abicheck-conda-forge-bin/g++",
           "compiler_sha256": "89e094803d827f36b7f535d62e68e2ad7f6d81bafe4857f1a9b8213e130ed34e",
           "compiler_size": "1964712",
           "compiler_target_triple": "x86_64-conda-linux-gnu",
           "compiler_version": "g++ (conda-forge gcc 14.3.0-20) 14.3.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
           "language_standard_explicit": "1",
-          "mtime_ns": "1798077252194122090",
+          "mtime_ns": "1798221294184675672",
           "producer": "castxml",
-          "realpath": "/home/runner/work/_actions/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/.pixi/envs/scanner/bin/castxml",
+          "realpath": "/home/runner/work/_actions/abicheck/abicheck/415e04eb19bcd6d3ab93392a32f3c9f21883b07b/.pixi/envs/scanner/bin/castxml",
           "resolved_lang_mode": "c++",
           "selected": "/home/runner/work/_temp/abicheck-conda-forge-bin/castxml",
-          "sha256": "b5d84cf8f0b9bce33553d4bd87f96c4955ef05c4ac2c804c04c33cafe356a29c",
+          "sha256": "2f9d8c5626aca7b7790be6b716663dd0831fd392fe77e202279a9683d7a9b629",
           "size": "398",
           "target_endianness": "little",
           "target_pointer_width": "64",
@@ -3836,6 +4460,24 @@
     },
     "declarations": {
       "extensions": {
+        "abicheck.cxx_friend_templates": {
+          "abicheck_lab::Calculator": []
+        },
+        "abicheck.cxx_inline_reach": {
+          "reached": {},
+          "symbols": {},
+          "unresolved": []
+        },
+        "abicheck.noexcept_unobserved": [
+          "_ZN12abicheck_lab10CalculatoraSEOS0_",
+          "_ZN12abicheck_lab10CalculatoraSERKS0_",
+          "__abicheck_ctor__abicheck_lab::Calculator(Calculator&&)",
+          "__abicheck_ctor__abicheck_lab::Calculator(const Calculator&)",
+          "~abicheck_lab::Calculator"
+        ],
+        "abicheck.record_call_traits": {
+          "abicheck_lab::Calculator": true
+        },
         "abicheck.std_reexports": {}
       },
       "payload": {
@@ -3853,7 +4495,7 @@
             },
             "constexpr_function_fact": {
               "diagnostics": [],
-              "producer": "castxml",
+              "producer": "clang",
               "status": "present",
               "value": false
             },
@@ -4144,7 +4786,7 @@
             },
             "constexpr_function_fact": {
               "diagnostics": [],
-              "producer": "castxml",
+              "producer": "clang",
               "status": "present",
               "value": false
             },
@@ -4380,7 +5022,7 @@
             },
             "constexpr_function_fact": {
               "diagnostics": [],
-              "producer": "castxml",
+              "producer": "clang",
               "status": "present",
               "value": false
             },
@@ -5820,19 +6462,19 @@
             "castxml_bundled_clang_version": "21.1",
             "castxml_version": "0.8.0",
             "compiler_mtime_ns": "1784923527000000000",
-            "compiler_realpath": "/home/runner/work/_actions/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/.pixi/envs/scanner/bin/x86_64-conda-linux-gnu-g++",
+            "compiler_realpath": "/home/runner/work/_actions/abicheck/abicheck/415e04eb19bcd6d3ab93392a32f3c9f21883b07b/.pixi/envs/scanner/bin/x86_64-conda-linux-gnu-g++",
             "compiler_selected": "/home/runner/work/_temp/abicheck-conda-forge-bin/g++",
             "compiler_sha256": "89e094803d827f36b7f535d62e68e2ad7f6d81bafe4857f1a9b8213e130ed34e",
             "compiler_size": "1964712",
             "compiler_target_triple": "x86_64-conda-linux-gnu",
             "compiler_version": "g++ (conda-forge gcc 14.3.0-20) 14.3.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
             "language_standard_explicit": "1",
-            "mtime_ns": "1798077252194122090",
+            "mtime_ns": "1798221294184675672",
             "producer": "castxml",
-            "realpath": "/home/runner/work/_actions/abicheck/abicheck/49e8d4a131c29dd286acf2baf221b9ca4558470b/.pixi/envs/scanner/bin/castxml",
+            "realpath": "/home/runner/work/_actions/abicheck/abicheck/415e04eb19bcd6d3ab93392a32f3c9f21883b07b/.pixi/envs/scanner/bin/castxml",
             "resolved_lang_mode": "c++",
             "selected": "/home/runner/work/_temp/abicheck-conda-forge-bin/castxml",
-            "sha256": "b5d84cf8f0b9bce33553d4bd87f96c4955ef05c4ac2c804c04c33cafe356a29c",
+            "sha256": "2f9d8c5626aca7b7790be6b716663dd0831fd392fe77e202279a9683d7a9b629",
             "size": "398",
             "target_endianness": "little",
             "target_pointer_width": "64",
