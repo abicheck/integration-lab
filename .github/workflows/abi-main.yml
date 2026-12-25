@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update -y && sudo apt-get install -y gcc-14 g++-14
       - run: make -C buildsystems/make build/libmath.so
-      - uses: abicheck/abicheck/actions/main-snapshot@ad64261f34f34cbb27fca2a16e02e0c0f9451470 # abicheck/main
+      - uses: abicheck/abicheck/actions/main-snapshot@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           library: buildsystems/make/build/libmath.so
           header: include/abicheck_lab/math.h

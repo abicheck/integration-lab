@@ -1558,6 +1558,8 @@ Documentation that disagrees with the tool, seen while writing the cases:
 Found by looking at rendered output, which the text assertions of the cases do
 not do. All reproduce at `49e8d4a1` and on upstream `main` at `97144086`.
 
+All rows are fixed upstream; see "2026-12-25: pin bump to `415e04eb`" below.
+
 | Defect | Evidence |
 |---|---|
 | The HTML report's "Library Files" table inherits white text from the page header and draws it on a light background, so paths, hashes and sizes cannot be read | Showcase page, *Formats*, HTML tab: `rgb(255,255,255)` on `rgb(255,255,255)` |
@@ -1592,3 +1594,20 @@ fixed in upstream's code and covered by its tests.
 Still open are the 2026-12-24 showcase defects. The three with a case keep
 their `gap:`, and the unreadable HTML table was seen again at this pin.
 
+## 2026-12-25: pin bump to `415e04eb` — the showcase defects are fixed
+
+Both pins move `ad64261f` → `415e04eb` (abicheck/abicheck#2429), baseline
+generation 5 → 6: split and compressed DWARF, DWARF in DLLs and unnamed nested
+records change extracted facts, so accepted-main cache keys are re-namespaced
+`-g6-`.
+
+All five defects of the 2026-12-24 showcase table are fixed upstream. The three
+with a case pass and lost their `gap:`; no declared gap is left. What else
+changed here:
+
+- `reports/every-report-format` expects the new finding text. Every finding now
+  says what to do about it, and the case checks `recommended_action` and
+  `remediation`.
+- `platforms/dll-export-and-layout` expected a MinGW DLL's debug information to
+  be unreadable. abicheck now reads it and finds the layout break without
+  headers. The `UNCONFIRMED` result is checked on stripped DLLs.

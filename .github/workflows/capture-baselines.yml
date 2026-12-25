@@ -96,7 +96,7 @@ jobs:
 
       - name: Install abicheck (for the Bazel evidence-pack helper script)
         id: abicheck_pip
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@ad64261f34f34cbb27fca2a16e02e0c0f9451470"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@415e04eb19bcd6d3ab93392a32f3c9f21883b07b"
 
       - name: Build combined Bazel evidence pack (targets + compile units)
         id: bazel_pack
@@ -162,7 +162,7 @@ jobs:
       # same single directory root -- and scripts/check_recipe_parity.py
       # fails CI if the two ever diverge.
       - name: Collect source-aware ABI baseline
-        uses: abicheck/abicheck@ad64261f34f34cbb27fca2a16e02e0c0f9451470 # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           mode: dump
           new-library: bazel-bin/libmath.so
@@ -219,7 +219,7 @@ jobs:
       # this committed baseline for no reason connected to what this
       # fixture actually validates.
       - name: Collect strings_lib ABI baseline (headers depth)
-        uses: abicheck/abicheck@ad64261f34f34cbb27fca2a16e02e0c0f9451470 # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           mode: dump
           new-library: bazel-bin/strings_lib/libstrings.so
@@ -242,7 +242,7 @@ jobs:
       # pipeline, so it gets the same lightweight collection strings_lib
       # does rather than :math's own source-aware evidence pack.
       - name: Collect math_shared ABI baseline (headers depth)
-        uses: abicheck/abicheck@ad64261f34f34cbb27fca2a16e02e0c0f9451470 # abicheck/main @ 6b3fc3f8
+        uses: abicheck/abicheck@415e04eb19bcd6d3ab93392a32f3c9f21883b07b # abicheck/main
         with:
           mode: dump
           new-library: bazel-bin/libmath_shared.so
