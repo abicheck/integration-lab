@@ -279,7 +279,7 @@
                     "-std=c++17",
                     "-fPIC",
                     "-o",
-                    "CMakeFiles/strings.dir~/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o",
+                    "CMakeFiles/strings.dir/home/runner/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o",
                     "-c",
                     "~/work/integration-lab/integration-lab/strings_lib/src/strings.cc"
                   ],
@@ -289,7 +289,7 @@
                     "strings_EXPORTS": ""
                   },
                   "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
-                  "id": "cu://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc#cfg:4785869498e2",
+                  "id": "cu://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc#cfg:8f790ce0c885",
                   "include_paths": [
                     "~/work/integration-lab/integration-lab/strings_lib/include",
                     "~/work/integration-lab/integration-lab/internal/include",
@@ -303,14 +303,14 @@
                   "include_provenance_known": true,
                   "input_files": [],
                   "language": "CXX",
-                  "output": "CMakeFiles/strings.dir~/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o",
+                  "output": "CMakeFiles/strings.dir/home/runner/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o",
                   "raw_ref": "",
                   "source": "~/work/integration-lab/integration-lab/strings_lib/src/strings.cc",
                   "standard": "c++17",
                   "sysroot": null,
                   "system_include_paths": [],
                   "system_include_paths_explicit": [],
-                  "target_id": "",
+                  "target_id": "target://strings",
                   "target_triple": "",
                   "undefines": []
                 }
@@ -319,14 +319,14 @@
               "generated_files": [],
               "generators": [],
               "library_targets": [
-                "output://libstrings.so"
+                "target://strings"
               ],
               "link_units": [
                 {
                   "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
                   "id": "link://libcore.so",
                   "inputs": [
-                    "CMakeFiles/core.dir~/work/integration-lab/integration-lab/src/core.cc.o"
+                    "CMakeFiles/core.dir/home/runner/work/integration-lab/integration-lab/src/core.cc.o"
                   ],
                   "kind": "shared_library",
                   "linker_argv": [
@@ -340,7 +340,7 @@
                     "-Wl,-soname,libcore.so",
                     "-o",
                     "libcore.so",
-                    "CMakeFiles/core.dir~/work/integration-lab/integration-lab/src/core.cc.o"
+                    "CMakeFiles/core.dir/home/runner/work/integration-lab/integration-lab/src/core.cc.o"
                   ],
                   "output": "libcore.so",
                   "soname": "libcore.so",
@@ -351,7 +351,7 @@
                   "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
                   "id": "link://libmath.so",
                   "inputs": [
-                    "CMakeFiles/math.dir~/work/integration-lab/integration-lab/src/math.cc.o"
+                    "CMakeFiles/math.dir/home/runner/work/integration-lab/integration-lab/src/math.cc.o"
                   ],
                   "kind": "shared_library",
                   "linker_argv": [
@@ -366,7 +366,7 @@
                     "-Wl,-soname,libmath.so",
                     "-o",
                     "libmath.so",
-                    "CMakeFiles/math.dir~/work/integration-lab/integration-lab/src/math.cc.o",
+                    "CMakeFiles/math.dir/home/runner/work/integration-lab/integration-lab/src/math.cc.o",
                     "-Wl,-rpath,\\$ORIGIN",
                     "-Wl,--no-as-needed",
                     "libcore.so",
@@ -381,7 +381,7 @@
                   "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
                   "id": "link://libstrings.so",
                   "inputs": [
-                    "CMakeFiles/strings.dir~/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o"
+                    "CMakeFiles/strings.dir/home/runner/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o"
                   ],
                   "kind": "shared_library",
                   "linker_argv": [
@@ -396,7 +396,7 @@
                     "-Wl,-soname,libstrings.so",
                     "-o",
                     "libstrings.so",
-                    "CMakeFiles/strings.dir~/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o",
+                    "CMakeFiles/strings.dir/home/runner/work/integration-lab/integration-lab/strings_lib/src/strings.cc.o",
                     "-Wl,-rpath,\\$ORIGIN",
                     "-Wl,--no-as-needed",
                     "libcore.so",
@@ -404,7 +404,7 @@
                   ],
                   "output": "libstrings.so",
                   "soname": "libstrings.so",
-                  "target_id": "",
+                  "target_id": "target://strings",
                   "version_script": ""
                 },
                 {
@@ -461,7 +461,7 @@
                   "directory": "~/work/integration-lab/integration-lab/buildsystems/cmake/build",
                   "id": "link://consumer_app",
                   "inputs": [
-                    "CMakeFiles/consumer_app.dir~/work/integration-lab/integration-lab/consumer/app.cc.o"
+                    "CMakeFiles/consumer_app.dir/home/runner/work/integration-lab/integration-lab/consumer/app.cc.o"
                   ],
                   "kind": "executable",
                   "linker_argv": [
@@ -470,7 +470,7 @@
                     "-g",
                     "-DNDEBUG",
                     "-Wl,--dependency-file=CMakeFiles/consumer_app.dir/link.d",
-                    "CMakeFiles/consumer_app.dir~/work/integration-lab/integration-lab/consumer/app.cc.o",
+                    "CMakeFiles/consumer_app.dir/home/runner/work/integration-lab/integration-lab/consumer/app.cc.o",
                     "-o",
                     "consumer_app",
                     "-Wl,-rpath,\\$ORIGIN:\\$ORIGIN/../lib:\\$ORIGIN",
@@ -486,7 +486,25 @@
               "raw_artifacts": [],
               "schema_version": 1,
               "source_root": "",
-              "targets": [],
+              "targets": [
+                {
+                  "build_system": "cmake",
+                  "confidence": "reduced",
+                  "dependencies": [],
+                  "id": "target://strings",
+                  "kind": "shared_library",
+                  "name": "strings",
+                  "outputs": [
+                    "libstrings.so"
+                  ],
+                  "private_headers": [],
+                  "public_headers": [],
+                  "source_files": [
+                    "~/work/integration-lab/integration-lab/strings_lib/src/strings.cc"
+                  ],
+                  "visibility": "unknown"
+                }
+              ],
               "toolchains": []
             },
             "manifest": {
@@ -495,8 +513,8 @@
               "coverage": [
                 {
                   "compile_units": null,
-                  "confidence": "reduced",
-                  "detail": "generic, 1 compile units, 0 targets",
+                  "confidence": "high",
+                  "detail": "generic, 1 compile units, 1 targets",
                   "layer": "L3_build",
                   "link_units": null,
                   "requested_roots": [],
@@ -539,7 +557,7 @@
                   "version": ""
                 },
                 {
-                  "detail": "0 target(s), 6 link unit(s), 0 toolchain(s) from ninja -t compdb",
+                  "detail": "1 target(s), 6 link unit(s), 0 toolchain(s) from ninja -t compdb",
                   "inputs": [
                     "buildsystems/cmake/build"
                   ],
@@ -665,8 +683,8 @@
                 "allocator_interposer_symbol_to_owner": {},
                 "non_public_symbol_to_reason": {},
                 "public_header_to_target": {
-                  "/home/runner/work/integration-lab/integration-lab/strings_lib/include/abicheck_lab/strings.h": "",
-                  "abicheck-build-linux-x86_64-gcc14-cxx17-cmake-ninja/headers/strings_lib/include": ""
+                  "/home/runner/work/integration-lab/integration-lab/strings_lib/include/abicheck_lab/strings.h": "target://strings",
+                  "abicheck-build-linux-x86_64-gcc14-cxx17-cmake-ninja/headers/strings_lib/include": "target://strings"
                 },
                 "source_decl_to_binary_symbol": {
                   "_ZN12abicheck_lab19strings_api_versionEv": "_ZN12abicheck_lab19strings_api_versionEv",
@@ -946,7 +964,7 @@
                   "src": "_ZN12abicheck_lab12_GLOBAL__N_115c_string_lengthEPKc"
                 }
               ],
-              "target_id": "",
+              "target_id": "target://strings",
               "unmatched": {
                 "decls_without_symbol": [
                   "abicheck_lab::Joiner::Joiner",
@@ -964,6 +982,8 @@
                 },
                 "compile_units": 1,
                 "edge_kinds": {
+                  "BINARY_EXPORTS_SYMBOL": 3,
+                  "BUILD_OPTION_AFFECTS_SYMBOL": 6,
                   "COMPILE_UNIT_BUILDS_SOURCE": 1,
                   "COMPILE_UNIT_EMITS_OBJECT": 1,
                   "COMPILE_UNIT_INCLUDES_FILE": 2,
@@ -971,10 +991,13 @@
                   "DECL_CALLS_DECL": 1,
                   "DECL_HAS_TYPE": 2,
                   "DECL_REFERENCES_DECL": 1,
+                  "LINK_UNIT_EXPORTS_SYMBOL": 3,
                   "LINK_UNIT_HAS_INPUT": 6,
                   "SOURCE_DECLARES": 6,
                   "SOURCE_DECL_MAPS_TO_SYMBOL": 3,
                   "SOURCE_TYPE_MAPS_TO_DEBUG_TYPE": 1,
+                  "TARGET_HAS_LINK_UNIT": 1,
+                  "TARGET_HAS_SOURCE": 1,
                   "TYPE_HAS_FIELD_TYPE": 2
                 },
                 "include_edges": {
@@ -992,7 +1015,8 @@
                   "object_file": 6,
                   "record_type": 6,
                   "source": 1,
-                  "source_decl": 7
+                  "source_decl": 7,
+                  "target": 1
                 },
                 "pass_flags_recorded": true,
                 "reference_edges": {
@@ -1000,7 +1024,7 @@
                   "count": 1
                 },
                 "source_decls": 7,
-                "targets": 0,
+                "targets": 1,
                 "type_edges": {
                   "collected": true,
                   "count": 4
@@ -1008,6 +1032,114 @@
               },
               "degraded_passes": {},
               "edges": [
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZN12abicheck_lab19strings_api_versionEv",
+                  "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence+source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence+source_abi",
+                  "resolved": {},
+                  "src": "build_option://-fPIC"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZN12abicheck_lab6JoinerC1Ev",
+                  "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence+source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence+source_abi",
+                  "resolved": {},
+                  "src": "build_option://-fPIC"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_",
+                  "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence+source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence+source_abi",
+                  "resolved": {},
+                  "src": "build_option://-fPIC"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZN12abicheck_lab19strings_api_versionEv",
+                  "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence+source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence+source_abi",
+                  "resolved": {},
+                  "src": "build_option://-std=c++17"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZN12abicheck_lab6JoinerC1Ev",
+                  "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence+source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence+source_abi",
+                  "resolved": {},
+                  "src": "build_option://-std=c++17"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_",
+                  "edge": "BUILD_OPTION_AFFECTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence+source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence+source_abi",
+                  "resolved": {},
+                  "src": "build_option://-std=c++17"
+                },
                 {
                   "attrs": {},
                   "confidence": "high",
@@ -1024,7 +1156,7 @@
                   "occurrences": [],
                   "provenance": "build_evidence",
                   "resolved": {},
-                  "src": "cu://strings_lib/src/strings.cc#cfg:4785869498e2"
+                  "src": "cu://strings_lib/src/strings.cc#cfg:8f790ce0c885"
                 },
                 {
                   "attrs": {},
@@ -1042,7 +1174,7 @@
                   "occurrences": [],
                   "provenance": "build_evidence",
                   "resolved": {},
-                  "src": "cu://strings_lib/src/strings.cc#cfg:4785869498e2"
+                  "src": "cu://strings_lib/src/strings.cc#cfg:8f790ce0c885"
                 },
                 {
                   "attrs": {},
@@ -1060,7 +1192,7 @@
                   "occurrences": [],
                   "provenance": "include_graph",
                   "resolved": {},
-                  "src": "cu://strings_lib/src/strings.cc#cfg:4785869498e2"
+                  "src": "cu://strings_lib/src/strings.cc#cfg:8f790ce0c885"
                 },
                 {
                   "attrs": {},
@@ -1078,7 +1210,7 @@
                   "occurrences": [],
                   "provenance": "include_graph",
                   "resolved": {},
-                  "src": "cu://strings_lib/src/strings.cc#cfg:4785869498e2"
+                  "src": "cu://strings_lib/src/strings.cc#cfg:8f790ce0c885"
                 },
                 {
                   "attrs": {},
@@ -1096,7 +1228,7 @@
                   "occurrences": [],
                   "provenance": "build_evidence",
                   "resolved": {},
-                  "src": "cu://strings_lib/src/strings.cc#cfg:4785869498e2"
+                  "src": "cu://strings_lib/src/strings.cc#cfg:8f790ce0c885"
                 },
                 {
                   "attrs": {},
@@ -1114,7 +1246,7 @@
                   "occurrences": [],
                   "provenance": "build_evidence",
                   "resolved": {},
-                  "src": "cu://strings_lib/src/strings.cc#cfg:4785869498e2"
+                  "src": "cu://strings_lib/src/strings.cc#cfg:8f790ce0c885"
                 },
                 {
                   "attrs": {
@@ -1516,6 +1648,60 @@
                 },
                 {
                   "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZN12abicheck_lab19strings_api_versionEv",
+                  "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "source_abi",
+                  "resolved": {},
+                  "src": "link://libstrings.so"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZN12abicheck_lab6JoinerC1Ev",
+                  "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "source_abi",
+                  "resolved": {},
+                  "src": "link://libstrings.so"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_",
+                  "edge": "LINK_UNIT_EXPORTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "source_abi",
+                  "resolved": {},
+                  "src": "link://libstrings.so"
+                },
+                {
+                  "attrs": {},
                   "confidence": "high",
                   "conflicts": [],
                   "dst": "object://strings_lib/src/strings.cc.o",
@@ -1531,6 +1717,96 @@
                   "provenance": "build_evidence",
                   "resolved": {},
                   "src": "link://libstrings.so"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZN12abicheck_lab19strings_api_versionEv",
+                  "edge": "BINARY_EXPORTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "source_abi",
+                  "resolved": {},
+                  "src": "target://strings"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZN12abicheck_lab6JoinerC1Ev",
+                  "edge": "BINARY_EXPORTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "source_abi",
+                  "resolved": {},
+                  "src": "target://strings"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "binary_symbol://_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_",
+                  "edge": "BINARY_EXPORTS_SYMBOL",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "source_abi"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "source_abi",
+                  "resolved": {},
+                  "src": "target://strings"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "high",
+                  "conflicts": [],
+                  "dst": "link://libstrings.so",
+                  "edge": "TARGET_HAS_LINK_UNIT",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "high",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
+                  "resolved": {},
+                  "src": "target://strings"
+                },
+                {
+                  "attrs": {},
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "dst": "source://strings_lib/src/strings.cc",
+                  "edge": "TARGET_HAS_SOURCE",
+                  "facts": [
+                    {
+                      "attrs": {},
+                      "confidence": "reduced",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "occurrences": [],
+                  "provenance": "build_evidence",
+                  "resolved": {},
+                  "src": "target://strings"
                 },
                 {
                   "attrs": {
@@ -1622,7 +1898,7 @@
               "external_graph_refs": [],
               "extractor_passes": {
                 "build_options": true,
-                "build_targets": true,
+                "build_targets": false,
                 "call_graph": true,
                 "callback_graph": true,
                 "include_graph": true,
@@ -1648,24 +1924,37 @@
               "indexes": {
                 "by_binary_symbol": {
                   "binary_symbol://_ZN12abicheck_lab19strings_api_versionEv": [
-                    "decl://_ZN12abicheck_lab19strings_api_versionEv"
+                    "build_option://-fPIC",
+                    "build_option://-std=c++17",
+                    "decl://_ZN12abicheck_lab19strings_api_versionEv",
+                    "link://libstrings.so",
+                    "target://strings"
                   ],
                   "binary_symbol://_ZN12abicheck_lab6JoinerC1Ev": [
-                    "decl://_ZN12abicheck_lab6JoinerC1Ev"
+                    "build_option://-fPIC",
+                    "build_option://-std=c++17",
+                    "decl://_ZN12abicheck_lab6JoinerC1Ev",
+                    "link://libstrings.so",
+                    "target://strings"
                   ],
                   "binary_symbol://_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_": [
-                    "decl://_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_"
+                    "build_option://-fPIC",
+                    "build_option://-std=c++17",
+                    "decl://_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_",
+                    "link://libstrings.so",
+                    "target://strings"
                   ]
                 },
                 "by_file": {
                   "file:///home/runner/work/integration-lab/integration-lab/strings_lib/src/strings.cc": [
-                    "cu://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc#cfg:4785869498e2"
+                    "cu://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc#cfg:8f790ce0c885"
                   ],
                   "header:///home/runner/work/integration-lab/integration-lab/strings_lib/include/abicheck_lab/strings.h": [
-                    "cu://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc#cfg:4785869498e2"
+                    "cu://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc#cfg:8f790ce0c885"
                   ],
                   "source://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc": [
-                    "cu://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc#cfg:4785869498e2"
+                    "cu://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc#cfg:8f790ce0c885",
+                    "target://strings"
                   ]
                 },
                 "by_source_decl": {
@@ -1696,7 +1985,15 @@
                     "decl://_ZN12abicheck_lab12_GLOBAL__N_115c_string_lengthEPKc"
                   ]
                 },
-                "by_target": {}
+                "by_target": {
+                  "target://strings": [
+                    "binary_symbol://_ZN12abicheck_lab19strings_api_versionEv",
+                    "binary_symbol://_ZN12abicheck_lab6JoinerC1Ev",
+                    "binary_symbol://_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_",
+                    "link://libstrings.so",
+                    "source://~/work/integration-lab/integration-lab/strings_lib/src/strings.cc"
+                  ]
+                }
               },
               "narrowed_passes": {},
               "narrowed_scope": {},
@@ -1802,7 +2099,7 @@
                   "attrs": {
                     "language": "CXX",
                     "standard": "c++17",
-                    "target_id": ""
+                    "target_id": "target://strings"
                   },
                   "confidence": "high",
                   "conflicts": [],
@@ -1811,20 +2108,20 @@
                       "attrs": {
                         "language": "CXX",
                         "standard": "c++17",
-                        "target_id": ""
+                        "target_id": "target://strings"
                       },
                       "confidence": "high",
                       "producer": "build_evidence"
                     }
                   ],
-                  "id": "cu://strings_lib/src/strings.cc#cfg:4785869498e2",
+                  "id": "cu://strings_lib/src/strings.cc#cfg:8f790ce0c885",
                   "kind": "compile_unit",
                   "label": "strings_lib/src/strings.cc.o",
                   "provenance": "build_evidence",
                   "resolved": {
                     "language": "CXX",
                     "standard": "c++17",
-                    "target_id": ""
+                    "target_id": "target://strings"
                   }
                 },
                 {
@@ -2212,7 +2509,7 @@
                   "attrs": {
                     "kind": "shared_library",
                     "soname": "libstrings.so",
-                    "target_id": ""
+                    "target_id": "target://strings"
                   },
                   "confidence": "high",
                   "conflicts": [],
@@ -2221,7 +2518,7 @@
                       "attrs": {
                         "kind": "shared_library",
                         "soname": "libstrings.so",
-                        "target_id": ""
+                        "target_id": "target://strings"
                       },
                       "confidence": "high",
                       "producer": "build_evidence"
@@ -2234,7 +2531,7 @@
                   "resolved": {
                     "kind": "shared_library",
                     "soname": "libstrings.so",
-                    "target_id": ""
+                    "target_id": "target://strings"
                   }
                 },
                 {
@@ -2357,6 +2654,35 @@
                   "resolved": {}
                 },
                 {
+                  "attrs": {
+                    "build_system": "cmake",
+                    "kind": "shared_library",
+                    "visibility": "unknown"
+                  },
+                  "confidence": "reduced",
+                  "conflicts": [],
+                  "facts": [
+                    {
+                      "attrs": {
+                        "build_system": "cmake",
+                        "kind": "shared_library",
+                        "visibility": "unknown"
+                      },
+                      "confidence": "reduced",
+                      "producer": "build_evidence"
+                    }
+                  ],
+                  "id": "target://strings",
+                  "kind": "target",
+                  "label": "strings",
+                  "provenance": "build_evidence",
+                  "resolved": {
+                    "build_system": "cmake",
+                    "kind": "shared_library",
+                    "visibility": "unknown"
+                  }
+                },
+                {
                   "attrs": {},
                   "confidence": "reduced",
                   "conflicts": [],
@@ -2474,7 +2800,7 @@
           "build_source_pack": {
             "coverage_summary": {
               "L3_build": {
-                "confidence": "reduced",
+                "confidence": "high",
                 "status": "present"
               },
               "L4_source_abi": {
@@ -2681,7 +3007,7 @@
             "odr_conflicts_observed": true,
             "structs": {
               "abicheck_lab::Joiner": {
-                "alignment": 0,
+                "alignment": 1,
                 "byte_size": 1,
                 "decl_file": null,
                 "fields": [],
@@ -2733,6 +3059,11 @@
         "extensions": {
           "abicheck.cxx_friend_templates": {
             "abicheck_lab::Joiner": []
+          },
+          "abicheck.cxx_inline_reach": {
+            "reached": {},
+            "symbols": {},
+            "unresolved": []
           },
           "abicheck.noexcept_unobserved": [
             "_ZN12abicheck_lab6JoineraSEOS0_",

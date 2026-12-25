@@ -1313,7 +1313,7 @@
               "external_graph_refs": [],
               "extractor_passes": {
                 "build_options": true,
-                "build_targets": true,
+                "build_targets": false,
                 "call_graph": true,
                 "callback_graph": true,
                 "include_graph": true,
@@ -2089,7 +2089,7 @@
             "odr_conflicts_observed": true,
             "structs": {
               "abicheck_lab::Joiner": {
-                "alignment": 0,
+                "alignment": 1,
                 "byte_size": 1,
                 "decl_file": null,
                 "fields": [],
@@ -2141,6 +2141,11 @@
         "extensions": {
           "abicheck.cxx_friend_templates": {
             "abicheck_lab::Joiner": []
+          },
+          "abicheck.cxx_inline_reach": {
+            "reached": {},
+            "symbols": {},
+            "unresolved": []
           },
           "abicheck.noexcept_unobserved": [
             "_ZN12abicheck_lab6JoineraSEOS0_",
