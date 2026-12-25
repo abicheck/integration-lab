@@ -133,17 +133,30 @@ def _sh(argv: list[str], cwd: Path, ok: tuple[int, ...] = (0,)) -> None:
         raise ShowcaseError(f"{' '.join(argv)}: exit {result.returncode}\n{(result.stderr or result.stdout)[-800:]}")
 
 
-def _tree(work: Path, name: str, patch: str | None) -> Path:
-    """This checkout's libmath sources, optionally patched, built with Make."""
-    root = work / name
+def _sources(root: Path, patch: str | None) -> None:
+    """Copy this checkout's sources to root and optionally patch them.
+
+    On a demonstration branch the checkout already carries one of the patches,
+    so that patch is taken out first: every demonstration starts from the same
+    sources.
+    """
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=REPO, capture_output=True, text=True, check=True).stdout
     for source in filter(None, tracked.split("\0")):
         if not source.startswith(("abi/", "acceptance/", "docs/")) and (REPO / source).is_file():
             (root / source).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / source, root / source)
+    _sh(["git", "init", "-q"], root)  # else git apply would look for an outer repository
+    for carried in sorted((REPO / "demos/patches").glob("*.patch")):
+        undo = ["git", "apply", "--reverse", str(carried)]
+        if subprocess.run([*undo, "--check"], cwd=root, capture_output=True, check=False).returncode == 0:
+            _sh(undo, root)
     if patch:
-        _sh(["git", "init", "-q"], root)  # else git apply would look for an outer repository
         _sh(["git", "apply", str(REPO / patch)], root)
+
+
+def _tree(work: Path, name: str, patch: str | None) -> Path:
+    root = work / name
+    _sources(root, patch)
     _sh(["make", "-s", "-C", "buildsystems/make", "build/libmath.so"], root)
     return root
 

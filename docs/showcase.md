@@ -35,8 +35,9 @@ To add a story, add an acceptance case first, then name it in `stories.yaml`.
 1. **Publish the page.** Set *Settings → Pages → Source* to "GitHub Actions",
    add the repository variable `SHOWCASE_PAGES` with the value `true`, then run
    `showcase.yml` on `main`.
-2. **Refresh the demonstration pull requests.** They date from August 2026 and
-   are more than 260 commits behind. This force-pushes five `test/*` branches:
+2. **Refresh the demonstration pull requests** when the `demo_branch_drift` job
+   reports drift. Last done on 24 December 2026. This force-pushes five
+   `test/*` branches:
 
    ```bash
    python3 scripts/gen_demo_prs.py --write

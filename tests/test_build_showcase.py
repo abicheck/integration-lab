@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 
 import pytest
 
@@ -86,3 +88,37 @@ def test_diff_of_equal_sources_is_refused(tmp_path):
     (tmp_path / "a.h").write_text("int f();\n")
     with pytest.raises(showcase.ShowcaseError, match="do not differ"):
         showcase.source_diff(tmp_path / "a.h", tmp_path / "a.h")
+
+
+PATCHES = sorted((showcase.REPO / "demos/patches").glob("*.patch"))
+
+
+def _checkout(path, patch):
+    """A repository like this one, as it is on a demonstration branch."""
+    for name in ("include", "src", "demos"):
+        shutil.copytree(showcase.REPO / name, path / name)
+    subprocess.run(["git", "init", "-q"], cwd=path, check=True)
+    # The test itself may run on a demonstration branch.
+    for carried in PATCHES:
+        subprocess.run(["git", "apply", "--reverse", str(carried)], cwd=path, capture_output=True, check=False)
+    if patch:
+        subprocess.run(["git", "apply", str(patch)], cwd=path, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=path, check=True)
+    return path
+
+
+def _texts(root):
+    return {str(p.relative_to(root)): p.read_text() for d in ("include", "src") for p in (root / d).rglob("*.*")}
+
+
+@pytest.mark.parametrize("carried", PATCHES, ids=lambda p: p.stem)
+def test_demonstrations_start_from_the_same_sources_on_a_demonstration_branch(tmp_path, monkeypatch, carried):
+    clean = _texts(_checkout(tmp_path / "clean", None))
+    branch = _checkout(tmp_path / "branch", carried)
+    assert _texts(branch) != clean
+    monkeypatch.setattr(showcase, "REPO", branch)
+    showcase._sources(tmp_path / "base", None)
+    assert _texts(tmp_path / "base") == clean
+    for patch in PATCHES:
+        showcase._sources(tmp_path / patch.stem, f"demos/patches/{patch.name}")
+        assert _texts(tmp_path / patch.stem) != clean

@@ -328,12 +328,11 @@ cases:
 
   - id: annotations-point-at-real-files
     title: An annotation names a source file or no file, never an evidence layer
-    requires: [g++-14, castxml, git]
+    requires: [g++-14, castxml]
     steps:
-      - run: [bash, -ec, 'for v in old new; do mkdir $v; cp -r "$0/include" "$0/src" $v; done; cd new; git init -q; git apply "$0/demos/patches/binary-abi-break.patch"', "{repo}"]
-      - run: [g++-14, -g, -shared, -fPIC, -Iold/include, old/src/math.cc, -o, libold.so]
-      - run: [g++-14, -g, -shared, -fPIC, -Inew/include, new/src/math.cc, -o, libnew.so]
-      - run: [abicheck, compare, libold.so, libnew.so, -H, old=old/include, -H, new=new/include, -o, json=r.json]
+      - run: [g++-14, -g, -shared, -fPIC, "-I{fx}/graph_v1/include", "{fx}/graph_v1/calc.cc", -o, libold.so]
+      - run: [g++-14, -g, -shared, -fPIC, "-I{fx}/graph_v2/include", "{fx}/graph_v2/calc.cc", -o, libnew.so]
+      - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/graph_v1/include", -H, "new={fx}/graph_v2/include", -o, json=r.json]
         exit: 4
         files:
           "{work}/r.json":
