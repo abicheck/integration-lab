@@ -1655,6 +1655,13 @@ One defect was found here and is open. It is older than this range.
 |---|---|
 | A header loses `extern "C"` and the library still exports the C name. No new build links, and with the CastXML frontend the report says `NO_CHANGE`. CastXML gives no linkage and abicheck infers it from the export. The Clang frontend answers `BREAKING` | `kinds/kinds-lost-extern-c-in-the-header-only` |
 
+The releases of `acceptance/fixtures/actions` had headers named `v1.h` to
+`v4.h`. A removed public header is now an API break, so every pair of them read
+as one. They are `v1/widget.h` to `v4/widget.h` now, as a real library has them.
+The "compatible with risk" of two source-depth steps in `action-surface.yml` had
+the same cause, functions that seemed to move to another header, and is gone.
+Whoever keeps releases under versioned file names will see the same finding.
+
 Two smaller observations, without a case: the impact table counts that variable
 under the word "functions", and a nested class whose access narrows is reported
 twice, as `type_access_changed` and as `field_access_changed`.

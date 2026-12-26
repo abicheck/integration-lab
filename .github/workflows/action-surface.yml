@@ -45,8 +45,8 @@ jobs:
           verbose: 'true'
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
           fail-on-breaking: 'false'
@@ -59,8 +59,8 @@ jobs:
           pr-comment: 'false'
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Added function, with annotations
@@ -73,8 +73,8 @@ jobs:
           annotate-additions: 'true'
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v3/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v3.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Per-side include directories, compiler and sysroot
@@ -85,8 +85,8 @@ jobs:
           pr-comment: 'false'
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v3/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v3.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v3/widget.h
           old-include: ${{ env.F }}/deps
           new-include: ${{ env.F }}/deps
           lang: c
@@ -99,7 +99,7 @@ jobs:
           dependency-source: none
           pr-comment: 'false'
           old-library: ${{ env.B }}/v1/libwidget.so
-          old-header: ${{ env.F }}/v1.h
+          old-header: ${{ env.F }}/v1/widget.h
           old-include: ${{ env.F }}/deps
           library-spec: ${{ env.F }}/library-spec.json
           library-spec-target: widget
@@ -112,8 +112,8 @@ jobs:
           pr-comment: 'false'
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v3/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v3.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
           build-config: ${{ env.F }}/config.yml
@@ -132,8 +132,8 @@ jobs:
           suppress: ${{ env.F }}/suppress.yaml
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: An acknowledged break is still a break
@@ -147,8 +147,8 @@ jobs:
           output-file: acknowledged.json
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
           fail-on-breaking: 'false'
@@ -172,8 +172,8 @@ jobs:
           policy: sdk_vendor
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
           fail-on-breaking: 'false'
@@ -187,8 +187,8 @@ jobs:
           severity-preset: strict
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v3/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v3.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Stripped directories with separate debug packages
@@ -201,8 +201,8 @@ jobs:
           new-library: ${{ env.B }}/stripped-v3
           old-debug-info: ${{ env.B }}/debug-v1.tar.gz
           new-debug-info: ${{ env.B }}/debug-v3.tar.gz
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v3.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: One build, no baseline
@@ -212,7 +212,7 @@ jobs:
           dependency-source: none
           pr-comment: 'false'
           new-library: ${{ env.B }}/v3/libwidget.so
-          header: ${{ env.F }}/v3.h
+          header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Dry run
@@ -224,8 +224,8 @@ jobs:
           dry-run: 'true'
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Check every output
@@ -270,8 +270,8 @@ jobs:
           output-file: app.json
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
           fail-on-breaking: 'false'
@@ -286,8 +286,8 @@ jobs:
           output-file: manifest.json
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
           fail-on-breaking: 'false'
@@ -303,8 +303,8 @@ jobs:
           output-file: plugin.json
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v2/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v2.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
           lang: c
           fail-on-breaking: 'false'
@@ -334,7 +334,7 @@ jobs:
           pr-comment: 'false'
           mode: dump
           new-library: ${{ env.B }}/v1/libwidget.so
-          header: ${{ env.F }}/v1.h
+          header: ${{ env.F }}/v1/widget.h
           include: ${{ env.F }}/deps
           lang: c
           sources: ${{ env.F }}
@@ -353,7 +353,7 @@ jobs:
           depth: build
           require-complete: 'true'
           new-library: ${{ env.B }}/v3/libwidget.so
-          new-header: ${{ env.F }}/v3.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Source evidence focused on a changed path
@@ -366,10 +366,10 @@ jobs:
           build-info: ${{ env.B }}/v3/compile_commands.json
           sources: ${{ env.F }}
           depth: source
-          changed-path: ${{ env.F }}/v3.h
+          changed-path: ${{ env.F }}/v3/widget.h
           budget: 10m
           new-library: ${{ env.B }}/v3/libwidget.so
-          new-header: ${{ env.F }}/v3.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Source evidence focused on a git range
@@ -386,7 +386,7 @@ jobs:
           # v3.c. HEAD~1 selects nothing unless the pull request changes it.
           since: eb53072b68a4fd3000d58566f64d1ffc8f8f869c
           new-library: ${{ env.B }}/v3/libwidget.so
-          new-header: ${{ env.F }}/v3.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: A macro value at source depth, gated as an API break
@@ -402,7 +402,7 @@ jobs:
           old-library: v1.abicheck.json.zst
           build-info: ${{ env.B }}/v4/compile_commands.json
           new-library: ${{ env.B }}/v4/libwidget.so
-          new-header: ${{ env.F }}/v4.h
+          new-header: ${{ env.F }}/v4/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Check every output
@@ -412,8 +412,8 @@ jobs:
             macro.verdict "${{ steps.macro.outputs.verdict }}" "API_BREAK" \
             snapshot.exit-code "${{ steps.snapshot.outputs.exit-code }}" "0" \
             build.exit-code "${{ steps.build.outputs.exit-code }}" "0" \
-            changed.verdict "${{ steps.changed.outputs.verdict }}" "COMPATIBLE_WITH_RISK" \
-            since.verdict "${{ steps.since.outputs.verdict }}" "COMPATIBLE_WITH_RISK"
+            changed.verdict "${{ steps.changed.outputs.verdict }}" "COMPATIBLE" \
+            since.verdict "${{ steps.since.outputs.verdict }}" "COMPATIBLE"
 
   dependencies:
     runs-on: ubuntu-24.04
@@ -443,8 +443,8 @@ jobs:
           ld-library-path: ${{ env.B }}/v1
           old-library: ${{ env.B }}/v1/libwidget.so
           new-library: ${{ env.B }}/v3/libwidget.so
-          old-header: ${{ env.F }}/v1.h
-          new-header: ${{ env.F }}/v3.h
+          old-header: ${{ env.F }}/v1/widget.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
       - name: Dependency tree of an application
@@ -513,7 +513,7 @@ jobs:
         id: baseline
         uses: abicheck/abicheck/actions/baseline@e0f25bb151405a39addf14f04da00c4f755e4288 # abicheck/main
         with:
-          libraries: '[{"name": "widget", "artifact": "${{ env.B }}/v1/libwidget.so", "header": "${{ env.F }}/v1.h", "include": "${{ env.F }}/deps"}]'
+          libraries: '[{"name": "widget", "artifact": "${{ env.B }}/v1/libwidget.so", "header": "${{ env.F }}/v1/widget.h", "include": "${{ env.F }}/deps"}]'
           output-dir: baseline-set
           project-ref: v1
           profile: linux-gcc
@@ -561,7 +561,7 @@ jobs:
           gate-mode: deferred
           dependency-source: system   # the CastXML the baseline was captured with
           new-library: ${{ env.B }}/v3/libwidget.so
-          new-header: ${{ env.F }}/v3.h
+          new-header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
       - name: Check a breaking candidate, gate deferred
         id: bad
@@ -576,7 +576,7 @@ jobs:
           gate-mode: deferred
           dependency-source: system   # the CastXML the baseline was captured with
           new-library: ${{ env.B }}/v2/libwidget.so
-          new-header: ${{ env.F }}/v2.h
+          new-header: ${{ env.F }}/v2/widget.h
           include: ${{ env.F }}/deps
       - name: Aggregate both checks and one that never reported
         id: aggregate
@@ -799,7 +799,7 @@ jobs:
         with:
           mode: dump
           new-library: ${{ env.F }}/wrapped/v3/libwidget.so
-          header: ${{ env.F }}/v3.h
+          header: ${{ env.F }}/v3/widget.h
           include: ${{ env.F }}/deps
           lang: c
           build-info: ${{ steps.verify.outputs.pack-path }}
