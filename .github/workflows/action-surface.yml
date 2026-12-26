@@ -591,7 +591,7 @@ jobs:
         run: |
           python3 ci/expect.py \
             baseline.library-count "${{ steps.baseline.outputs.library-count }}" "1" \
-            stage.asset-name "${{ steps.stage.outputs.asset-name }}" "widget-linux-gcc-g6.tar.zst" \
+            stage.asset-name "${{ steps.stage.outputs.asset-name }}" "widget-linux-gcc-g7.tar.zst" \
             resolve.outcome "${{ steps.resolve.outputs.outcome }}" "resolved" \
             stale.step "${{ steps.stale.outcome }}" "failure" \
             stale.outcome "${{ steps.stale.outputs.outcome }}" "stale_generation" \

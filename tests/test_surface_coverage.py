@@ -85,6 +85,8 @@ def test_a_count_shows_its_kind_only_when_it_cannot_be_zero(want, counted):
     ({"files": {"r": {"findings": [{"kind": {"in": ["func_removed", "func_added"]}}]}}}, set()),
     ({"files": {"r": {"findings": [{"kind": {"in": ["func_removed", "other"]}}]}}}, set()),
     ({"files": {"r": {"findings": [{"kind": {"in": ["func_removed"]}}]}}}, {"func_removed"}),
+    ({"files": {"r": {"findings": [{"kind": "func_added", "symbol": {"matches": "^func_remov.d$"}}]}}}, {"func_added"}),
+    ({"files": {"r": {"json": {"changes.0.symbol": "func_removed"}}}}, set()),
     ({"files": {"r": {"json": {"text": {"matches": "func_removed.*_Z1fv.*func_added"}}}}}, {"func_removed", "func_added"}),
     ({"files": {"r": {"json": {"text": {"matches": "_Z1fv (func_removed|func_added)"}}}}}, set()),
     ({"files": {"r": {"json": {"kinds": {"contains": "func_added"}}}}}, {"func_added"}),

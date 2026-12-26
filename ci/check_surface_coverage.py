@@ -166,6 +166,8 @@ def _named_kinds(value: Any, kinds: set[str]) -> set[str]:
         return _named_kinds(arg, kinds) if op == "contains" else set()
     out = set()
     for key, item in value.items():
+        if str(key).rpartition(".")[2] == "symbol":
+            continue  # a library may well export a function named func_removed
         # `change_counts.func_removed: 1` names a kind; the same with 0 says it is absent.
         if not _holds_without_a_finding(item):
             out |= _named_kinds(str(key), kinds)

@@ -308,6 +308,25 @@ def test_every_git_fetch_of_abicheck_resolves_to_a_reviewed_pin(pin: dict) -> No
     assert checked >= 1, "no git-fetch pin was actually checked"
 
 
+#: How a workflow spells the generation: an input, an option, a cache key or a
+#: file name. One input is wrong on purpose and says so: `# never the ...`.
+GENERATION_RE = re.compile(
+    r"generation:\s*'(\d+)'(?!\s*# never )|--expected-generation\s+(\d+)|-g(\d+)(?=[-.])"
+)
+
+
+def test_every_workflow_spells_the_pinned_generation(pin: dict) -> None:
+    """An expected file name kept the old one after a bump and only CI saw it."""
+    found = {
+        (workflow.name, next(filter(None, match.groups())))
+        for workflow in _workflows()
+        for match in GENERATION_RE.finditer(workflow.read_text(encoding="utf-8"))
+    }
+    names = {name for name, _ in found}
+    assert {"action-surface.yml", "project-shadow.yml", "project-baseline.yml"} <= names
+    assert {pair for pair in found if pair[1] != str(pin["generation"])} == set()
+
+
 # --- the actions/checkout form ------------------------------------------
 
 
