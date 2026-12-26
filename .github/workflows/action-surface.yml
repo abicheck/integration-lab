@@ -612,7 +612,8 @@ jobs:
           name: action-surface-candidate
           path: |
             acceptance/fixtures/actions/build/v3/libwidget.so
-            acceptance/fixtures/actions/build/sdk-v3/include/
+            acceptance/fixtures/actions/v3/widget.h
+            acceptance/fixtures/actions/deps/
           if-no-files-found: error
 
   # The same check as a reusable workflow, for a repository with one library.
@@ -625,8 +626,11 @@ jobs:
       baseline-channel: release-contract
       baseline-artifact-name: action-surface-baseline-set
       candidate-artifact-name: action-surface-candidate
-      new-library: candidate/v3/libwidget.so
-      new-header: candidate/sdk-v3/include/widget.h
+      new-library: candidate/build/v3/libwidget.so
+      new-header: candidate/v3/widget.h
+      # The baseline was captured with this directory, and without it here the
+      # two sides are not comparable.
+      include: candidate/deps
       dependency-source: system
       depth: headers
 
