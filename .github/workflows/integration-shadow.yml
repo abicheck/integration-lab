@@ -1,7 +1,7 @@
 name: Multi-build-system integration shadow
 
 # The multi-build-system integration lab workflow (see docs/integration-profiles.md).
-# Proves the SAME # source (include/, src/, strings_lib/, consumer/) builds cleanly under
+# Proves the SAME source (include/, src/, strings_lib/, consumer/) builds cleanly under
 # three independent build systems -- Bazel (the existing, unchanged,
 # required gate), CMake+Ninja, and a handwritten Makefile -- stages each
 # into the canonical abicheck-build-<profile-id>/ output shape
