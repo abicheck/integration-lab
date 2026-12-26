@@ -14,7 +14,8 @@ Come here to:
 ## See it in action
 
 These pull requests stay open on purpose. Each makes one kind of change to the
-library. Open one and read the comment ABICheck left.
+library. Open one and find the comment titled "abicheck — …". Comments titled
+"ABICheck source scan" are from an older version of the lab.
 
 | Pull request | What changed | ABICheck says |
 |---|---|---|
