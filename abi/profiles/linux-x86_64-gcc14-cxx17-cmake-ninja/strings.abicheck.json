@@ -56,6 +56,7 @@
           "abicheck.binary_sha256": "a3e84884a1478e881b62672f1b05277a509d5353aee2dfda8652c022c6d56148",
           "abicheck.elf_object_alias_groups": [],
           "abicheck.elf_rtti_access": {},
+          "abicheck.elf_rtti_base_offsets": {},
           "abicheck.elf_sycl_images": [],
           "abicheck.elf_tls_alias_groups": [],
           "abicheck.elf_versioned_object_alias_groups": [],
@@ -2832,8 +2833,14 @@
           "abicheck.cxx_concept_header_scan": false,
           "abicheck.cxx_deduction_guides": {},
           "abicheck.cxx_source_names": {
+            "aggregate abicheck_lab::Joiner": "{\"constructors\": true}",
+            "evaluation-modelled": "",
+            "own-constructors abicheck_lab::Joiner": "provided",
+            "scope-names-modelled": "",
+            "scopes-modelled": "alloc_align,alloc_size,assume_aligned,const,format,format_arg,malloc,nodiscard-type,noreturn,pure,returns_twice,sentinel,typedef-attributes,warn_unused_result",
             "special-members abicheck_lab::Joiner": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"declared\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
-            "templates-modelled": ""
+            "template-specializations-modelled": "",
+            "templates-modelled": "heads"
           },
           "abicheck.cxx_template_defaults": {},
           "abicheck.enum_using_bindings": {
@@ -2865,9 +2872,29 @@
             6
           ],
           "abicheck.public_macro_constants": {
+            "@deps:_Float128": "_Float128 __GNUC__ __LDBL_MANT_DIG__ __castxml__ __cplusplus",
+            "@deps:_GLIBCXX_CLANG": "__GNUC__ __castxml__ __cplusplus",
+            "@env:_Float128": "c3519a054c0c708e",
+            "@env:__GNUC__": "b157a0394d18016b",
+            "@env:__LDBL_MANT_DIG__": "31409be6db051e40",
+            "@env:__castxml__": "fd23ad3fcf1819ef",
+            "@env:__cplusplus": "e4d0f5cd995a056e",
             "@environment": "5e6c56128ec3798f07a0f487a911fb423fb449789867a2506e6766e0dc1f510a",
+            "@file abicheck_lab/strings.h": "",
+            "@format": "2",
             "@header": "strings.h",
+            "@names": "all",
             "@producer": "castxml"
+          },
+          "abicheck.resolved_slot_types": {
+            "param0\t_ZN12abicheck_lab6JoineraSEOS0_": "abicheck_lab::Joiner&&",
+            "param0\t_ZN12abicheck_lab6JoineraSERKS0_": "abicheck_lab::Joiner const&",
+            "param0\t_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_": "char const*",
+            "param1\t_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_": "char const*",
+            "return\t_ZN12abicheck_lab19strings_api_versionEv": "int",
+            "return\t_ZN12abicheck_lab6JoineraSEOS0_": "abicheck_lab::Joiner&",
+            "return\t_ZN12abicheck_lab6JoineraSERKS0_": "abicheck_lab::Joiner&",
+            "return\t_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_": "int"
           }
         },
         "payload": {
@@ -2947,6 +2974,7 @@
                 "is_virtual": false,
                 "name": "abicheck_lab::strings_api_version",
                 "params": [],
+                "resolved_return_type": "int",
                 "return_pointer_depth": 0,
                 "return_type": "int",
                 "return_type_abi_fact": {
@@ -2966,6 +2994,7 @@
                 "is_virtual": false,
                 "name": "abicheck_lab::Joiner::Joiner",
                 "params": [],
+                "resolved_return_type": "void",
                 "return_pointer_depth": 0,
                 "return_type": "void",
                 "return_type_abi_fact": null
@@ -2978,16 +3007,19 @@
                   {
                     "name": "a",
                     "pointer_depth": 1,
+                    "resolved_type": "char const*",
                     "type_abi_fact": null,
                     "type_name": "const char *"
                   },
                   {
                     "name": "b",
                     "pointer_depth": 1,
+                    "resolved_type": "char const*",
                     "type_abi_fact": null,
                     "type_name": "const char *"
                   }
                 ],
+                "resolved_return_type": "int",
                 "return_pointer_depth": 0,
                 "return_type": "int",
                 "return_type_abi_fact": {
