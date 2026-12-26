@@ -635,7 +635,7 @@
                   "compiler_version": "18.1.3",
                   "name": "abicheck-clang-canonical",
                   "producer": "abicheck-cc-clang-extractor",
-                  "producer_version": "0.33",
+                  "producer_version": "0.34",
                   "version": 1
                 },
                 "fact_set_inconsistent": false,
@@ -2470,6 +2470,7 @@
           "abicheck.cxx_concept_header_scan": false,
           "abicheck.cxx_deduction_guides": {},
           "abicheck.cxx_source_names": {
+            "canonical-type constructors abicheck_lab::Calculator": "[[[], \"public\", [\"constexpr\", \"explicitlyDefaulted\"]]]",
             "client-body _ZN12abicheck_lab10CalculatorC1Ev": "",
             "evaluation-modelled": "",
             "own-constructors abicheck_lab::Calculator": "",
@@ -2582,6 +2583,7 @@
             "selected": "/home/runner/work/_temp/abicheck-castxml/v2026.01.30/castxml-ubuntu-24.04-x86_64/bin/castxml",
             "sha256": "f7bf35f93e9050194a9fe53b39d9e61b7842055664dee8edd7b47c2ef6af5935",
             "size": "195420816",
+            "sysv_plain_char_encoding": "signed",
             "target_endianness": "little",
             "target_pointer_width": "64",
             "target_triple": "x86_64-unknown-linux-gnu",
@@ -4808,6 +4810,7 @@
               "selected": "/home/runner/work/_temp/abicheck-castxml/v2026.01.30/castxml-ubuntu-24.04-x86_64/bin/castxml",
               "sha256": "f7bf35f93e9050194a9fe53b39d9e61b7842055664dee8edd7b47c2ef6af5935",
               "size": "195420816",
+              "sysv_plain_char_encoding": "signed",
               "target_endianness": "little",
               "target_pointer_width": "64",
               "target_triple": "x86_64-unknown-linux-gnu",
