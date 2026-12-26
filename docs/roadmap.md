@@ -136,8 +136,8 @@ path on it uses `mode: compare` / `abicheck compare -o json=...`; see
 
 ## Declared follow-ups
 
-These are named from the README rather than left as prose, so what is not
-yet done is as legible as what is.
+These are named from [known-gaps.md](known-gaps.md) rather than left as
+prose, so what is not yet done is as legible as what is.
 
 **Item 10 — compare the actual wheel: done, except post-repair.**
 `depth-scenarios.yml`'s `python-wheel` job now builds both wheels and runs

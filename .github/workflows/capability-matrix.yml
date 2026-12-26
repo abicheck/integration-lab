@@ -37,7 +37,7 @@ on:
       # the same way as check_*.py/gen_*.py above so a future receipt
       # helper doesn't repeat the same "landed unexercised" gap.
       - 'tests/**'
-      - 'README.md'
+      - 'docs/known-gaps.md'
       - '.github/workflows/*.yml'
       # scripts/check_recipe_parity.py discovers both extensions (Codex
       # review, fresh evidence: a *.yaml-only workflow change would
@@ -47,7 +47,7 @@ on:
       # first). These are DATA inputs the checks above read -- not scripts,
       # so no scripts/ glob covers them -- and a PR touching only one of
       # them skipped the very check meant to police it: the pin-consistency
-      # suite for ci/abicheck-version.yaml, and the generated README gap
+      # suite for ci/abicheck-version.yaml, and the generated gap
       # block for scenarios/manifest.yaml. tests/test_capability_matrix_
       # paths.py now derives this list from what the scripts and tests
       # actually open, so a fourth recurrence fails locally instead of
@@ -91,7 +91,7 @@ jobs:
       - name: Check capabilities.yaml against the real workflow jobs
         run: python3 scripts/check_capability_matrix.py
 
-      - name: Check README.md's gap list against capabilities.yaml
+      - name: Check docs/known-gaps.md against capabilities.yaml
         run: python3 scripts/gen_capability_gaps.py --check
 
       - name: Check toolchain_matrix's compiler legs against capabilities.yaml

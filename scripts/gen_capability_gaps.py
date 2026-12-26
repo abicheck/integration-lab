@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Render capabilities.yaml's `gap`/`planned` entries into README.md's
-"Known limitations / follow-ups" section, and check that README.md's
-generated block still matches what capabilities.yaml actually says.
+"""Render capabilities.yaml's `gap`/`planned` entries into
+docs/known-gaps.md, and check that its generated block still matches what
+capabilities.yaml actually says.
 
 Why this exists: phase 1 (capabilities.yaml + check_capability_matrix.py,
 see that script's own docstring) made the *coverage* claims machine-checked
-against real workflow jobs, but README.md's "Known limitations" prose still
+against real workflow jobs, but docs/known-gaps.md's "Known limitations" prose still
 hand-typed its own copy of which axes aren't covered (`cc_shared_library`,
 `MODULE.bazel.lock`) -- nothing stopped that copy drifting from
 capabilities.yaml's own `status: gap` entries the way the pre-phase-1 prose
 drifted from the real workflow jobs. This script closes that gap the same
 way: capabilities.yaml is the one source of truth, this script renders it,
-and `--check` fails CI if README.md's block disagrees with a fresh render.
+and `--check` fails CI if docs/known-gaps.md's block disagrees with a fresh render.
 
 Usage:
-    gen_capability_gaps.py --check   # exit 1 + diff if README.md is stale
+    gen_capability_gaps.py --check   # exit 1 + diff if docs/known-gaps.md is stale
     gen_capability_gaps.py --write   # regenerate the block in place
 
 Deliberately renders ONLY the gap/planned list, not the whole "Known
@@ -55,13 +55,13 @@ import check_capability_matrix
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MATRIX_PATH = REPO_ROOT / "capabilities.yaml"
-README_PATH = REPO_ROOT / "README.md"
+GAPS_PATH = REPO_ROOT / "docs" / "known-gaps.md"
 # scenarios/manifest.yaml's own `expected_gaps` are the second half of this
-# repository's declared limitations, and the README block used to render
+# repository's declared limitations, and the generated block used to render
 # only the first: it said "no gap/planned entries are currently declared"
 # while the manifest declared four expected gaps, which is exactly the kind
 # of drift this script exists to prevent. Both sources are rendered now, so
-# the README cannot claim a completeness neither source supports.
+# the page cannot claim a completeness neither source supports.
 MANIFEST_PATH = REPO_ROOT / "scenarios" / "manifest.yaml"
 
 MARKER_START = "<!-- capability-matrix:gaps:start -->"
@@ -100,7 +100,7 @@ def _load_expected_gaps(path: Path = MANIFEST_PATH) -> list[dict[str, Any]]:
     """scenarios/manifest.yaml's machine-readable expected gaps.
 
     A missing manifest is an error, not an empty list: silently rendering
-    nothing is how the README came to disagree with the manifest in the
+    nothing is how the page came to disagree with the manifest in the
     first place.
     """
     if not path.is_file():
@@ -177,61 +177,61 @@ def render_block(
     return "\n".join(lines) + "\n"
 
 
-def _splice(readme_text: str, new_block: str) -> str:
+def _splice(page_text: str, new_block: str) -> str:
     # Exactly one marker pair, not just "at least one" -- a stray or
     # duplicated marker (e.g. from a bad merge) would otherwise let --write
     # silently splice into the wrong range or leave a second, unmanaged
     # generated block behind (CodeRabbit review, PR #16).
-    if readme_text.count(MARKER_START) != 1 or readme_text.count(MARKER_END) != 1:
+    if page_text.count(MARKER_START) != 1 or page_text.count(MARKER_END) != 1:
         raise SystemExit(
-            f"{README_PATH}: expected exactly one {MARKER_START!r}/"
+            f"{GAPS_PATH}: expected exactly one {MARKER_START!r}/"
             f"{MARKER_END!r} marker pair, found "
-            f"{readme_text.count(MARKER_START)} start(s) and "
-            f"{readme_text.count(MARKER_END)} end(s)"
+            f"{page_text.count(MARKER_START)} start(s) and "
+            f"{page_text.count(MARKER_END)} end(s)"
         )
-    start = readme_text.find(MARKER_START)
-    end = readme_text.find(MARKER_END, start + len(MARKER_START))
+    start = page_text.find(MARKER_START)
+    end = page_text.find(MARKER_END, start + len(MARKER_START))
     if start == -1 or end == -1:
         raise SystemExit(
-            f"{README_PATH}: missing {MARKER_START!r}/{MARKER_END!r} markers -- "
+            f"{GAPS_PATH}: missing {MARKER_START!r}/{MARKER_END!r} markers -- "
             "add an empty marker pair where the generated gap list belongs"
         )
     if end < start:
-        raise SystemExit(f"{README_PATH}: {MARKER_END!r} appears before {MARKER_START!r}")
+        raise SystemExit(f"{GAPS_PATH}: {MARKER_END!r} appears before {MARKER_START!r}")
     end += len(MARKER_END)
-    return readme_text[:start] + new_block.rstrip("\n") + readme_text[end:]
+    return page_text[:start] + new_block.rstrip("\n") + page_text[end:]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument(
-        "--check", action="store_true", help="fail if README.md's block is stale"
+        "--check", action="store_true", help="fail if docs/known-gaps.md's block is stale"
     )
     group.add_argument(
-        "--write", action="store_true", help="regenerate the block in README.md"
+        "--write", action="store_true", help="regenerate the block in docs/known-gaps.md"
     )
     args = parser.parse_args()
 
     matrix = _load_matrix(MATRIX_PATH)
     new_block = render_block(matrix)
-    readme_text = README_PATH.read_text()
-    updated_text = _splice(readme_text, new_block)
+    page_text = GAPS_PATH.read_text()
+    updated_text = _splice(page_text, new_block)
 
     if args.write:
-        README_PATH.write_text(updated_text)
-        print(f"gen_capability_gaps: wrote {README_PATH}")
+        GAPS_PATH.write_text(updated_text)
+        print(f"gen_capability_gaps: wrote {GAPS_PATH}")
         return 0
 
-    if updated_text != readme_text:
+    if updated_text != page_text:
         diff = difflib.unified_diff(
-            readme_text.splitlines(keepends=True),
+            page_text.splitlines(keepends=True),
             updated_text.splitlines(keepends=True),
-            fromfile=str(README_PATH),
-            tofile=f"{README_PATH} (generated)",
+            fromfile=str(GAPS_PATH),
+            tofile=f"{GAPS_PATH} (generated)",
         )
         print(
-            "gen_capability_gaps: README.md's generated gap list is stale "
+            "gen_capability_gaps: docs/known-gaps.md's generated gap list is stale "
             "relative to capabilities.yaml/scenarios/manifest.yaml -- run "
             "`python3 scripts/gen_capability_gaps.py --write` and commit the result\n",
             file=sys.stderr,
@@ -241,10 +241,10 @@ def main() -> int:
 
     n = sum(1 for e in matrix["capabilities"] if e.get("status") in GAP_STATUSES)
     # Both counts: reporting only the capabilities.yaml half is what let the
-    # README say "no declared gaps" while the manifest declared four.
+    # page say "no declared gaps" while the manifest declared four.
     expected = len(_load_expected_gaps())
     print(
-        "gen_capability_gaps: OK -- README.md matches capabilities.yaml "
+        "gen_capability_gaps: OK -- docs/known-gaps.md matches capabilities.yaml "
         f"({n} gap/planned) and scenarios/manifest.yaml ({expected} expected_gap)"
     )
     return 0
