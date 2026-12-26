@@ -288,6 +288,7 @@
         "abicheck.cxx_deduction_guides": {},
         "abicheck.cxx_source_names": {
           "aggregate abicheck_lab::Joiner": "{\"constructors\": true}",
+          "canonical-type constructors abicheck_lab::Joiner": "[[[], \"public\", []]]",
           "evaluation-modelled": "",
           "own-constructors abicheck_lab::Joiner": "provided",
           "scope-names-modelled": "",
@@ -367,6 +368,7 @@
           "selected": "/usr/bin/clang++",
           "sha256": "8ef402d453d1ba4902e4ee0f0f847f6cfa01400c95aa43c24e97818b9c0e3f45",
           "size": "140592",
+          "sysv_plain_char_encoding": "signed",
           "target_endianness": "little",
           "target_pointer_width": "64",
           "target_triple": "x86_64-pc-linux-gnu",
@@ -1281,6 +1283,7 @@
             "selected": "/usr/bin/clang++",
             "sha256": "8ef402d453d1ba4902e4ee0f0f847f6cfa01400c95aa43c24e97818b9c0e3f45",
             "size": "140592",
+            "sysv_plain_char_encoding": "signed",
             "target_endianness": "little",
             "target_pointer_width": "64",
             "target_triple": "x86_64-pc-linux-gnu",
