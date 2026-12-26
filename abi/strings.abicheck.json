@@ -55,6 +55,7 @@
         "abicheck.binary_sha256": "9140c8a11039e1b90ef22e8dc5d8fbbaf5fb1f6b54193b1525247ce6f90ed55b",
         "abicheck.elf_object_alias_groups": [],
         "abicheck.elf_rtti_access": {},
+        "abicheck.elf_rtti_base_offsets": {},
         "abicheck.elf_sycl_images": [],
         "abicheck.elf_tls_alias_groups": [],
         "abicheck.elf_versioned_object_alias_groups": [],
@@ -286,8 +287,14 @@
         "abicheck.cxx_concept_header_scan": false,
         "abicheck.cxx_deduction_guides": {},
         "abicheck.cxx_source_names": {
+          "aggregate abicheck_lab::Joiner": "{\"constructors\": true}",
+          "evaluation-modelled": "",
+          "own-constructors abicheck_lab::Joiner": "provided",
+          "scope-names-modelled": "",
+          "scopes-modelled": "alloc_align,alloc_size,assume_aligned,const,format,format_arg,malloc,nodiscard-type,noreturn,pure,returns_twice,sentinel,typedef-attributes,warn_unused_result",
           "special-members abicheck_lab::Joiner": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"declared\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
-          "templates-modelled": ""
+          "template-specializations-modelled": "",
+          "templates-modelled": "heads"
         },
         "abicheck.cxx_template_defaults": {},
         "abicheck.enum_using_bindings": {
@@ -317,8 +324,18 @@
         "abicheck.lambda_call_static": {},
         "abicheck.public_macro_constants": {
           "@environment": "2f2d8edc9931cf2ee65594acd8fcd93aea944bf5848e68eb21eae5920a2119ea",
+          "@file abicheck_lab/strings.h": "",
+          "@format": "2",
           "@header": "strings.h",
+          "@names": "all",
           "@producer": "clang"
+        },
+        "abicheck.resolved_slot_types": {
+          "param0\t_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_": "char const*",
+          "param1\t_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_": "char const*",
+          "return\t_ZN12abicheck_lab19strings_api_versionEv": "int",
+          "return\t_ZN12abicheck_lab6JoinerC1Ev": "void",
+          "return\t_ZNK12abicheck_lab6Joiner12total_lengthEPKcS2_": "int"
         }
       },
       "payload": {

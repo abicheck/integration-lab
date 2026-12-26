@@ -55,6 +55,7 @@
         "abicheck.binary_sha256": "312537abc5dbbaac3ab5ff220b123cf86f5eaf0bc5a6d4934dbf0cfd10b746b5",
         "abicheck.elf_object_alias_groups": [],
         "abicheck.elf_rtti_access": {},
+        "abicheck.elf_rtti_base_offsets": {},
         "abicheck.elf_sycl_images": [],
         "abicheck.elf_tls_alias_groups": [],
         "abicheck.elf_versioned_object_alias_groups": [],
@@ -273,8 +274,14 @@
         "abicheck.cxx_concept_header_scan": false,
         "abicheck.cxx_deduction_guides": {},
         "abicheck.cxx_source_names": {
-          "special-members abicheck_lab::Calculator": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"declared\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
-          "templates-modelled": ""
+          "client-body _ZN12abicheck_lab10CalculatorC1Ev": "",
+          "evaluation-modelled": "",
+          "own-constructors abicheck_lab::Calculator": "",
+          "scope-names-modelled": "",
+          "scopes-modelled": "alloc_align,alloc_size,assume_aligned,const,format,format_arg,malloc,nodiscard-type,noreturn,pure,returns_twice,sentinel,typedef-attributes,warn_unused_result",
+          "special-members abicheck_lab::Calculator": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"defaulted\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
+          "template-specializations-modelled": "",
+          "templates-modelled": "heads"
         },
         "abicheck.cxx_template_defaults": {},
         "abicheck.enum_using_bindings": {
@@ -305,8 +312,21 @@
         "abicheck.lambda_call_static": {},
         "abicheck.public_macro_constants": {
           "@environment": "2f2d8edc9931cf2ee65594acd8fcd93aea944bf5848e68eb21eae5920a2119ea",
+          "@file abicheck_lab/math.h": "",
+          "@format": "2",
           "@header": "math.h",
+          "@names": "all",
           "@producer": "clang"
+        },
+        "abicheck.resolved_slot_types": {
+          "param0\t_ZNK12abicheck_lab10Calculator3addEii": "int",
+          "param0\t_ZNK12abicheck_lab10Calculator8multiplyEii": "int",
+          "param1\t_ZNK12abicheck_lab10Calculator3addEii": "int",
+          "param1\t_ZNK12abicheck_lab10Calculator8multiplyEii": "int",
+          "return\t_ZN12abicheck_lab10CalculatorC1Ev": "void",
+          "return\t_ZN12abicheck_lab11api_versionEv": "int",
+          "return\t_ZNK12abicheck_lab10Calculator3addEii": "int",
+          "return\t_ZNK12abicheck_lab10Calculator8multiplyEii": "int"
         }
       },
       "payload": {
