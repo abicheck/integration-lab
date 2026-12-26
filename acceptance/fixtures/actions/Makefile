@@ -1,4 +1,5 @@
 # Four releases of one library and an application, for action-surface.yml.
+# Every release has its header under one name: a client names the file.
 # v2 removes widget_legacy, v3 adds widget_extra, v4 changes only a macro.
 CC ?= gcc
 OUT ?= build
@@ -8,7 +9,7 @@ RELEASES := 1 2 3 4
 all: $(RELEASES:%=$(OUT)/v%/libwidget.so) $(RELEASES:%=$(OUT)/v%/compile_commands.json) \
      $(RELEASES:%=$(OUT)/sdk-v%/include/widget.h) $(OUT)/sysroot/usr/include $(OUT)/app $(OUT)/debug-v1.tar.gz $(OUT)/debug-v3.tar.gz
 
-$(OUT)/v%/libwidget.so: v%.c v%.h deps/widget_types.h
+$(OUT)/v%/libwidget.so: v%.c v%/widget.h deps/widget_types.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -shared -Wl,-soname,libwidget.so $< -o $@
 
@@ -31,7 +32,7 @@ $(OUT)/sysroot/usr/include:
 	mkdir -p $@
 
 # The same releases as installed SDKs, for the client matrix.
-$(OUT)/sdk-v%/include/widget.h: v%.h $(OUT)/v%/libwidget.so
+$(OUT)/sdk-v%/include/widget.h: v%/widget.h $(OUT)/v%/libwidget.so
 	mkdir -p $(@D) $(OUT)/sdk-v$*/lib
 	cp $(OUT)/v$*/libwidget.so $(OUT)/sdk-v$*/lib/
 	cp deps/*.h $(@D)/

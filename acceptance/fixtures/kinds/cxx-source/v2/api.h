@@ -16,4 +16,5 @@ int poll(int timeout_ms);
 int stop();
 constexpr int limit = 16;
 template <class T> concept Word = sizeof(T) >= 4;
+template <class T> concept Sized = requires(T value) { value.length(); };
 template <class T> requires Word<T> T swap_bytes(T value) { return value; }

@@ -58,6 +58,16 @@ def test_every_committed_gap_has_a_reason():
 KINDS = {"func_removed", "func_added", "var_removed"}
 
 
+@pytest.mark.parametrize("want, counted", [
+    (0, False), ({"in": [0]}, False), ({"in": [0, 1]}, False), ({"min": 0}, False), ({"len": 0}, False),
+    ({"exists": False}, False), ({"ne": 1}, False), ([], False), ({"matches": "^[0-9]$"}, False),
+    (1, True), ({"in": [1, 2]}, True), ({"min": 1}, True), ({"len": 2}, True), ({"ne": 0}, True), ({"matches": "^[1-9]"}, True),
+])
+def test_a_count_shows_its_kind_only_when_it_cannot_be_zero(want, counted):
+    step = {"files": {"r": {"json": {"change_counts.func_removed": want}}}}
+    assert sc.step_kinds(step, KINDS) == ({"func_removed"} if counted else set())
+
+
 @pytest.mark.parametrize("step, expected", [
     ({"files": {"r": {"findings": [{"kind": "func_removed", "symbol": "f"}]}}}, {"func_removed"}),
     ({"files": {"r": {"json": {"bundle_findings.0.kind": "func_added"}}}}, {"func_added"}),
@@ -69,6 +79,17 @@ KINDS = {"func_removed", "func_added", "var_removed"}
     ({"stdout": {"absent": ["func_added"]}}, set()),
     ({"write": {"p.yml": "func_removed: ignore"}}, set()),
     ({"files": {"r": {"contains": ["my_func_removed_note"]}}}, set()),
+    # A pattern or a list that more than one kind satisfies requires none of them.
+    ({"files": {"r": {"findings": [{"kind": {"matches": "^func_"}}]}}}, set()),
+    ({"files": {"r": {"findings": [{"kind": {"matches": "^var_"}}]}}}, {"var_removed"}),
+    ({"files": {"r": {"findings": [{"kind": {"in": ["func_removed", "func_added"]}}]}}}, set()),
+    ({"files": {"r": {"findings": [{"kind": {"in": ["func_removed", "other"]}}]}}}, set()),
+    ({"files": {"r": {"findings": [{"kind": {"in": ["func_removed"]}}]}}}, {"func_removed"}),
+    ({"files": {"r": {"findings": [{"kind": "func_added", "symbol": {"matches": "^func_remov.d$"}}]}}}, {"func_added"}),
+    ({"files": {"r": {"json": {"changes.0.symbol": "func_removed"}}}}, set()),
+    ({"files": {"r": {"json": {"text": {"matches": "func_removed.*_Z1fv.*func_added"}}}}}, {"func_removed", "func_added"}),
+    ({"files": {"r": {"json": {"text": {"matches": "_Z1fv (func_removed|func_added)"}}}}}, set()),
+    ({"files": {"r": {"json": {"kinds": {"contains": "func_added"}}}}}, {"func_added"}),
 ])
 def test_a_kind_counts_only_when_its_presence_is_required(step, expected):
     assert sc.step_kinds(step, KINDS) == expected

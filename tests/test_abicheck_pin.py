@@ -71,8 +71,30 @@ GIT_FETCH_REF_RE = re.compile(
     r"git\s+fetch[^\n]*?\borigin\s+(?P<ref>[0-9a-fA-F]{7,40})\b"
 )
 
-#: Every way this repository names an ABICheck revision that then executes.
+#: Every way this repository names an ABICheck revision that then executes,
+#: besides the checkout step `_checkout_refs` reads.
 _REF_PATTERNS = (PIP_REF_RE, USES_REF_RE, RAW_URL_REF_RE, GIT_FETCH_REF_RE)
+
+
+def _checkout_refs(text: str) -> list[str]:
+    """`ref:` of every actions/checkout of abicheck/abicheck.
+
+    acceptance.yml installs that checkout and reads the list of finding kinds
+    from it, so an old ref would hide every kind a pin bump adds.
+    """
+    document = yaml.safe_load(text)
+    jobs = document.get("jobs") if isinstance(document, dict) else None
+    refs = []
+    for job in (jobs or {}).values():
+        for step in job.get("steps") or []:
+            inputs = step.get("with") or {}
+            if (
+                str(step.get("uses", "")).startswith("actions/checkout@")
+                and str(inputs.get("repository", "")).lower() == "abicheck/abicheck"
+            ):
+                # Without a ref, the action takes the default branch.
+                refs.append(str(inputs.get("ref") or "<default branch>"))
+    return refs
 
 
 def _refs(text: str) -> set[str]:
@@ -80,7 +102,7 @@ def _refs(text: str) -> set[str]:
         match.group("ref")
         for pattern in _REF_PATTERNS
         for match in pattern.finditer(text)
-    }
+    } | set(_checkout_refs(text))
 
 
 def test_pin_file_declares_full_shas(pin: dict) -> None:
@@ -266,7 +288,7 @@ def test_a_tampered_fetch_sha_is_visible_even_beside_a_valid_pin() -> None:
     clean while this ref went unread."""
     workflow = (WORKFLOW_DIR / "abi-scan.yml").read_text(encoding="utf-8")
     tampered = workflow.replace(
-        "git fetch --depth 1 origin 415e04eb19bcd6d3ab93392a32f3c9f21883b07b",
+        "git fetch --depth 1 origin e0f25bb151405a39addf14f04da00c4f755e4288",
         "git fetch --depth 1 origin " + "dead" * 10,
     )
     assert tampered != workflow, "the fetch line this test targets has moved"
@@ -284,3 +306,34 @@ def test_every_git_fetch_of_abicheck_resolves_to_a_reviewed_pin(pin: dict) -> No
             checked += 1
             assert match.group("ref") in reviewed, f"{workflow.name}: {match.group('ref')}"
     assert checked >= 1, "no git-fetch pin was actually checked"
+
+
+#: How a workflow spells the generation: an input, an option, a cache key or a
+#: file name. One input is wrong on purpose and says so: `# never the ...`.
+GENERATION_RE = re.compile(
+    r"generation:\s*'(\d+)'(?!\s*# never )|--expected-generation\s+(\d+)|-g(\d+)(?=[-.])"
+)
+
+
+def test_every_workflow_spells_the_pinned_generation(pin: dict) -> None:
+    """An expected file name kept the old one after a bump and only CI saw it."""
+    found = {
+        (workflow.name, next(filter(None, match.groups())))
+        for workflow in _workflows()
+        for match in GENERATION_RE.finditer(workflow.read_text(encoding="utf-8"))
+    }
+    names = {name for name, _ in found}
+    assert {"action-surface.yml", "project-shadow.yml", "project-baseline.yml"} <= names
+    assert {pair for pair in found if pair[1] != str(pin["generation"])} == set()
+
+
+# --- the actions/checkout form ------------------------------------------
+
+
+@pytest.mark.parametrize("ref_line", ["          ref: " + "dead" * 10 + "\n", ""])
+def test_a_tampered_or_missing_checkout_ref_is_visible(ref_line: str, pin: dict) -> None:
+    workflow = (WORKFLOW_DIR / "acceptance.yml").read_text(encoding="utf-8")
+    tampered = workflow.replace(f"          ref: {pin['sha']}\n", ref_line)
+    assert tampered != workflow, "the checkout this test targets has moved"
+    assert _refs(tampered) - {pin["sha"]}
+    assert _checkout_refs(workflow) == [pin["sha"]]
