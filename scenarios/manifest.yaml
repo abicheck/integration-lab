@@ -620,12 +620,38 @@ depth_scenarios:
           fact_set_comparability: comparable
           l3_context_status: clean
 
-  # The remaining class only source replay sees: an inline body consumers
-  # compile into themselves. Binary and header declaration are identical.
-  - id: l2-silent-l4-inline-body
+  # An inline body consumers compile into themselves. The binary and the
+  # declaration are identical. abicheck compares bodies from the header since
+  # e0f25bb1; earlier pins needed L4 replay and answered NO_CHANGE here.
+  - id: inline-body-change-at-every-depth
     runner: ci/run_depth_scenario.py
     status: supported
     fixture: fixtures/l2_l4_inline_body
+    expect:
+      headers:
+        verdict: COMPATIBLE_WITH_RISK
+        effective_depth: headers
+        findings: &inline_body
+          - {kind: inline_body_changed, symbol: lab_scale}
+        compare_assurance:
+          status: complete
+          fact_set_comparability: not_applicable
+          l3_context_status: not_evaluated
+      source:
+        verdict: COMPATIBLE_WITH_RISK
+        effective_depth: source
+        findings: *inline_body
+        compare_assurance:
+          status: complete
+          fact_set_comparability: comparable
+          l3_context_status: clean
+
+  # What only the sources show: two files of one library that see the public
+  # struct differently. The header and every export are identical.
+  - id: l2-silent-l4-split-definition
+    runner: ci/run_depth_scenario.py
+    status: supported
+    fixture: fixtures/l2_l4_split_definition
     expect:
       headers:
         verdict: NO_CHANGE
@@ -636,10 +662,11 @@ depth_scenarios:
           fact_set_comparability: not_applicable
           l3_context_status: not_evaluated
       source:
-        verdict: COMPATIBLE_WITH_RISK
+        verdict: API_BREAK
         effective_depth: source
         findings:
-          - {kind: inline_body_changed, symbol: lab_scale}
+          - {kind: odr_type_variant, symbol: lab_options}
+          - {kind: odr_source_conflict, symbol: lab_options}
         compare_assurance:
           status: complete
           fact_set_comparability: comparable

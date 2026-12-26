@@ -15,4 +15,5 @@ int legacy(int x);
 int stop() noexcept;
 constexpr int limit = 8;
 template <class T> concept Word = sizeof(T) >= 2;
+template <class T> concept Sized = requires(T value) { value.size(); };
 template <class T> requires Word<T> T swap_bytes(T value) { return value; }

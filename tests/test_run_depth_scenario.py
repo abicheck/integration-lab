@@ -86,7 +86,7 @@ def test_partial_assurance_fails_the_source_stage_with_its_notes():
 
 def test_headers_stage_accepts_the_assurance_current_abicheck_reports():
     """Current abicheck resolves this fixture's public surface: `complete`."""
-    expected = _expected("l2-silent-l4-inline-body")["headers"]
+    expected = _expected("l2-silent-l4-split-definition")["headers"]
     report = {
         "verdict": "NO_CHANGE",
         "changes": [],
@@ -105,7 +105,7 @@ def test_headers_stage_accepts_the_assurance_current_abicheck_reports():
 
 
 def test_headers_stage_still_fails_if_that_channel_changes():
-    expected = _expected("l2-silent-l4-inline-body")["headers"]
+    expected = _expected("l2-silent-l4-split-definition")["headers"]
     report = {
         "verdict": "NO_CHANGE",
         "changes": [],

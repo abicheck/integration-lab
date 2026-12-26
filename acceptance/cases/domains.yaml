@@ -218,7 +218,7 @@ cases:
       - run: [abicheck, compare, v1.a, v2.a, -o, json=r.json]
         exit: 4
         files:
-          "{work}/r.json": {findings: [{kind: {matches: ^func_removed}, symbol: arith_sub}]}
+          "{work}/r.json": {findings: [{kind: func_removed_elf_only, symbol: arith_sub}]}
       - run: [abicheck, compare, --no-baseline, v2.a, -H, "{fx}/arith.h", -o, json=audit.json]
         files:
           "{work}/audit.json": {json: {findings.0.kind: public_not_exported, findings.0.symbol: arith_sub}}

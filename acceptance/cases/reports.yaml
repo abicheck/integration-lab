@@ -166,7 +166,7 @@ cases:
             findings: [{kind: type_size_changed, symbol: lab_point, caused_count: 1}]
             findings_absent: [{kind: struct_field_type_changed}]
           "{work}/r.md":
-            contains: ["## Impact Summary", "| lab_point | type_size_changed | 2 functions | +1 collapsed |", "2 redundant change(s) hidden"]
+            contains: ["## Impact Summary", "| lab_point | type_size_changed | 3 ", "| +1 collapsed |", "2 redundant change(s) hidden"]
       - run: [abicheck, compare, libold.so, libnew.so, -H, "old={fx}/grow_v1.h", -H, "new={fx}/grow_v2.h",
               --set, scope.show_redundant=true, -o, json=all.json, -o, markdown=all.md]
         exit: 4

@@ -9,7 +9,7 @@ workflows execute; gaps and their reasons come from
 | Surface | Exercised | Total |
 |---|---|---|
 | Use cases | 54 | 55 |
-| Finding kinds | 194 | 487 |
+| Finding kinds | 218 | 506 |
 | CLI | 123 | 123 |
 | Report formats | 22 | 22 |
 | `.abicheck.yml` keys | 80 | 81 |
@@ -32,7 +32,7 @@ workflows execute; gaps and their reasons come from
 | Cross-source validation findings (intra-version ABI hygiene) | `domains/audit-one-release`, `evidence/evidence-crosscheck-hygiene` |
 | Inline-namespace version-stamp normalization (ICU-style) | `domains/version-stamped-names` |
 | Release recommendation (semver bump + SONAME action) | `reports/release-recommendation-follows-the-change` |
-| ABI/API change taxonomy (487 ChangeKinds, 5-tier policy) | `reports/cpp-change-taxonomy` |
+| ABI/API change taxonomy (506 ChangeKinds, 5-tier policy) | `reports/cpp-change-taxonomy` |
 | Cross-architecture comparison guardrail (ELF e_machine) | `domains/architecture-guard` |
 | Linux ELF (the CI-validated baseline) | `reports/json-report-names-the-break` |
 | macOS Mach-O (x86-64 / ARM64) | `platforms/macos-install-name-and-compat-version`, `platforms/macos-native-dylib` |
@@ -83,6 +83,7 @@ workflows execute; gaps and their reasons come from
 |---|---|
 | `abi_relevant_build_flag_changed` | `evidence/evidence-compare-build-info` |
 | `abi_tag_changed` | `domains/char8-and-abi-tag` |
+| `aggregate_initialization_lost` | `kinds/kinds-what-a-rebuild-changes` |
 | `api_depends_on_consumer_env` | `project/project-probe-matrix` |
 | `atomic_qualifier_changed` | `domains/bitint-and-atomic` |
 | `base_class_offset_changed` | `kinds/kinds-class-shape` |
@@ -106,8 +107,11 @@ workflows execute; gaps and their reasons come from
 | `cet_protection_weakened` | `scenarios:cet-protection-weakened` |
 | `char8t_migration` | `domains/char8-and-abi-tag` |
 | `char_signedness_changed` | `kinds/kinds-build-modes` |
+| `class_template_specialization_changed` | `kinds/kinds-what-a-rebuild-changes` |
 | `compat_version_changed` | `platforms/macos-install-name-and-compat-version` |
+| `concept_added` | `kinds/kinds-what-a-rebuild-changes` |
 | `concept_constraint_changed` | `kinds/kinds-source-only-breaks` |
+| `concept_tightened` | `kinds/kinds-source-only-breaks` |
 | `constant_changed` | `kinds/kinds-source-only-breaks` |
 | `consumer_probe_rejected` | `domains/cxx-standard-floor`, `project/project-probe-matrix` |
 | `ctor_explicit_added` | `kinds/kinds-source-only-breaks` |
@@ -134,17 +138,20 @@ workflows execute; gaps and their reasons come from
 | `field_lost_mutable` | `kinds/kinds-names-gone-from-the-header` |
 | `field_renamed` | `reports/cpp-change-taxonomy` |
 | `flexible_array_member_changed` | `kinds/kinds-c-records-and-variables` |
+| `foreign_include_removed` | `kinds/kinds-header-files-and-macros` |
 | `fortify_source_weakened` | `domains/hardening-drift` |
 | `func_added` | `contract/stripped-pair-is-unconfirmed`, `contract/versioned-names-collapse-on-request`, `demos:binary-abi-break` and 10 more |
+| `func_became_consteval` | `kinds/kinds-what-a-rebuild-changes` |
 | `func_cv_changed` | `kinds/kinds-class-shape` |
 | `func_deprecated_added` | `kinds/kinds-source-only-breaks` |
 | `func_deprecated_removed` | `kinds/kinds-changes-backwards` |
+| `func_language_linkage_changed` | `kinds/kinds-lost-extern-c` |
 | `func_noexcept_added` | `kinds/kinds-changes-backwards`, `policy/severity-keys-gate-one-category-each` |
 | `func_noexcept_removed` | `kinds/kinds-source-only-breaks` |
 | `func_params_changed` | `evidence/evidence-compare-parse-context`, `scenarios:producer-compiler-word-width` |
 | `func_ref_qual_changed` | `kinds/kinds-class-shape` |
-| `func_removed` | `consumers/consumer-manifest`, `consumers/plugin-host-contract`, `consumers/used-by-separates-affected-app` and 27 more |
-| `func_removed_elf_only` | `contract/contract-domain-decides-what-gates` |
+| `func_removed` | `consumers/consumer-manifest`, `consumers/plugin-host-contract`, `consumers/used-by-separates-affected-app` and 26 more |
+| `func_removed_elf_only` | `contract/contract-domain-decides-what-gates`, `domains/static-archive` |
 | `func_return_changed` | `reports/cpp-change-taxonomy` |
 | `func_static_changed` | `kinds/kinds-class-shape` |
 | `func_variadic_added` | `kinds/kinds-c-records-and-variables` |
@@ -152,6 +159,8 @@ workflows execute; gaps and their reasons come from
 | `func_virtual_added` | `kinds/kinds-virtual-functions` |
 | `func_virtual_became_pure` | `kinds/kinds-virtual-functions` |
 | `func_virtual_removed` | `kinds/kinds-changes-backwards` |
+| `func_visibility_changed` | `contract/header-ownership-draws-the-public-line` |
+| `function_template_specialization_added` | `kinds/kinds-what-a-rebuild-changes` |
 | `glibcxx_dual_abi_changed` | `domains/dual-abi-flip` |
 | `glibcxx_dual_abi_flip_detected` | `domains/dual-abi-flip` |
 | `hash_style_removed` | `scenarios:sysv-hash-removed` |
@@ -160,11 +169,13 @@ workflows execute; gaps and their reasons come from
 | `hidden_friend_removed` | `kinds/kinds-names-gone-from-the-header` |
 | `ifunc_introduced` | `kinds/kinds-linker-contract` |
 | `imported_symbol_unprovided` | `deps/deps-dump-follow-deps` |
-| `inline_body_changed` | `evidence/evidence-build-emitted-facts`, `evidence/evidence-depth-ladder`, `scenarios:l2-silent-l4-inline-body` |
+| `initializer_list_constructor_added` | `kinds/kinds-what-a-rebuild-changes` |
+| `inline_body_changed` | `evidence/evidence-build-emitted-facts`, `evidence/evidence-depth-ladder`, `scenarios:inline-body-change-at-every-depth` |
 | `inline_function_removed` | `kinds/kinds-names-gone-from-the-header` |
 | `inline_namespace_version_bumped` | `domains/version-stamped-names` |
 | `internal_type_leaks_via_public_api` | `reports/root-cause-view-groups-an-internal-leak` |
 | `lto_mode_changed` | `kinds/kinds-build-modes` |
+| `mandatory_template_param_added` | `kinds/kinds-new-mandatory-template-parameter` |
 | `method_access_changed` | `demos:source-api-break`, `kinds/kinds-source-only-breaks` |
 | `method_access_widened` | `kinds/kinds-changes-backwards` |
 | `musllinux_glibc_dependency_detected` | `python/wheel-tag-claims` |
@@ -174,7 +185,8 @@ workflows execute; gaps and their reasons come from
 | `numpy_capi_consumption_added` | `python/numpy-capi-target` |
 | `numpy_metadata_understates_required_version` | `python/numpy-capi-target` |
 | `numpy_target_floor_raised` | `python/numpy-capi-target` |
-| `odr_type_variant` | `evidence/evidence-crosscheck-combined-sources` |
+| `odr_source_conflict` | `scenarios:l2-silent-l4-split-definition` |
+| `odr_type_variant` | `evidence/evidence-crosscheck-combined-sources`, `scenarios:l2-silent-l4-split-definition` |
 | `opaque_invariant_broken` | `kinds/kinds-changes-backwards` |
 | `param_default_value_added` | `kinds/kinds-changes-backwards` |
 | `param_default_value_changed` | `evidence/evidence-depth-ladder` |
@@ -186,8 +198,15 @@ workflows execute; gaps and their reasons come from
 | `pie_disabled` | `domains/hardening-pie-and-wx` |
 | `platform_baseline_floor_raised` | `domains/glibc-floor-contract`, `python/wheel-tag-claims` |
 | `private_header_leak` | `domains/audit-one-release`, `evidence/evidence-crosscheck-hygiene` |
+| `public_constant_form_changed` | `kinds/kinds-header-files-and-macros` |
+| `public_header_added` | `kinds/kinds-header-files-and-macros` |
+| `public_header_removed` | `kinds/kinds-header-files-and-macros` |
+| `public_include_removed` | `kinds/kinds-header-files-and-macros` |
+| `public_macro_added` | `kinds/kinds-header-files-and-macros` |
+| `public_macro_expansion_changed` | `kinds/kinds-header-files-and-macros` |
 | `public_macro_removed` | `kinds/kinds-names-gone-from-the-header` |
 | `public_macro_value_changed` | `kinds/kinds-names-gone-from-the-header`, `scenarios:macro-value-break-at-every-depth` |
+| `public_macro_version_changed` | `kinds/kinds-header-files-and-macros` |
 | `public_not_exported` | `contract/header-ownership-draws-the-public-line`, `domains/static-archive`, `evidence/evidence-crosscheck-hygiene` and 1 more |
 | `public_surface_grew` | `reports/comment-names-the-public-surface` |
 | `python_abi3_dropped` | `python/abi3-promise-broken-by-upgrade` |
@@ -229,16 +248,20 @@ workflows execute; gaps and their reasons come from
 | `sycl_pi_entrypoint_removed` | `domains/sycl-plugin-entry-points` |
 | `sycl_plugin_removed` | `domains/sycl-plugin-entry-points` |
 | `symbol_moved_version_node` | `kinds/kinds-linker-contract` |
+| `symbol_rebound` | `kinds/kinds-symbol-answers-for-another-function` |
 | `symbol_size_changed` | `kinds/kinds-c-records-and-variables`, `kinds/kinds-linker-contract` |
 | `symbol_version_defined_added` | `scenarios:symbol-version-node-added` |
 | `symbol_version_node_removed` | `kinds/kinds-linker-contract`, `scenarios:symbol-version-node-removed` |
 | `symbolic_binding_mode_changed` | `kinds/kinds-linker-contract` |
 | `target_dependency_added` | `evidence/evidence-cmake-targets` |
+| `template_parameter_list_changed` | `kinds/kinds-what-a-rebuild-changes` |
 | `threadsafe_statics_mode_changed` | `kinds/kinds-build-modes` |
 | `tls_model_changed` | `kinds/kinds-build-modes` |
 | `tls_var_size_changed` | `kinds/kinds-linker-contract` |
 | `toolchain_flag_drift` | `evidence/evidence-flag-drift` |
 | `trivially_copyable_lost` | `kinds/kinds-class-shape`, `kinds/kinds-virtual-functions` |
+| `type_access_changed` | `kinds/kinds-what-a-rebuild-changes` |
+| `type_access_widened` | `kinds/kinds-what-a-rebuild-changes` |
 | `type_added` | `kinds/kinds-c-basics` |
 | `type_alignment_changed` | `kinds/kinds-c-records-and-variables` |
 | `type_base_changed` | `kinds/kinds-class-shape` |
@@ -260,6 +283,7 @@ workflows execute; gaps and their reasons come from
 | `union_field_added` | `kinds/kinds-c-basics` |
 | `union_field_removed` | `kinds/kinds-c-basics` |
 | `union_field_type_changed` | `kinds/kinds-c-records-and-variables` |
+| `union_first_member_changed` | `kinds/kinds-what-a-rebuild-changes` |
 | `using_declaration_removed` | `kinds/kinds-names-gone-from-the-header` |
 | `value_abi_trait_changed` | `kinds/kinds-class-shape` |
 | `var_added` | `kinds/kinds-c-basics` |
@@ -280,21 +304,21 @@ Not shown (53): Changes to a declaration without a case yet.
 
 `abi_equivalent_type_changed`, `abi_surface_explosion`, `aggregate_designator_order_changed`, `anon_field_changed`, `constant_added`, `constant_removed`, `enum_last_member_value_changed`, `enum_underlying_signedness_changed`, `enum_underlying_size_changed`, `field_access_changed`, `field_access_widened`, `field_became_const`, `field_became_volatile`, `field_default_initializer_changed`, `field_default_initializer_removed`, `field_lost_const`, `field_lost_volatile`, `field_pointee_qualifier_changed`, `func_became_inline`, `func_deleted`, `func_deleted_dwarf`, `func_likely_renamed`, `func_lost_inline`, `func_return_pointee_qualifier_added`, `func_return_pointee_qualifier_changed`, `func_return_pointee_qualifier_removed`, `header_only_function_params_changed`, `inline_namespace_moved`, `internal_symbol_required_by_public_api`, `param_became_va_list`, `param_lost_va_list`, `param_pointee_qualifier_added`, `param_pointee_qualifier_changed`, `param_restrict_added`, `param_restrict_changed`, `public_surface_shrank`, `public_typedef_removed`, `public_typedef_target_changed`, `struct_alignment_changed`, `struct_field_removed`, `tag_type_renamed`, `tail_padding_reuse_changed`, `type_field_added`, `type_field_added_compatible`, `type_kind_changed`, `typedef_version_sentinel`, `undocumented_export_ratio_increased`, `unnamed_type_in_public_abi`, `unresolved_export_ratio_increased`, `used_reserved_field`, `var_access_changed`, `var_access_widened`, `var_value_changed`
 
-Not shown (57): ELF linkage and symbol properties without a case yet.
+Not shown (56): ELF linkage and symbol properties without a case yet.
 
-`allocator_replacement_added`, `allocator_replacement_removed`, `bind_now_disabled`, `common_symbol_risk`, `dynamic_loading_flags_changed`, `elf_init_fini_changed`, `exported_object_alias_changed`, `exported_object_alignment_reduced`, `func_added_elf_only`, `func_deleted_elf_fallback`, `func_export_added`, `func_visibility_changed`, `func_visibility_protected_changed`, `ifunc_removed`, `imported_symbol_added`, `imported_symbol_removed`, `library_version_downgraded`, `needed_order_changed`, `needed_removed`, `protected_visibility_changed`, `rpath_changed`, `rtti_inheritance_changed`, `sanitizer_runtime_required`, `secondary_vtable_group_changed`, `soname_missing`, `static_tls_removed`, `symbol_binding_became_unique`, `symbol_binding_changed`, `symbol_binding_lost_unique`, `symbol_binding_strengthened`, `symbol_elf_visibility_changed`, `symbol_leaked_from_dependency_changed`, `symbol_renamed_batch`, `symbol_size_changed_const_object`, `symbol_size_changed_internal`, `symbol_type_changed`, `symbol_version_alias_changed`, `symbol_version_defined_removed`, `symbol_version_required_added`, `symbol_version_required_added_compat`, `symbol_version_required_removed`, `text_relocation_introduced`, `text_relocation_removed`, `tls_constant_initialization_lost`, `type_visibility_changed`, `unversioned_exported_symbol`, `var_added_elf_only`, `var_export_added`, `var_visibility_changed`, `version_script_missing`, `virtual_base_offset_changed`, `visibility_leak`, `vtable_symbol_identity_changed`, `vtable_thunk_offset_changed`, `vtable_thunk_set_changed`, `vtt_entry_target_changed`, `vtt_slot_count_changed`
+`allocator_replacement_added`, `allocator_replacement_removed`, `bind_now_disabled`, `common_symbol_risk`, `dynamic_loading_flags_changed`, `elf_init_fini_changed`, `exported_object_alias_changed`, `exported_object_alignment_reduced`, `func_added_elf_only`, `func_deleted_elf_fallback`, `func_export_added`, `func_visibility_protected_changed`, `ifunc_removed`, `imported_symbol_added`, `imported_symbol_removed`, `library_version_downgraded`, `needed_order_changed`, `needed_removed`, `protected_visibility_changed`, `rpath_changed`, `rtti_inheritance_changed`, `sanitizer_runtime_required`, `secondary_vtable_group_changed`, `soname_missing`, `static_tls_removed`, `symbol_binding_became_unique`, `symbol_binding_changed`, `symbol_binding_lost_unique`, `symbol_binding_strengthened`, `symbol_elf_visibility_changed`, `symbol_leaked_from_dependency_changed`, `symbol_renamed_batch`, `symbol_size_changed_const_object`, `symbol_size_changed_internal`, `symbol_type_changed`, `symbol_version_alias_changed`, `symbol_version_defined_removed`, `symbol_version_required_added`, `symbol_version_required_added_compat`, `symbol_version_required_removed`, `text_relocation_introduced`, `text_relocation_removed`, `tls_constant_initialization_lost`, `type_visibility_changed`, `unversioned_exported_symbol`, `var_added_elf_only`, `var_export_added`, `var_visibility_changed`, `version_script_missing`, `virtual_base_offset_changed`, `visibility_leak`, `vtable_symbol_identity_changed`, `vtable_thunk_offset_changed`, `vtable_thunk_set_changed`, `vtt_entry_target_changed`, `vtt_slot_count_changed`
 
 Not shown (22): Differences between targets, C++ runtimes or compilers that no pair of builds in the lab has.
 
 `array_cookie_changed`, `branch_protection_improved`, `branch_protection_weakened`, `cpu_dispatch_isa_dropped`, `elf_abi_flags_changed`, `elf_class_changed`, `elf_endianness_changed`, `elf_osabi_changed`, `float_abi_changed`, `integer_model_changed`, `interpreter_changed`, `libcpp_abi_version_changed`, `long_double_abi_changed`, `os_deployment_floor_raised`, `stdlib_implementation_changed`, `struct_return_convention_changed`, `target_isa_changed`, `time64_abi_changed`, `toolchain_version_changed`, `vector_abi_changed`, `whole_program_vtables_mode_changed`, `x86_isa_baseline_raised`
 
-Not shown (44): C++ templates, concepts, overloads and API idioms without a case yet.
+Not shown (43): C++ templates, concepts, overloads and API idioms without a case yet.
 
-`base_class_access_narrowed`, `base_member_hidden`, `class_template_friend_removed`, `concept_removed`, `concept_tightened`, `constexpr_value_changed`, `cpo_kind_changed`, `ctor_explicit_condition_changed`, `ctor_overload_ambiguity_risk`, `deduction_guide_set_changed`, `default_argument_changed`, `default_template_arg_changed`, `experimental_graduated`, `experimental_removed_without_replacement`, `func_became_final`, `func_constexpr_removed`, `func_contract_attribute_added`, `func_contract_attribute_removed`, `func_exception_spec_changed`, `func_lost_final`, `func_override_specifier_added`, `func_override_specifier_removed`, `func_pure_virtual_added`, `func_return_covariant_narrowed`, `func_virtual_noexcept_added`, `handle_type_changed`, `instantiation_missing_from_binary`, `internal_template_leaks_via_public_api`, `overload_added`, `overload_ambiguity_introduced`, `overload_set_rerouted`, `polymorphic_type_non_virtual_dtor`, `public_api_exposes_stl_by_value`, `removed_const_overload`, `serialization_tag_changed`, `static_assert_changed`, `std_reexport_removed`, `template_param_default_changed`, `template_param_type_changed`, `template_return_type_changed`, `uninstantiated_template_removed`, `unspecified_return_now_named`, `variable_template_pattern_changed`, `virtual_method_added`
+`base_class_access_narrowed`, `base_member_hidden`, `class_template_friend_removed`, `concept_removed`, `constexpr_value_changed`, `cpo_kind_changed`, `ctor_explicit_condition_changed`, `ctor_overload_ambiguity_risk`, `deduction_guide_set_changed`, `default_argument_changed`, `default_template_arg_changed`, `experimental_graduated`, `experimental_removed_without_replacement`, `func_became_final`, `func_constexpr_removed`, `func_contract_attribute_added`, `func_contract_attribute_removed`, `func_exception_spec_changed`, `func_lost_final`, `func_override_specifier_added`, `func_override_specifier_removed`, `func_pure_virtual_added`, `func_return_covariant_narrowed`, `func_virtual_noexcept_added`, `handle_type_changed`, `instantiation_missing_from_binary`, `internal_template_leaks_via_public_api`, `overload_added`, `overload_ambiguity_introduced`, `overload_set_rerouted`, `polymorphic_type_non_virtual_dtor`, `public_api_exposes_stl_by_value`, `removed_const_overload`, `serialization_tag_changed`, `static_assert_changed`, `std_reexport_removed`, `template_param_default_changed`, `template_param_type_changed`, `template_return_type_changed`, `uninstantiated_template_removed`, `unspecified_return_now_named`, `variable_template_pattern_changed`, `virtual_method_added`
 
-Not shown (36): Source-graph and build-graph findings. The depth scenarios show the levels themselves, not each of these relations.
+Not shown (35): Source-graph and build-graph findings. The depth scenarios show the levels themselves, not each of these relations.
 
-`build_config_layout_hazard`, `build_context_changed`, `call_graph_public_entry_reachability_changed`, `compile_context_conflict`, `declaration_coordinates_shifted`, `declaration_identity_reconciled`, `declaration_identity_unchanged`, `declaration_moved`, `declaration_renamed`, `exported_symbol_source_owner_changed`, `generated_file_dependency_unstable`, `generated_header_changed`, `generated_header_reaches_public_api`, `graph_coverage_insufficient_for_suppression`, `header_binary_context_mismatch`, `header_parse_context_drift`, `include_graph_public_header_drift`, `inline_body_references_renamed_member`, `layout_build_config_unverified`, `link_export_policy_changed`, `odr_source_conflict`, `public_api_internal_dependency_added`, `public_api_internal_type_renamed`, `public_consumer_compiled_dependency_changed`, `public_dependency_role_changed`, `public_dependency_role_unknown`, `public_reachability_changed`, `public_to_internal_dependency`, `public_virtual_dispatch_set_changed`, `source_binary_provenance_mismatch`, `source_decl_binary_symbol_mismatch`, `source_fact_coverage_incomplete`, `source_level_kind_changed`, `source_surface_dso_mismatch`, `source_to_binary_mapping_changed`, `template_body_changed`
+`build_config_layout_hazard`, `build_context_changed`, `call_graph_public_entry_reachability_changed`, `compile_context_conflict`, `declaration_coordinates_shifted`, `declaration_identity_reconciled`, `declaration_identity_unchanged`, `declaration_moved`, `declaration_renamed`, `exported_symbol_source_owner_changed`, `generated_file_dependency_unstable`, `generated_header_changed`, `generated_header_reaches_public_api`, `graph_coverage_insufficient_for_suppression`, `header_binary_context_mismatch`, `header_parse_context_drift`, `include_graph_public_header_drift`, `inline_body_references_renamed_member`, `layout_build_config_unverified`, `link_export_policy_changed`, `public_api_internal_dependency_added`, `public_api_internal_type_renamed`, `public_consumer_compiled_dependency_changed`, `public_dependency_role_changed`, `public_dependency_role_unknown`, `public_reachability_changed`, `public_to_internal_dependency`, `public_virtual_dispatch_set_changed`, `source_binary_provenance_mismatch`, `source_decl_binary_symbol_mismatch`, `source_fact_coverage_incomplete`, `source_level_kind_changed`, `source_surface_dso_mismatch`, `source_to_binary_mapping_changed`, `template_body_changed`
 
 Not shown (8): Relations between libraries that the release and deps cases do not build.
 
@@ -312,10 +336,6 @@ Not shown (5): Needs gfortran and a library that installs Fortran modules; the l
 
 `fortran_module_generic_members_changed`, `fortran_module_name_added`, `fortran_module_name_removed`, `fortran_module_procedure_changed`, `fortran_module_record_components_changed`
 
-Not shown (1): Seen in this lab only as a false finding, in the gap case kinds/kinds-noexcept-is-not-a-language-change. A real change of language linkage has no case yet.
-
-`func_language_linkage_changed`
-
 Not shown (5): Needs the Module.symvers files of two kernel builds; the lab has no kernel module.
 
 `kabi_crc_changed`, `kabi_export_type_changed`, `kabi_symbol_added`, `kabi_symbol_namespace_changed`, `kabi_symbol_removed`
@@ -323,10 +343,6 @@ Not shown (5): Needs the Module.symvers files of two kernel builds; the lab has 
 Not shown (5): Dylib changes that no macOS case makes yet. The cases show exports, layout, the install name and the compatibility version.
 
 `macho_cpu_type_changed`, `macho_filetype_changed`, `macho_linkage_flags_changed`, `macho_reexport_changed`, `macos_deployment_target_raised`
-
-Not shown (1): Reproduces only as a declared `gap:`; see kinds/kinds-new- mandatory-template-parameter.
-
-`mandatory_template_param_added`
 
 Not shown (4): C++20 modules: no build in the lab produces them.
 
@@ -353,7 +369,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `abicheck aggregate --discovered-only` | `abi-scan.yml:aggregate`, `project/project-aggregate-discovered-only-and-context` |
 | `abicheck aggregate --manifest` | `abi-scan.yml:aggregate`, `project/project-aggregate-matrix`, `project/project-plan-drives-the-aggregate-gate` |
 | `abicheck aggregate --output` | `abi-scan.yml:aggregate`, `project/project-aggregate-discovered-only-and-context`, `project/project-aggregate-matrix` and 1 more |
-| `abicheck compare` | `abi-scan.yml:scan`, `canary.yml:build_integration_canary`, `compile/compile-native-gcc` and 140 more |
+| `abicheck compare` | `abi-scan.yml:scan`, `canary.yml:build_integration_canary`, `compile/compile-native-gcc` and 146 more |
 | `abicheck compare-clients` | `clients/clients-matrix-gate`, `clients/clients-native-gcc-plugin`, `clients/clients-pack-baselines` and 1 more |
 | `abicheck compare-clients --allow-breaking` | `clients/clients-matrix-gate` |
 | `abicheck compare-clients --build-gcc-plugin` | `clients/clients-native-gcc-plugin` |
@@ -369,7 +385,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `abicheck compare --bundle-facts-library-manifest` | `release/release-per-library-headers-and-toolchain` |
 | `abicheck compare --bundle-facts-out` | `release/release-stored-bundle-facts` |
 | `abicheck compare --changed-path` | `evidence/evidence-pr-source-scope`, `evidence/evidence-source-method-and-graph` |
-| `abicheck compare --config` | `consumers/consumer-manifest`, `contract/contract-domain-decides-what-gates`, `contract/excluded-header-lets-the-rest-parse` and 38 more |
+| `abicheck compare --config` | `consumers/consumer-manifest`, `contract/contract-domain-decides-what-gates`, `contract/excluded-header-lets-the-rest-parse` and 43 more |
 | `abicheck compare --contract` | `contract/contract-all-reports-a-private-layout-change`, `contract/contract-domain-decides-what-gates`, `contract/header-ownership-draws-the-public-line` and 1 more |
 | `abicheck compare --debug-info` | `evidence/evidence-detached-debug-info` |
 | `abicheck compare --define` | `evidence/evidence-compare-parse-context` |
@@ -379,7 +395,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `abicheck compare --dump-manifest` | `dump/dump-manifest` |
 | `abicheck compare --exclude-header` | `contract/excluded-header-lets-the-rest-parse` |
 | `abicheck compare --follow-deps` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --header` | `canary.yml:build_integration_canary`, `consumers/consumer-manifest`, `consumers/used-by-separates-affected-app` and 78 more |
+| `abicheck compare --header` | `canary.yml:build_integration_canary`, `consumers/consumer-manifest`, `consumers/used-by-separates-affected-app` and 84 more |
 | `abicheck compare --include` | `dump/dump-baseline-matches-live-compare`, `evidence/evidence-compare-parse-context` |
 | `abicheck compare --include-system-declarations` | `evidence/evidence-compare-parse-context` |
 | `abicheck compare --instantiation-manifest` | `release/release-instantiation-manifest`, `release/release-two-providers-and-an-empty-promise` |
@@ -387,7 +403,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `abicheck compare --ld-library-path` | `deps/deps-compare-follow-deps` |
 | `abicheck compare --no-baseline` | `domains/audit-one-release`, `domains/static-archive`, `evidence/evidence-audit-honours-dependency-ownership` and 5 more |
 | `abicheck compare --no-follow-deps` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --output` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 133 more |
+| `abicheck compare --output` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 139 more |
 | `abicheck compare --pack` | `contract/unresolved-contract-fails-until-allowed`, `policy/packs-share-policy-and-gate-settings` |
 | `abicheck compare --performance-profile` | `reports/low-memory-profile-changes-execution-not-results` |
 | `abicheck compare --policy` | `canary.yml:build_integration_canary`, `consumers/plugin-host-contract`, `domains/audit-one-release` and 6 more |
@@ -477,7 +493,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | What | Where |
 |---|---|
 | compare report as `html` | `release/release-cross-library-break-in-every-format`, `reports/every-report-format`, `reports/html-counts-real-exports` |
-| compare report as `json` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 131 more |
+| compare report as `json` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 137 more |
 | compare report as `junit` | `release/release-cross-library-break-in-every-format`, `release/release-cross-library-break-reaches-junit-and-sarif`, `reports/every-report-format` |
 | compare report as `markdown` | `release/release-cross-library-break-in-every-format`, `release/release-selection-and-incomplete-scope`, `reports/every-report-format` and 6 more |
 | compare report as `oneline` | `policy/suppression-withholds-but-stays-visible`, `release/release-cross-library-break-in-every-format`, `reports/every-report-format` |
@@ -526,10 +542,10 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `.abicheck.yml` `compile.frontend` | `abi-scan.yml:consumer_scoped`, `abi-scan.yml:scan`, `abi-scan.yml:scan_math_shared` and 7 more |
 | `.abicheck.yml` `compile.frontend_context` | `compile/compile-frontend-context` |
 | `.abicheck.yml` `compile.include_dirs` | `compile/compile-compiler`, `compile/compile-frontend-context`, `compile/compile-frontends` and 6 more |
-| `.abicheck.yml` `compile.lang` | `compile/compile-frontends`, `compile/compile-include-defines-options`, `compile/compile-language-and-standard` and 9 more |
+| `.abicheck.yml` `compile.lang` | `compile/compile-frontends`, `compile/compile-include-defines-options`, `compile/compile-language-and-standard` and 14 more |
 | `.abicheck.yml` `compile.nostdinc` | `compile/compile-sysroot-and-nostdinc` |
 | `.abicheck.yml` `compile.options` | `compile/compile-include-defines-options`, `domains/char8-and-abi-tag` |
-| `.abicheck.yml` `compile.std` | `compile/compile-language-and-standard`, `compile/compile-native-gcc`, `compile/compile-stock-toolchain-headers` and 5 more |
+| `.abicheck.yml` `compile.std` | `compile/compile-language-and-standard`, `compile/compile-native-gcc`, `compile/compile-stock-toolchain-headers` and 6 more |
 | `.abicheck.yml` `compile.sysroot` | `compile/compile-sysroot-and-nostdinc` |
 | `.abicheck.yml` `consumers.manifests` | `consumers/consumer-manifest` |
 | `.abicheck.yml` `consumers.required_symbols` | `consumers/plugin-host-contract`, `consumers/plugin-host-file-trailing-comment` |

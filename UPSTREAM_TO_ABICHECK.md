@@ -1621,3 +1621,47 @@ correct answer.
 |---|---|
 | A function template that the library never instantiates is not compared. When it gains a parameter that cannot be deduced, every call stops compiling and the report says `NO_CHANGE`, with either header frontend | `kinds/kinds-new-mandatory-template-parameter` |
 | When the binary exports nothing from the header, the language is guessed for each side alone. Dropping `noexcept` then makes the new header C, and `func_language_linkage_changed` makes the run `BREAKING`. `compile.lang: c++` avoids it | `kinds/kinds-noexcept-is-not-a-language-change` |
+
+Both are fixed upstream, the first in abicheck/abicheck#2435 and the second in
+abicheck/abicheck#2441; see the next section.
+
+## 2026-12-26: pin bump to `e0f25bb1` — both finding-kind defects are fixed
+
+Both pins move `415e04eb` → `e0f25bb1` (abicheck/main HEAD), baseline
+generation 6 → 7: include maps, macro texts, template parameters, packed
+records, nested anonymous members and DWARF vectors change extracted facts, so
+accepted-main cache keys are re-namespaced `-g7-`.
+
+The two cases of the table above pass and lost their `gap:`. The 19 finding
+kinds this range adds each have a case. What else changed here:
+
+- `kinds/*` follow finer severities. A type that becomes opaque is an API
+  break, not an ABI break; a type callers can newly see into is a risk; so is a
+  lost trivial copy when no function passes the type by value. A concept proven
+  stricter has its own kind, `concept_tightened`, and is an API break.
+- `contract/header-ownership-draws-the-public-line`: a header that the `-H`
+  header includes now counts as seen by users, unless a directory was declared
+  or its path says otherwise (`detail/`). The case checks both.
+- `reports/impact-view-and-redundant-findings`: an exported variable of the
+  changed type is counted among the affected interfaces.
+- A changed inline body is found from the headers alone. That scenario is now
+  `inline-body-change-at-every-depth`, and `l2-silent-l4-split-definition`
+  shows what still needs the sources: two files that define a public struct
+  differently.
+
+One defect was found here and is open. It is older than this range.
+
+| Defect | Evidence |
+|---|---|
+| A header loses `extern "C"` and the library still exports the C name. No new build links, and with the CastXML frontend the report says `NO_CHANGE`. CastXML gives no linkage and abicheck infers it from the export. The Clang frontend answers `BREAKING` | `kinds/kinds-lost-extern-c-in-the-header-only` |
+
+The releases of `acceptance/fixtures/actions` had headers named `v1.h` to
+`v4.h`. A removed public header is now an API break, so every pair of them read
+as one. They are `v1/widget.h` to `v4/widget.h` now, as a real library has them.
+The "compatible with risk" of two source-depth steps in `action-surface.yml` had
+the same cause, functions that seemed to move to another header, and is gone.
+Whoever keeps releases under versioned file names will see the same finding.
+
+Two smaller observations, without a case: the impact table counts that variable
+under the word "functions", and a nested class whose access narrows is reported
+twice, as `type_access_changed` and as `field_access_changed`.
