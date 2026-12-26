@@ -292,6 +292,32 @@ cases:
         exit: 4
         files: {"{work}/moved.json": {json: {bundle_verdict: BREAKING, bundle_findings.1.kind: bundle_manifest_instantiation_removed, bundle_findings.1.symbol: core_mul}}}
 
+  - id: release-two-providers-and-an-empty-promise
+    title: A symbol two libraries define and a promised symbol none has are found, with or without an old release
+    requires: [gcc-14, castxml]
+    steps:
+      - run: [bash, "{fx}/build.sh", old]
+      - run: [bash, "{fx}/build.sh", twice]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,libextra.so.1", "{fx}/extra.c", -DMOVE_MUL, -o, twice/lib/libextra.so.1]
+      - write: {promise.yml: "version: 1\nprovides:\n  - {symbol: core_div, library: libcore.so.1, optional_provider: false}\n"}
+      # Which core_mul a program gets now depends on the link order.
+      - run: [abicheck, compare, old, twice, -o, json=twice.json]
+        files:
+          "{work}/twice.json":
+            json: {verdict: COMPATIBLE_WITH_RISK, bundle_findings: {len: 1}, bundle_findings.0.kind: bundle_duplicate_provider, bundle_findings.0.symbol: core_mul}
+      - run: [abicheck, compare, old, old, --instantiation-manifest, promise.yml, -o, json=promise.json]
+        files:
+          "{work}/promise.json":
+            json: {verdict: COMPATIBLE_WITH_RISK, bundle_findings: {len: 1}, bundle_findings.0.kind: bundle_manifest_entry_unsatisfied, bundle_findings.0.symbol: core_div}
+      # A first release has nothing to compare with; the same two checks run on it alone.
+      - run: [abicheck, compare, --no-baseline, twice, -H, twice/include, --instantiation-manifest, promise.yml, -o, json=first.json]
+        files:
+          "{work}/first.json":
+            json: {verdict: null, no_baseline: true, members: {len: 3}, set_findings: {len: 2}}
+            contains: ['"bundle_duplicate_provider"', '"bundle_manifest_entry_unsatisfied"']
+      - run: [abicheck, compare, --no-baseline, old, -H, old/include, -o, json=clean.json]
+        files: {"{work}/clean.json": {json: {members: {len: 3}, set_findings: []}}}
+
   - id: release-stored-bundle-facts
     title: A baseline stored by dump or by compare finds the cross-library break after the old binaries are gone
     usecases: [UC-WF-bundle]

@@ -173,6 +173,51 @@ cases:
         exit: 4
         files: {"{work}/config.json": {findings: [{kind: type_size_changed, symbol: rec}]}}
 
+  - id: evidence-debug-info-packaging
+    title: Split, compressed, type-unit and debuglinked DWARF give the same answer; without the side file nothing is claimed
+    requires: [gcc-14, objcopy, strip]
+    steps:
+      - run:
+          - sh
+          - -ec
+          - |
+            for v in 1 2; do
+              mkdir v$v; cd v$v
+              gcc-14 -g -gsplit-dwarf -fPIC -c {fx}/rec_v$v.c -o rec.o
+              gcc-14 -shared rec.o -o libsplit.so
+              test -s rec.dwo
+              gcc-14 -g -gz=zstd -shared -fPIC {fx}/rec_v$v.c -o libzstd.so
+              gcc-14 -g -gz=zlib -shared -fPIC {fx}/rec_v$v.c -o libzlib.so
+              gcc-14 -g -fdebug-types-section -shared -fPIC {fx}/rec_v$v.c -o libunits.so
+              gcc-14 -g -shared -fPIC {fx}/rec_v$v.c -o liblink.so
+              objcopy --only-keep-debug liblink.so liblink.so.debug
+              strip --strip-debug liblink.so
+              objcopy --add-gnu-debuglink=liblink.so.debug liblink.so
+              cd ..
+            done
+      - run: [abicheck, compare, v1/libsplit.so, v2/libsplit.so, -o, json=split.json]
+        exit: 4
+        files: {"{work}/split.json": &grown {json: {verdict: BREAKING}, findings: [{kind: type_size_changed, symbol: rec}]}}
+      - run: [abicheck, compare, v1/libzstd.so, v2/libzstd.so, -o, json=zstd.json]
+        exit: 4
+        files: {"{work}/zstd.json": *grown}
+      - run: [abicheck, compare, v1/libzlib.so, v2/libzlib.so, -o, json=zlib.json]
+        exit: 4
+        files: {"{work}/zlib.json": *grown}
+      - run: [abicheck, compare, v1/libunits.so, v2/libunits.so, -o, json=units.json]
+        exit: 4
+        files: {"{work}/units.json": *grown}
+      - run: [abicheck, compare, v1/liblink.so, v2/liblink.so, -o, json=link.json]
+        exit: 4
+        files: {"{work}/link.json": *grown}
+      - run: [rm, v1/rec.dwo, v2/rec.dwo, v1/liblink.so.debug, v2/liblink.so.debug]
+      - run: [abicheck, compare, v1/libsplit.so, v2/libsplit.so, -o, json=no-split.json]
+        exit: 1
+        files: {"{work}/no-split.json": {json: {verdict: UNCONFIRMED}}}
+      - run: [abicheck, compare, v1/liblink.so, v2/liblink.so, -o, json=no-link.json]
+        exit: 1
+        files: {"{work}/no-link.json": {json: {verdict: UNCONFIRMED}}}
+
   - id: evidence-debuginfod
     title: debuginfod fetches debug info by build-id only when enabled
     requires: [gcc-14, objcopy, strip, readelf, openssl, timeout, python3]
@@ -268,6 +313,27 @@ cases:
         files:
           "{work}/tree/compile_commands.json": {contains: [util.cpp]}
           "{work}/trusted.json": {json: {sections.build.payload.build_source.build_evidence.compile_units.0.standard: c++20}}
+
+  - id: evidence-cmake-targets
+    title: CMake's own target list shows a new internal dependency and an option that reaches the public library
+    requires: [gcc-14, castxml, cmake, ninja]
+    steps:
+      # abicheck reads the answer CMake leaves for this query.
+      - run: [sh, -ec, "for next in OFF ON; do mkdir -p $next/.cmake/api/v1/query; touch $next/.cmake/api/v1/query/codemodel-v2; cmake -S {fx}/cmake_targets -B $next -G Ninja -DNEXT=$next -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON; cmake --build $next; done"]
+      - run: [abicheck, compare, OFF/libapi.so, ON/libapi.so, -H, "{fx}/cmake_targets/include/api.h", --build-info, old=OFF, --build-info, new=ON, -o, json=build.json]
+        files:
+          "{work}/build.json":
+            json: {verdict: COMPATIBLE}
+            findings: [{kind: enum_size_flag_changed}]
+            findings_absent: [{kind: target_dependency_added}]
+      - run: [abicheck, compare, OFF/libapi.so, ON/libapi.so, -H, "{fx}/cmake_targets/include/api.h", --build-info, old=OFF, --build-info, new=ON,
+              --depth, source, --sources, "old={fx}/cmake_targets", --sources, "new={fx}/cmake_targets", -o, json=source.json]
+        files:
+          "{work}/source.json":
+            json: {verdict: COMPATIBLE_WITH_RISK}
+            findings:
+              - {kind: target_dependency_added, symbol: api, severity: risk}
+              - {kind: build_option_reaches_public_symbol, symbol: -fshort-enums, severity: risk}
 
   - id: evidence-compile-db-filter
     title: build.compile_db_filter picks one compile context when a database has two

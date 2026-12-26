@@ -1611,3 +1611,13 @@ changed here:
 - `platforms/dll-export-and-layout` expected a MinGW DLL's debug information to
   be unreadable. abicheck now reads it and finds the layout break without
   headers. The `UNCONFIRMED` result is checked on stripped DLLs.
+
+## 2026-12-25: defects found while covering the finding kinds
+
+Both reproduce at `415e04eb`. Each has a case with a `gap:` that states the
+correct answer.
+
+| Defect | Evidence |
+|---|---|
+| A function template that the library never instantiates is not compared. When it gains a parameter that cannot be deduced, every call stops compiling and the report says `NO_CHANGE`, with either header frontend | `kinds/kinds-new-mandatory-template-parameter` |
+| When the binary exports nothing from the header, the language is guessed for each side alone. Dropping `noexcept` then makes the new header C, and `func_language_linkage_changed` makes the run `BREAKING`. `compile.lang: c++` avoids it | `kinds/kinds-noexcept-is-not-a-language-change` |

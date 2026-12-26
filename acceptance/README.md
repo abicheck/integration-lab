@@ -18,6 +18,9 @@ python3 ci/check_surface_coverage.py --abicheck-src ../abicheck --write
   with the reason. `ci/check_surface_coverage.py` fails when that list and
   reality differ in either direction, so a pin bump that adds an option also
   asks for a case. The result is `docs/surface-coverage.md`.
+- `kind-gaps.yaml` does the same for finding kinds. A kind counts as shown when
+  a case or scenario requires a finding of that kind; one that must be absent,
+  or belongs to a case with a `gap:`, does not count.
 
 ## Rules for a case
 

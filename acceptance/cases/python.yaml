@@ -103,6 +103,29 @@ cases:
               - {kind: python_api_method_removed, symbol: "python:ext.Reader.close"}
               - {kind: python_api_callable_kind_changed, symbol: "python:ext.Reader.read"}
 
+  - id: python-functions-and-classes
+    title: Functions, classes, required parameters and types of an extension module, removed and added
+    usecases: [UC-ARCH-python-api]
+    requires: [gcc-14, python3]
+    steps:
+      - run: [python3, "{fx}/build_ext.py", v1/ext.abi3.so, -DABI3]
+      - run: [python3, "{fx}/build_ext.py", v2/ext.abi3.so, -DABI3]
+      - run: [cp, "{fx}/stubs/api_v1.pyi", v1/ext.pyi]
+      - run: [cp, "{fx}/stubs/api_v2.pyi", v2/ext.pyi]
+      - run: [abicheck, compare, v1/ext.abi3.so, v2/ext.abi3.so, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK}
+            findings:
+              - {kind: python_api_function_removed, symbol: "python:ext.checksum", severity: api_break}
+              - {kind: python_api_class_removed, symbol: "python:ext.Writer", severity: api_break}
+              - {kind: python_api_parameter_added, symbol: "python:ext.scale", severity: api_break}
+              - {kind: python_api_parameter_type_changed, symbol: "python:ext.transform", severity: risk}
+              - {kind: python_api_return_type_changed, symbol: "python:ext.transform", severity: risk}
+              - {kind: python_api_function_added, symbol: "python:ext.resume", severity: compatible}
+              - {kind: python_api_method_added, symbol: "python:ext.Reader.peek", severity: compatible}
+
   - id: python-stub-change-with-warm-cache
     title: A changed .pyi stub is read again even when the binary beside it is byte-identical
     usecases: []
