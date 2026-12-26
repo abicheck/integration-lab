@@ -163,7 +163,7 @@ cases:
           "{work}/r.json":
             findings:
               - {kind: char8t_migration, symbol: text_length, new_value: "const char8_t*"}
-              - {kind: abi_tag_changed, symbol: build_id, old_value: v2}
+              - {kind: abi_tag_changed, symbol: _Z8build_idB2v2v, old_value: v2}
 
   - id: bitint-and-atomic
     title: A wider _BitInt and a new _Atomic qualifier are reported on the field and the parameter

@@ -1665,3 +1665,25 @@ Whoever keeps releases under versioned file names will see the same finding.
 Two smaller observations, without a case: the impact table counts that variable
 under the word "functions", and a nested class whose access narrows is reported
 twice, as `type_access_changed` and as `field_access_changed`.
+
+## 2026-12-26: pin bump to `21220177` — a private member is not a lost export
+
+Both pins move `e0f25bb1` → `21220177` (abicheck/main HEAD), baseline
+generation 7 → 8: canonical slot types and the Clang extractor 0.34 change
+extracted facts, so accepted-main cache keys are re-namespaced `-g8-`.
+
+The `source-api-break` demonstration makes `Calculator::multiply` private. The
+library still exports it, yet the report also said
+`source_decl_binary_symbol_mismatch` and `source_to_binary_mapping_changed`.
+abicheck/abicheck#2445 fixes that, and `demos/manifest.yaml` now forbids both
+kinds for this demonstration.
+
+`domains/char8-and-abi-tag` expects the mangled name in `abi_tag_changed`: the
+finding now names the lost symbol the way `func_removed` does
+(abicheck/abicheck#2439).
+
+abicheck does not compare source facts of two extractor versions: it withholds
+those findings and reports `source_fact_coverage_incomplete`. Baselines stored
+at an earlier pin therefore have to be dumped again before the source-depth
+findings return. `baseline.yml` and `profile-baseline.yml` do that after the
+merge.
