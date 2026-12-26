@@ -90,7 +90,11 @@ cases:
           symbols.yml: "scope: {public_symbols: [lab_read]}\n"
           headers.yml: "scope: {private_headers: ['owners/include/detail/**']}\n"
           namespaces.yml: "scope: {private_namespaces: ['lab::priv']}\n"
-      # -H lab.h names one public header; the one it includes is not public until its directory is.
+      # What lab.h includes is seen by its users too, unless the path says otherwise, as detail/ does.
+      - run: [gcc-14, -g, -shared, -fPIC, -DDROP_SEEK, umbrella/lab.c, -o, noseek.so]
+      - run: [abicheck, compare, read.so, noseek.so, -H, umbrella/include/lab.h, --contract, public, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {findings: [{kind: func_visibility_changed, symbol: lab_seek, severity: breaking, contract_relevance: IN_CONTRACT}]}}
       - run: [abicheck, compare, read.so, noread.so, -H, umbrella/include/lab.h, --contract, public, -o, json=r.json]
         exit: 0
         files: {"{work}/r.json": {json: {surface_scope.out_of_surface_changes.0.symbol: lab_read, surface_scope.out_of_surface_changes.0.reason: private-header}}}

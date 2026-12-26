@@ -29,7 +29,7 @@ from typing import Any, Iterable
 
 import yaml
 
-from run_acceptance import REPO, load_groups
+from run_acceptance import _MISSING, OPERATORS, REPO, load_groups, matches
 
 GAPS_PATH = REPO / "acceptance" / "surface-gaps.yaml"
 KIND_GAPS_PATH = REPO / "acceptance" / "kind-gaps.yaml"
@@ -127,19 +127,49 @@ def _config_leaves(document: Any, known: set[str]) -> set[str]:
     return out
 
 
+def _holds_without_a_finding(want: Any) -> bool:
+    """Whether a field that says "none" (absent, zero or empty) satisfies *want*."""
+    for nothing in (_MISSING, 0, [], {}):
+        # `ne: 0` is about numbers: that a list is not 0 shows nothing.
+        if isinstance(want, dict) and "ne" in want and type(nothing) is not type(want["ne"]):
+            continue
+        try:
+            if matches(nothing, want):
+                return True
+        except TypeError:  # `len` of a number, `min` of a list
+            continue
+    return False
+
+
+def _the_only(found: set[str]) -> set[str]:
+    """One of several kinds is required; no single one of them is."""
+    return found if len(found) == 1 else set()
+
+
 def _named_kinds(value: Any, kinds: set[str]) -> set[str]:
-    """Finding kinds an expectation says are present; a negated one names none."""
+    """Finding kinds an expectation cannot do without; a negated one names none."""
     if isinstance(value, str):
         return set(re.findall(r"[a-z0-9_]+", value)) & kinds
     if isinstance(value, list):
         return set().union(*(_named_kinds(v, kinds) for v in value))
-    if not isinstance(value, dict) or set(value) == {"ne"}:
+    if not isinstance(value, dict):
         return set()
+    if len(value) == 1 and next(iter(value)) in OPERATORS:
+        op, arg = next(iter(value.items()))
+        if op == "matches":
+            fitting = {kind for kind in kinds if re.search(arg, kind)}
+            # A longer text than a kind: the pattern spells out what it must hold.
+            return _the_only(fitting) if fitting or "|" in arg else _named_kinds(arg, kinds)
+        if op == "in":
+            named = [_named_kinds(choice, kinds) for choice in arg]
+            return _the_only(set().union(*named)) if all(named) else set()
+        return _named_kinds(arg, kinds) if op == "contains" else set()
     out = set()
     for key, item in value.items():
         # `change_counts.func_removed: 1` names a kind; the same with 0 says it is absent.
-        if item and item not in ({"exists": False}, {"len": 0}, {"min": 0}):
-            out |= _named_kinds(str(key), kinds) | _named_kinds(item, kinds)
+        if not _holds_without_a_finding(item):
+            out |= _named_kinds(str(key), kinds)
+        out |= _named_kinds(item, kinds)
     return out
 
 

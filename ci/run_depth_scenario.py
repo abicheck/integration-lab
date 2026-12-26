@@ -108,13 +108,14 @@ def run(manifest: Path, scenario_id: str, output: Path, cxx: str) -> list[str]:
     for side in ("v1", "v2"):
         root = fixture / side
         library = output / f"{side}.so"
+        sources = sorted(root.glob("*.cc"))
         run_command([cxx, "-std=c++17", "-g", "-fPIC", "-shared", f"-I{root}",
-              str(root / "api.cc"), "-o", str(library)])
+              *map(str, sources), "-o", str(library)])
         compile_db = [{
             "directory": str(root.resolve()),
-            "command": f"{cxx} -std=c++17 -fPIC -I{root.resolve()} -c {root.resolve() / 'api.cc'} -o api.o",
-            "file": str((root / "api.cc").resolve()),
-        }]
+            "command": f"{cxx} -std=c++17 -fPIC -I{root.resolve()} -c {source.resolve()} -o {source.stem}.o",
+            "file": str(source.resolve()),
+        } for source in sources]
         (output / f"{side}-compile_commands.json").write_text(json.dumps(compile_db))
 
     for depth in ("headers", "source"):

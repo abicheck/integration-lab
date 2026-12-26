@@ -24,7 +24,8 @@ cases:
               - {kind: type_became_final, symbol: Closed, severity: api_break}
               # The first virtual function adds a pointer in front of the data.
               - {kind: vptr_introduced, symbol: Clock, severity: breaking}
-              - {kind: trivially_copyable_lost, symbol: Clock, severity: breaking}
+              # No function passes Clock by value, so only memcpy users notice.
+              - {kind: trivially_copyable_lost, symbol: Clock, severity: risk}
               - {kind: standard_layout_lost, symbol: Clock, severity: risk}
             findings_absent: [{symbol: Closed, severity: breaking}]
 
@@ -70,7 +71,9 @@ cases:
               - {kind: param_default_value_removed, symbol: _Z4open4Modei, severity: api_break}
               - {kind: enum_became_scoped, symbol: Mode, severity: api_break}
               - {kind: constant_changed, symbol: limit, severity: api_break}
-              - {kind: concept_constraint_changed, symbol: Word, severity: risk}
+              - {kind: concept_tightened, symbol: Word, severity: api_break}
+              # Neither condition contains the other, so which types lose is unknown.
+              - {kind: concept_constraint_changed, symbol: Sized, severity: risk}
               - {kind: func_noexcept_removed, symbol: _Z4stopv, severity: risk}
               - {kind: param_renamed, symbol: _Z4polli, severity: risk}
               - {kind: func_deprecated_added, symbol: _Z6legacyi, severity: compatible}
@@ -102,9 +105,6 @@ cases:
   - id: kinds-new-mandatory-template-parameter
     title: A template that gains a parameter nobody can deduce breaks every call to it
     requires: [g++-14, castxml]
-    gap: >-
-      A function template the library never instantiates is not compared, so
-      the report says NO_CHANGE. Both header frontends answer the same.
     steps:
       - write:
           cxx.yml: "compile:\n  lang: c++\n"
@@ -124,11 +124,6 @@ cases:
   - id: kinds-noexcept-is-not-a-language-change
     title: Dropping noexcept does not turn a C++ function into a C one
     requires: [g++-14, castxml]
-    gap: >-
-      When the binary exports nothing from the header, the language of each
-      header is guessed on its own: noexcept makes the old one C++, the new one
-      is read as C, and func_language_linkage_changed makes the run BREAKING.
-      `compile.lang: c++` avoids it.
     steps:
       - write:
           v1/api.h: "int stop() noexcept;\n"
@@ -136,10 +131,119 @@ cases:
           impl.cc: "int unrelated() { return 0; }\n"
           cxx.yml: "compile:\n  lang: c++\n"
       - run: [g++-14, -g, -shared, -fPIC, impl.cc, -o, lib.so]
-      # Declared, the answer is right; this step passes today.
+      # The same answer with the language declared and without.
       - run: [sh, -c, "abicheck compare lib.so lib.so -H old=v1/api.h -H new=v2/api.h --config cxx.yml -o json=declared.json && ! grep func_language_linkage_changed declared.json"]
       - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, -o, json=guessed.json]
         files: {"{work}/guessed.json": {findings_absent: [{kind: func_language_linkage_changed}]}}
+
+  - id: kinds-lost-extern-c
+    title: A library rebuilt without extern "C" exports another name, and old programs do not start
+    requires: [g++-14, castxml]
+    steps:
+      - write: &lost-extern-c
+          v1/api.h: "extern \"C\" int lab_open(int id);\n"
+          v2/api.h: "int lab_open(int id);\n"
+          v1/impl.cc: &open "#include \"api.h\"\nint lab_open(int id) { return id; }\n"
+          v2/impl.cc: *open
+          user.cc: "#include \"api.h\"\nint main() { return lab_open(0); }\n"
+          cxx.yml: "compile:\n  lang: c++\n"
+      - run: [g++-14, -g, -shared, -fPIC, v1/impl.cc, -o, libv1.so]
+      - run: [g++-14, -g, -shared, -fPIC, v2/impl.cc, -o, libv2.so]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, old=v1/api.h, -H, new=v2/api.h, --config, cxx.yml, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {verdict: BREAKING}, findings: [{kind: func_language_linkage_changed, symbol: lab_open, severity: breaking}]}}
+
+  - id: kinds-lost-extern-c-in-the-header-only
+    title: A header that loses extern "C" while the library keeps the C name stops every new build from linking
+    requires: [g++-14, castxml]
+    gap: >-
+      CastXML does not report the linkage, and abicheck takes the C name that
+      the library still exports as proof that the function is still
+      extern "C", so the report says NO_CHANGE. With `compile.frontend: clang`
+      the answer is right.
+    steps:
+      - write: *lost-extern-c
+      - run: [g++-14, -g, -shared, -fPIC, v1/impl.cc, -o, lib.so]
+      - run: [g++-14, -Iv1, user.cc, lib.so, -o, old]
+      # The linker is the judge of what breaks.
+      - run: [sh, -c, "! g++-14 -Iv2 user.cc lib.so -o new"]
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, --config, cxx.yml, -o, json=r.json]
+        exit: [2, 4]
+        files: {"{work}/r.json": {findings: [{kind: func_language_linkage_changed, symbol: lab_open}]}}
+
+  - id: kinds-what-a-rebuild-changes
+    title: Changes an old program never notices and a rebuilt one does, by failing to compile or by picking other code
+    requires: [g++-14, castxml]
+    steps:
+      - write: {cxx.yml: "compile:\n  lang: c++\n  std: c++20\n"}
+      - run: [bash, "{fx}/build.sh", cxx-rewrite, -std=c++20]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, "old={fx}/cxx-rewrite/v1/api.h", -H, "new={fx}/cxx-rewrite/v2/api.h", --config, cxx.yml, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK}
+            findings:
+              - {kind: aggregate_initialization_lost, symbol: Span, severity: api_break}
+              - {kind: func_became_consteval, symbol: _Z6squarei, severity: api_break}
+              - {kind: template_parameter_list_changed, symbol: Pair, severity: api_break}
+              - {kind: type_access_changed, symbol: "Tree::Node", severity: api_break}
+              # Row{4, 0} meant four columns and now means two cells.
+              - {kind: initializer_list_constructor_added, symbol: {contains: Row}, severity: risk}
+              - {kind: union_first_member_changed, symbol: Value, severity: risk}
+              - {kind: class_template_specialization_changed, symbol: "Traits<int>", severity: risk}
+              - {kind: function_template_specialization_added, symbol: {contains: largest}, severity: risk}
+              - {kind: type_access_widened, symbol: "Tree::Cursor", severity: compatible}
+              - {kind: concept_added, symbol: Small, severity: compatible}
+            findings_absent: [{severity: breaking}, {symbol: {contains: row_sum}}]
+
+  - id: kinds-header-files-and-macros
+    title: Which files a user can include, what they bring along and what the preprocessor finds in them
+    requires: [gcc-14, castxml]
+    steps:
+      - write: {c.yml: "compile:\n  lang: c\n"}
+      - run: [bash, "{fx}/build.sh", headers]
+      - run: [abicheck, compare, libv1.so, libv2.so, -H, "old={fx}/headers/v1", -H, "new={fx}/headers/v2", --config, c.yml, -o, json=r.json]
+        exit: 2
+        files:
+          "{work}/r.json":
+            json: {verdict: API_BREAK}
+            findings:
+              - {kind: public_header_removed, symbol: lab_compat.h, severity: api_break}
+              - {kind: public_header_added, symbol: lab_trace.h, severity: compatible}
+              # lab.h stopped including lab_types.h and <stddef.h>.
+              - {kind: public_include_removed, symbol: lab.h, severity: api_break}
+              - {kind: foreign_include_removed, symbol: lab.h, severity: risk}
+              - {kind: public_macro_expansion_changed, symbol: LAB_SCALE, severity: risk}
+              # The value is the same, but #if no longer sees it.
+              - {kind: public_constant_form_changed, symbol: LAB_LIMIT, severity: risk}
+              - {kind: public_macro_added, symbol: LAB_HAS_TRACE, severity: compatible}
+              - {kind: public_macro_version_changed, symbol: LAB_VERSION, severity: compatible}
+            # lab_old only moved to another file.
+            findings_absent: [{severity: breaking}, {symbol: lab_old}]
+
+  - id: kinds-symbol-answers-for-another-function
+    title: Two functions that swap their asm names keep every export and send old callers to the wrong one
+    requires: [gcc-14, castxml]
+    steps:
+      - write:
+          v1/api.h: "int lab_read(int) __asm__(\"lab_a\");\nint lab_peek(int) __asm__(\"lab_b\");\n"
+          v2/api.h: "int lab_read(int) __asm__(\"lab_b\");\nint lab_peek(int) __asm__(\"lab_a\");\n"
+          v1/impl.c: &impl "#include \"api.h\"\nint lab_read(int x) { return x; }\nint lab_peek(int x) { return x + 1; }\n"
+          v2/impl.c: *impl
+          user.c: "#include \"api.h\"\nint main(void) { return lab_read(0); }\n"
+          c.yml: "compile:\n  lang: c\n"
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,liblab.so", v1/impl.c, -o, v1/liblab.so]
+      - run: [gcc-14, -g, -shared, -fPIC, "-Wl,-soname,liblab.so", v2/impl.c, -o, v2/liblab.so]
+      # The program is built once and gives another answer with the new library.
+      - run: [gcc-14, -Iv1, user.c, v1/liblab.so, -o, user]
+      - run: [./user]
+        env: {LD_LIBRARY_PATH: v1}
+      - run: [./user]
+        env: {LD_LIBRARY_PATH: v2}
+        exit: 1
+      - run: [abicheck, compare, v1/liblab.so, v2/liblab.so, -H, old=v1/api.h, -H, new=v2/api.h, --config, c.yml, -o, json=r.json]
+        exit: 4
+        files: {"{work}/r.json": {json: {verdict: BREAKING}, findings: [{kind: symbol_rebound, symbol: lab_a, severity: breaking}, {kind: symbol_rebound, symbol: lab_b, severity: breaking}]}}
 
   - id: kinds-c-records-and-variables
     title: C records, unions, enums, variables and macros
@@ -159,7 +263,8 @@ cases:
               - {kind: flexible_array_member_changed, symbol: packet}
               - {kind: type_field_type_changed, symbol: packet, severity: breaking}
               - {kind: type_alignment_changed, symbol: packet, severity: breaking}
-              - {kind: type_became_opaque, symbol: handle, severity: breaking}
+              # The library still takes a pointer; only code that needs the definition stops.
+              - {kind: type_became_opaque, symbol: handle, severity: api_break}
               - {kind: enum_member_removed, symbol: "state::done", severity: breaking}
               - {kind: var_type_changed, symbol: lab_level, severity: breaking}
               - {kind: var_alignment_changed, symbol: lab_level, severity: breaking}
@@ -269,7 +374,7 @@ cases:
               - {kind: func_variadic_removed, symbol: lab_log, severity: breaking}
               - {kind: var_became_const, symbol: lab_limit, severity: breaking}
               # Callers can now see, and depend on, the layout.
-              - {kind: opaque_invariant_broken, symbol: handle, severity: breaking}
+              - {kind: opaque_invariant_broken, symbol: handle, severity: risk}
 
   - id: kinds-build-modes
     title: Compiler modes that differ between two compile databases are risks even when the binary is the same
