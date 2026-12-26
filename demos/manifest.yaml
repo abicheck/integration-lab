@@ -128,3 +128,7 @@ demonstrations:
     # The whole point of this case: it must NOT look like a binary break.
     - kind: func_removed
     - kind: func_added
+    # The library still exports the symbol, so nothing may say that it lost
+    # its declaration (abicheck/abicheck#2445).
+    - kind: source_decl_binary_symbol_mismatch
+    - kind: source_to_binary_mapping_changed
