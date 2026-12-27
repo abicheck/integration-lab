@@ -6,6 +6,13 @@ listed in [surface-coverage.md](surface-coverage.md).
 
 ## Limits of the checks
 
+- **Advisory checks of the Bazel build are red on some compatible changes.**
+  On demonstration PR #1 (a new method) Bazel cells of `project-shadow.yml`
+  end as unconfirmed: they compare at binary depth, and the Bazel library has
+  no debug information to confirm types with. On PR #8 (a new inline function)
+  the Bazel leg of `integration-shadow.yml` says `NOT_COMPARABLE`, because the
+  header changed and that leg does not run the real scanner (next items). The
+  gate, `abi-scan.yml`, is green on both.
 - **The advisory integration gate is not a branch-protection gate.** It can
   fail for real reasons and still not block a merge, by design, until it
   earns that trust.

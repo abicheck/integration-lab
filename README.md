@@ -29,14 +29,17 @@ This is the main part of the comment on #2, shortened:
 
 > ### ❌ abicheck — ABI BREAKING
 >
-> **1 breaking** · 1 needs review · 2 safe
+> **2 breaking** · 1 needs review · 2 safe
 >
 > | Change | Symbol | Detail |
 > |---|---|---|
 > | `func_removed` | `abicheck_lab::Calculator::multiply(int, int) const` | **Impact:** Already-built consumers that use this function fail to load, or crash at the first call when binding is lazy, because the symbol is gone.<br>**Fix:** Restore the export, for example as a deprecated wrapper or alias, or ship the removal under a new major version and SONAME. |
+> | `func_return_changed` | `abicheck_lab::Calculator::multiply(int, int) const` | Return type changed: multiply (int → long int) |
 
 Two checks differ on #2 and #3: `scan` is red because it found the
-break, and `demo_oracle` is green because that is the expected result.
+break, and `demo_oracle` is green because that is the expected result. Other red
+checks on these five are advisory. Some of them cannot confirm even a
+compatible change on the Bazel build; see [docs/known-gaps.md](docs/known-gaps.md).
 
 For everything else ABICheck can produce (HTML and other report formats, scan
 levels, policies, whole releases, Windows DLLs), open the latest
