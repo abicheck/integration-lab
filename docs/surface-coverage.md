@@ -145,7 +145,7 @@ workflows execute; gaps and their reasons come from
 | `func_cv_changed` | `kinds/kinds-class-shape` |
 | `func_deprecated_added` | `kinds/kinds-source-only-breaks` |
 | `func_deprecated_removed` | `kinds/kinds-changes-backwards` |
-| `func_language_linkage_changed` | `kinds/kinds-lost-extern-c` |
+| `func_language_linkage_changed` | `kinds/kinds-lost-extern-c`, `kinds/kinds-lost-extern-c-in-the-header-only` |
 | `func_noexcept_added` | `kinds/kinds-changes-backwards`, `policy/severity-keys-gate-one-category-each` |
 | `func_noexcept_removed` | `kinds/kinds-source-only-breaks` |
 | `func_params_changed` | `evidence/evidence-compare-parse-context`, `scenarios:producer-compiler-word-width` |
@@ -369,7 +369,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `abicheck aggregate --discovered-only` | `abi-scan.yml:aggregate`, `project/project-aggregate-discovered-only-and-context` |
 | `abicheck aggregate --manifest` | `abi-scan.yml:aggregate`, `project/project-aggregate-matrix`, `project/project-plan-drives-the-aggregate-gate` |
 | `abicheck aggregate --output` | `abi-scan.yml:aggregate`, `project/project-aggregate-discovered-only-and-context`, `project/project-aggregate-matrix` and 1 more |
-| `abicheck compare` | `abi-scan.yml:scan`, `canary.yml:build_integration_canary`, `compile/compile-native-gcc` and 146 more |
+| `abicheck compare` | `abi-scan.yml:scan`, `canary.yml:build_integration_canary`, `compile/compile-native-gcc` and 147 more |
 | `abicheck compare-clients` | `clients/clients-matrix-gate`, `clients/clients-native-gcc-plugin`, `clients/clients-pack-baselines` and 1 more |
 | `abicheck compare-clients --allow-breaking` | `clients/clients-matrix-gate` |
 | `abicheck compare-clients --build-gcc-plugin` | `clients/clients-native-gcc-plugin` |
@@ -385,7 +385,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `abicheck compare --bundle-facts-library-manifest` | `release/release-per-library-headers-and-toolchain` |
 | `abicheck compare --bundle-facts-out` | `release/release-stored-bundle-facts` |
 | `abicheck compare --changed-path` | `evidence/evidence-pr-source-scope`, `evidence/evidence-source-method-and-graph` |
-| `abicheck compare --config` | `consumers/consumer-manifest`, `contract/contract-domain-decides-what-gates`, `contract/excluded-header-lets-the-rest-parse` and 43 more |
+| `abicheck compare --config` | `consumers/consumer-manifest`, `contract/contract-domain-decides-what-gates`, `contract/excluded-header-lets-the-rest-parse` and 44 more |
 | `abicheck compare --contract` | `contract/contract-all-reports-a-private-layout-change`, `contract/contract-domain-decides-what-gates`, `contract/header-ownership-draws-the-public-line` and 1 more |
 | `abicheck compare --debug-info` | `evidence/evidence-detached-debug-info` |
 | `abicheck compare --define` | `evidence/evidence-compare-parse-context` |
@@ -395,7 +395,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `abicheck compare --dump-manifest` | `dump/dump-manifest` |
 | `abicheck compare --exclude-header` | `contract/excluded-header-lets-the-rest-parse` |
 | `abicheck compare --follow-deps` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --header` | `canary.yml:build_integration_canary`, `consumers/consumer-manifest`, `consumers/used-by-separates-affected-app` and 84 more |
+| `abicheck compare --header` | `canary.yml:build_integration_canary`, `consumers/consumer-manifest`, `consumers/used-by-separates-affected-app` and 85 more |
 | `abicheck compare --include` | `dump/dump-baseline-matches-live-compare`, `evidence/evidence-compare-parse-context` |
 | `abicheck compare --include-system-declarations` | `evidence/evidence-compare-parse-context` |
 | `abicheck compare --instantiation-manifest` | `release/release-instantiation-manifest`, `release/release-two-providers-and-an-empty-promise` |
@@ -403,7 +403,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `abicheck compare --ld-library-path` | `deps/deps-compare-follow-deps` |
 | `abicheck compare --no-baseline` | `domains/audit-one-release`, `domains/static-archive`, `evidence/evidence-audit-honours-dependency-ownership` and 5 more |
 | `abicheck compare --no-follow-deps` | `deps/deps-compare-follow-deps` |
-| `abicheck compare --output` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 139 more |
+| `abicheck compare --output` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 140 more |
 | `abicheck compare --pack` | `contract/unresolved-contract-fails-until-allowed`, `policy/packs-share-policy-and-gate-settings` |
 | `abicheck compare --performance-profile` | `reports/low-memory-profile-changes-execution-not-results` |
 | `abicheck compare --policy` | `canary.yml:build_integration_canary`, `consumers/plugin-host-contract`, `domains/audit-one-release` and 6 more |
@@ -493,7 +493,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | What | Where |
 |---|---|
 | compare report as `html` | `release/release-cross-library-break-in-every-format`, `reports/every-report-format`, `reports/html-counts-real-exports` |
-| compare report as `json` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 137 more |
+| compare report as `json` | `canary.yml:build_integration_canary`, `compile/compile-native-gcc`, `consumers/consumer-manifest` and 138 more |
 | compare report as `junit` | `release/release-cross-library-break-in-every-format`, `release/release-cross-library-break-reaches-junit-and-sarif`, `reports/every-report-format` |
 | compare report as `markdown` | `release/release-cross-library-break-in-every-format`, `release/release-selection-and-incomplete-scope`, `reports/every-report-format` and 6 more |
 | compare report as `oneline` | `policy/suppression-withholds-but-stays-visible`, `release/release-cross-library-break-in-every-format`, `reports/every-report-format` |
@@ -542,7 +542,7 @@ Not shown (24): SYCL beyond what domains/sycl-plugin-entry-points removes. The d
 | `.abicheck.yml` `compile.frontend` | `abi-scan.yml:consumer_scoped`, `abi-scan.yml:scan`, `abi-scan.yml:scan_math_shared` and 7 more |
 | `.abicheck.yml` `compile.frontend_context` | `compile/compile-frontend-context` |
 | `.abicheck.yml` `compile.include_dirs` | `compile/compile-compiler`, `compile/compile-frontend-context`, `compile/compile-frontends` and 6 more |
-| `.abicheck.yml` `compile.lang` | `compile/compile-frontends`, `compile/compile-include-defines-options`, `compile/compile-language-and-standard` and 14 more |
+| `.abicheck.yml` `compile.lang` | `compile/compile-frontends`, `compile/compile-include-defines-options`, `compile/compile-language-and-standard` and 15 more |
 | `.abicheck.yml` `compile.nostdinc` | `compile/compile-sysroot-and-nostdinc` |
 | `.abicheck.yml` `compile.options` | `compile/compile-include-defines-options`, `domains/char8-and-abi-tag` |
 | `.abicheck.yml` `compile.std` | `compile/compile-language-and-standard`, `compile/compile-native-gcc`, `compile/compile-stock-toolchain-headers` and 6 more |

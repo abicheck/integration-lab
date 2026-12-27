@@ -288,7 +288,7 @@ def test_a_tampered_fetch_sha_is_visible_even_beside_a_valid_pin() -> None:
     clean while this ref went unread."""
     workflow = (WORKFLOW_DIR / "abi-scan.yml").read_text(encoding="utf-8")
     tampered = workflow.replace(
-        "git fetch --depth 1 origin 21220177fd3b94d0ae466b8a6ea34072ed04253c",
+        "git fetch --depth 1 origin fa0e0182f627cf62dc74498a1fddb980bd91436e",
         "git fetch --depth 1 origin " + "dead" * 10,
     )
     assert tampered != workflow, "the fetch line this test targets has moved"

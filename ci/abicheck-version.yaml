@@ -23,7 +23,7 @@ repository: abicheck/abicheck
 
 # Scanner used by the native project path (.abicheck.yml, project-shadow.yml,
 # project-baseline.yml, depth-scenarios.yml).
-sha: 21220177fd3b94d0ae466b8a6ea34072ed04253c
+sha: fa0e0182f627cf62dc74498a1fddb980bd91436e
 
 # 2026-11-01: moved 42da2d2f -> 966cd1f9 together with legacy_sha (see
 # UPSTREAM_TO_ABICHECK.md "2026-11-01: pin bump"); generation 1 -> 2.
@@ -55,10 +55,14 @@ sha: 21220177fd3b94d0ae466b8a6ea34072ed04253c
 # 7 -> 8: canonical slot types and the Clang extractor 0.34 change extracted
 # facts.
 #
+# 2026-12-27: moved 21220177 -> fa0e0182 (abicheck/main HEAD, a header that
+# loses extern "C" is reported, abicheck/abicheck#2447); generation 8 -> 9:
+# functions record the linkage their header declares.
+#
 # Baseline-generation this pin's fact extraction corresponds to.  Bumping
 # `sha` across a fact/normalization/schema change must bump this too, which
 # re-namespaces every accepted-main cache key (see project-baseline.yml).
-generation: 8
+generation: 9
 
 # Scanner used by the older single-target Bazel gate/scenario suite
 # (abi-scan.yml, baseline.yml, scenarios.yml, integration-shadow.yml,
@@ -93,7 +97,7 @@ generation: 8
 # 2026-11-01 bump (5ba6a5c8 -> 966cd1f9): both pins now name the same SHA;
 # see UPSTREAM_TO_ABICHECK.md "2026-11-01: pin bump" for the ADR-091 CLI
 # and Action migrations this required.
-legacy_sha: 21220177fd3b94d0ae466b8a6ea34072ed04253c
+legacy_sha: fa0e0182f627cf62dc74498a1fddb980bd91436e
 
 # Next candidate for canary certification.  Not installed by anything.
 # null: the pin is upstream HEAD as of the last bump, nothing is pending.

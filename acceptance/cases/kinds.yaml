@@ -156,20 +156,26 @@ cases:
   - id: kinds-lost-extern-c-in-the-header-only
     title: A header that loses extern "C" while the library keeps the C name stops every new build from linking
     requires: [g++-14, castxml]
-    gap: >-
-      CastXML does not report the linkage, and abicheck takes the C name that
-      the library still exports as proof that the function is still
-      extern "C", so the report says NO_CHANGE. With `compile.frontend: clang`
-      the answer is right.
     steps:
       - write: *lost-extern-c
+      - write:
+          guarded/api.h: "#ifdef __cplusplus\nextern \"C\" {\n#endif\nint lab_open(int id);\n#ifdef __cplusplus\n}\n#endif\n"
       - run: [g++-14, -g, -shared, -fPIC, v1/impl.cc, -o, lib.so]
-      - run: [g++-14, -Iv1, user.cc, lib.so, -o, old]
+      - run: [g++-14, -Iv1, user.cc, ./lib.so, -o, old]
+      - run: [./old]
       # The linker is the judge of what breaks.
       - run: [sh, -c, "! g++-14 -Iv2 user.cc lib.so -o new"]
       - run: [abicheck, compare, lib.so, lib.so, -H, old=v1/api.h, -H, new=v2/api.h, --config, cxx.yml, -o, json=r.json]
-        exit: [2, 4]
-        files: {"{work}/r.json": {findings: [{kind: func_language_linkage_changed, symbol: lab_open}]}}
+        exit: 2
+        files: &header-lost-extern-c {"{work}/r.json": {json: {verdict: API_BREAK}, findings: [{kind: func_language_linkage_changed, symbol: lab_open, severity: api_break}]}}
+      # The guard is dropped, and nothing says that the headers are C++.
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=guarded/api.h, -H, new=v2/api.h, -o, json=r.json]
+        exit: 2
+        files: *header-lost-extern-c
+      # The way back stops nobody.
+      - run: [abicheck, compare, lib.so, lib.so, -H, old=v2/api.h, -H, new=v1/api.h, --config, cxx.yml, -o, json=r.json]
+        exit: 0
+        files: {"{work}/r.json": {json: {verdict: COMPATIBLE}, findings: [{kind: func_language_linkage_changed, symbol: lab_open, severity: compatible}]}}
 
   - id: kinds-what-a-rebuild-changes
     title: Changes an old program never notices and a rebuilt one does, by failing to compile or by picking other code

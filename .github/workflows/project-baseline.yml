@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  ABICHECK_REF: 21220177fd3b94d0ae466b8a6ea34072ed04253c
+  ABICHECK_REF: fa0e0182f627cf62dc74498a1fddb980bd91436e
 
 jobs:
   build:
@@ -47,11 +47,11 @@ jobs:
 
   publish:
     needs: build
-    uses: abicheck/abicheck/.github/workflows/update-main-baseline.yml@21220177fd3b94d0ae466b8a6ea34072ed04253c
+    uses: abicheck/abicheck/.github/workflows/update-main-baseline.yml@fa0e0182f627cf62dc74498a1fddb980bd91436e
     with:
       build-output-artifact-prefix: abicheck-build-
       key-prefix: integration-lab-main
       head-sha: ${{ github.sha }}
       depth: binary
-      baseline-generation: '8'
+      baseline-generation: '9'
       validation: strict
