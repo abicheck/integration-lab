@@ -119,8 +119,8 @@ scope) this repo's CI actually exercises, and which job exercises it.
 `non_gating_watch` entry's `job`/`workflow` against the real
 `.github/workflows/*.yml` files, catching both a stale entry (points at a
 job that no longer exists) and an undocumented one (a real job no entry
-names). `scripts/gen_capability_gaps.py` generates the root README's
-"Known limitations" gap list from this same file, so the two can't
+names). `scripts/gen_capability_gaps.py` generates the gap list in
+[known-gaps.md](known-gaps.md) from this same file, so the two can't
 disagree. `scripts/check_toolchain_matrix_sync.py` checks each
 `toolchain_matrix` entry's `matrix_leg` against `abi-scan.yml`'s real
 `strategy.matrix.include`.
