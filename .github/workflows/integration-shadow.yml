@@ -155,10 +155,10 @@ jobs:
           set -euo pipefail
           backend="$(python3 ci/print_profile_backend.py --profile-id "$PROFILE_ID")"
           if [ "$backend" = "cmake" ] || [ "$backend" = "make" ]; then
-            pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@21220177fd3b94d0ae466b8a6ea34072ed04253c"
+            pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@fa0e0182f627cf62dc74498a1fddb980bd91436e"
             curl --proto '=https' --tlsv1.2 -fsSL \
               --output "$RUNNER_TEMP/install-castxml.sh" \
-              "https://raw.githubusercontent.com/abicheck/abicheck/21220177fd3b94d0ae466b8a6ea34072ed04253c/action/install-castxml.sh"
+              "https://raw.githubusercontent.com/abicheck/abicheck/fa0e0182f627cf62dc74498a1fddb980bd91436e/action/install-castxml.sh"
             bash "$RUNNER_TEMP/install-castxml.sh"
           else
             echo "profile '$PROFILE_ID' is backend '$backend' -- real scanner not needed"
@@ -443,7 +443,7 @@ jobs:
       # only in a sandbox that happens to have network access.
       - name: Install abicheck (optional deep cross-check)
         continue-on-error: true
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@21220177fd3b94d0ae466b8a6ea34072ed04253c"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@fa0e0182f627cf62dc74498a1fddb980bd91436e"
 
       # Same pinned CastXML install scenarios.yml/scenarios_cmake both use
       # (see scenarios_cmake's own comment for the full rationale) --
@@ -464,7 +464,7 @@ jobs:
         run: |
           curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
             --output "$RUNNER_TEMP/install-castxml.sh" \
-            "https://raw.githubusercontent.com/abicheck/abicheck/21220177fd3b94d0ae466b8a6ea34072ed04253c/action/install-castxml.sh"
+            "https://raw.githubusercontent.com/abicheck/abicheck/fa0e0182f627cf62dc74498a1fddb980bd91436e/action/install-castxml.sh"
           bash "$RUNNER_TEMP/install-castxml.sh"
 
       - name: Download every profile's staged build output
@@ -720,11 +720,11 @@ jobs:
         run: |
           curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
             --output "$RUNNER_TEMP/install-castxml.sh" \
-            "https://raw.githubusercontent.com/abicheck/abicheck/21220177fd3b94d0ae466b8a6ea34072ed04253c/action/install-castxml.sh"
+            "https://raw.githubusercontent.com/abicheck/abicheck/fa0e0182f627cf62dc74498a1fddb980bd91436e/action/install-castxml.sh"
           bash "$RUNNER_TEMP/install-castxml.sh"
 
       - name: Install abicheck
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@21220177fd3b94d0ae466b8a6ea34072ed04253c"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@fa0e0182f627cf62dc74498a1fddb980bd91436e"
 
       - name: Run scenarios against Make-built fixtures
         run: python3 scripts/run_scenario.py --build-system make --results-dir scenario-results-make
@@ -764,11 +764,11 @@ jobs:
         run: |
           curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
             --output "$RUNNER_TEMP/install-castxml.sh" \
-            "https://raw.githubusercontent.com/abicheck/abicheck/21220177fd3b94d0ae466b8a6ea34072ed04253c/action/install-castxml.sh"
+            "https://raw.githubusercontent.com/abicheck/abicheck/fa0e0182f627cf62dc74498a1fddb980bd91436e/action/install-castxml.sh"
           bash "$RUNNER_TEMP/install-castxml.sh"
 
       - name: Install abicheck
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@21220177fd3b94d0ae466b8a6ea34072ed04253c"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@fa0e0182f627cf62dc74498a1fddb980bd91436e"
 
       - name: Run the scenario suite under every build system
         run: |
@@ -833,7 +833,7 @@ jobs:
         run: |
           curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
             --output "$RUNNER_TEMP/install-castxml.sh" \
-            "https://raw.githubusercontent.com/abicheck/abicheck/21220177fd3b94d0ae466b8a6ea34072ed04253c/action/install-castxml.sh"
+            "https://raw.githubusercontent.com/abicheck/abicheck/fa0e0182f627cf62dc74498a1fddb980bd91436e/action/install-castxml.sh"
           bash "$RUNNER_TEMP/install-castxml.sh"
 
       # Same pinned scanner commit abi-scan.yml's own required gate and
@@ -843,7 +843,7 @@ jobs:
       # own optional deep check, a failed install here is fatal (no
       # continue-on-error), not best-effort.
       - name: Install abicheck
-        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@21220177fd3b94d0ae466b8a6ea34072ed04253c"
+        run: pip install --quiet "abicheck @ git+https://github.com/abicheck/abicheck.git@fa0e0182f627cf62dc74498a1fddb980bd91436e"
 
       - name: Run scenarios against CMake-built fixtures
         run: python3 scripts/run_scenario.py --build-system cmake --results-dir scenario-results-cmake

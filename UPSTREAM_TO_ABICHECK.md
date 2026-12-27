@@ -1649,7 +1649,8 @@ kinds this range adds each have a case. What else changed here:
   shows what still needs the sources: two files that define a public struct
   differently.
 
-One defect was found here and is open. It is older than this range.
+One defect was found here. It is older than this range, and is fixed at
+`fa0e0182` (see the entry of 2026-12-27).
 
 | Defect | Evidence |
 |---|---|
@@ -1687,3 +1688,20 @@ those findings and reports `source_fact_coverage_incomplete`. Baselines stored
 at an earlier pin therefore have to be dumped again before the source-depth
 findings return. `baseline.yml` and `profile-baseline.yml` do that after the
 merge.
+
+## 2026-12-27: pin bump to `fa0e0182` — a header that loses `extern "C"` is reported
+
+Both pins move `21220177` → `fa0e0182` (abicheck/main HEAD), baseline
+generation 8 → 9: functions record the linkage their header declares, so
+accepted-main cache keys are re-namespaced `-g9-`.
+
+The defect above is fixed by abicheck/abicheck#2447, and
+`kinds/kinds-lost-extern-c-in-the-header-only` is no longer a gap. The answer is
+`API_BREAK`, not `BREAKING`: the library still exports the C name, so programs
+already built start, and only new builds fail to link. The case also drops the
+whole `#ifdef __cplusplus` guard with no language declared, and gains
+`extern "C"` back, which is compatible.
+
+A library that changes the exported name as well (`kinds/kinds-lost-extern-c`)
+stays `BREAKING`. The range also has abicheck/abicheck#2449: `check-libraries`
+takes the base of a pull request from the merge commit, not from the event.
