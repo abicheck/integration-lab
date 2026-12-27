@@ -56,6 +56,7 @@
           "abicheck.binary_sha256": "df7a79e84ffdf75965ba75ff34f02684d149939bb475ba664bd30954404455b7",
           "abicheck.elf_object_alias_groups": [],
           "abicheck.elf_rtti_access": {},
+          "abicheck.elf_rtti_base_offsets": {},
           "abicheck.elf_sycl_images": [],
           "abicheck.elf_tls_alias_groups": [],
           "abicheck.elf_versioned_object_alias_groups": [],
@@ -438,7 +439,7 @@
                   "compiler_version": "18.1.3",
                   "name": "abicheck-clang-canonical",
                   "producer": "abicheck-cc-clang-extractor",
-                  "producer_version": "0.33",
+                  "producer_version": "0.34",
                   "version": 1
                 },
                 "fact_set_inconsistent": false,
@@ -1559,8 +1560,15 @@
           "abicheck.cxx_concept_header_scan": false,
           "abicheck.cxx_deduction_guides": {},
           "abicheck.cxx_source_names": {
-            "special-members abicheck_lab::Calculator": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"declared\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
-            "templates-modelled": ""
+            "canonical-type constructors abicheck_lab::Calculator": "[[[], \"public\", [\"constexpr\", \"explicitlyDefaulted\"]]]",
+            "client-body _ZN12abicheck_lab10CalculatorC1Ev": "",
+            "evaluation-modelled": "",
+            "own-constructors abicheck_lab::Calculator": "",
+            "scope-names-modelled": "",
+            "scopes-modelled": "alloc_align,alloc_size,assume_aligned,const,format,format_arg,malloc,nodiscard-type,noreturn,pure,returns_twice,sentinel,typedef-attributes,warn_unused_result",
+            "special-members abicheck_lab::Calculator": "{\"copy\": \"implicit\", \"copy-assign\": \"implicit\", \"default\": \"defaulted\", \"destroy\": \"implicit\", \"move\": \"implicit\", \"move-assign\": \"implicit\"}",
+            "template-specializations-modelled": "",
+            "templates-modelled": "heads"
           },
           "abicheck.cxx_template_defaults": {},
           "abicheck.enum_using_bindings": {
@@ -1590,9 +1598,32 @@
           "abicheck.lambda_call_kinds": {},
           "abicheck.lambda_call_static": {},
           "abicheck.public_macro_constants": {
+            "@deps:_Float128": "_Float128 __GNUC__ __LDBL_MANT_DIG__ __castxml__ __cplusplus",
+            "@deps:_GLIBCXX_CLANG": "__GNUC__ __castxml__ __cplusplus",
+            "@env:_Float128": "c3519a054c0c708e",
+            "@env:__GNUC__": "b157a0394d18016b",
+            "@env:__LDBL_MANT_DIG__": "31409be6db051e40",
+            "@env:__castxml__": "fd23ad3fcf1819ef",
+            "@env:__cplusplus": "e4d0f5cd995a056e",
             "@environment": "9aed186682d5a720df433bcc722598a248b505006d3bbc0bc87170836961f992",
+            "@file abicheck_lab/math.h": "",
+            "@format": "2",
             "@header": "math.h",
+            "@names": "all",
             "@producer": "castxml"
+          },
+          "abicheck.resolved_slot_types": {
+            "param0\t_ZN12abicheck_lab10CalculatoraSEOS0_": "abicheck_lab::Calculator&&",
+            "param0\t_ZN12abicheck_lab10CalculatoraSERKS0_": "abicheck_lab::Calculator const&",
+            "param0\t_ZNK12abicheck_lab10Calculator3addEii": "int",
+            "param0\t_ZNK12abicheck_lab10Calculator8multiplyEii": "int",
+            "param1\t_ZNK12abicheck_lab10Calculator3addEii": "int",
+            "param1\t_ZNK12abicheck_lab10Calculator8multiplyEii": "int",
+            "return\t_ZN12abicheck_lab10CalculatoraSEOS0_": "abicheck_lab::Calculator&",
+            "return\t_ZN12abicheck_lab10CalculatoraSERKS0_": "abicheck_lab::Calculator&",
+            "return\t_ZN12abicheck_lab11api_versionEv": "int",
+            "return\t_ZNK12abicheck_lab10Calculator3addEii": "int",
+            "return\t_ZNK12abicheck_lab10Calculator8multiplyEii": "int"
           }
         },
         "payload": {
@@ -1638,6 +1669,7 @@
             "selected": "/home/runner/work/_temp/abicheck-castxml/v2026.01.30/castxml-ubuntu-24.04-x86_64/bin/castxml",
             "sha256": "f7bf35f93e9050194a9fe53b39d9e61b7842055664dee8edd7b47c2ef6af5935",
             "size": "195420816",
+            "sysv_plain_char_encoding": "signed",
             "target_endianness": "little",
             "target_pointer_width": "64",
             "target_triple": "x86_64-unknown-linux-gnu",
@@ -1664,6 +1696,7 @@
                 "is_virtual": false,
                 "name": "abicheck_lab::api_version",
                 "params": [],
+                "resolved_return_type": "int",
                 "return_pointer_depth": 0,
                 "return_type": "int",
                 "return_type_abi_fact": {
@@ -1686,6 +1719,7 @@
                   {
                     "name": "left",
                     "pointer_depth": 0,
+                    "resolved_type": "int",
                     "type_abi_fact": {
                       "diagnostics": [],
                       "status": "present",
@@ -1702,6 +1736,7 @@
                   {
                     "name": "right",
                     "pointer_depth": 0,
+                    "resolved_type": "int",
                     "type_abi_fact": {
                       "diagnostics": [],
                       "status": "present",
@@ -1716,6 +1751,7 @@
                     "type_name": "int"
                   }
                 ],
+                "resolved_return_type": "int",
                 "return_pointer_depth": 0,
                 "return_type": "int",
                 "return_type_abi_fact": {
@@ -1738,6 +1774,7 @@
                   {
                     "name": "left",
                     "pointer_depth": 0,
+                    "resolved_type": "int",
                     "type_abi_fact": {
                       "diagnostics": [],
                       "status": "present",
@@ -1754,6 +1791,7 @@
                   {
                     "name": "right",
                     "pointer_depth": 0,
+                    "resolved_type": "int",
                     "type_abi_fact": {
                       "diagnostics": [],
                       "status": "present",
@@ -1768,6 +1806,7 @@
                     "type_name": "int"
                   }
                 ],
+                "resolved_return_type": "int",
                 "return_pointer_depth": 0,
                 "return_type": "int",
                 "return_type_abi_fact": {
@@ -3854,6 +3893,7 @@
               "selected": "/home/runner/work/_temp/abicheck-castxml/v2026.01.30/castxml-ubuntu-24.04-x86_64/bin/castxml",
               "sha256": "f7bf35f93e9050194a9fe53b39d9e61b7842055664dee8edd7b47c2ef6af5935",
               "size": "195420816",
+              "sysv_plain_char_encoding": "signed",
               "target_endianness": "little",
               "target_pointer_width": "64",
               "target_triple": "x86_64-unknown-linux-gnu",
